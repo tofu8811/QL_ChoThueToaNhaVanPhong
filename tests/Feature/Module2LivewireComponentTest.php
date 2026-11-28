@@ -98,7 +98,7 @@ class Module2LivewireComponentTest extends TestCase
     }
 
     /**
-     * Test LeadQuotationForm validate bắt buộc các trường cần thiết.
+     * Test LeadQuotationForm validate bắt buộc các trường cần thiết (không bắt buộc tòa nhà).
      */
     public function test_lead_quotation_form_validation_rules(): void
     {
@@ -108,8 +108,37 @@ class Module2LivewireComponentTest extends TestCase
                 'contact_full_name',
                 'phone',
                 'email',
+            ])
+            ->assertHasNoErrors([
                 'building_id',
             ]);
+    }
+
+    /**
+     * Test khách hàng gửi form báo giá thành công khi KHÔNG chọn tòa nhà cụ thể (tùy chọn nhận tư vấn).
+     */
+    public function test_lead_quotation_form_submits_successfully_without_building(): void
+    {
+        Event::fake([LeadAssignedToSalesEvent::class, LeadPendingAssignmentEvent::class]);
+
+        Livewire::test(LeadQuotationForm::class)
+            ->set('contact_full_name', 'Võ Hoàng Yến')
+            ->set('phone', '0911223344')
+            ->set('email', 'yen.vo@generalconsulting.vn')
+            ->set('building_id', null)
+            ->set('desired_area_sqm', 150)
+            ->set('customer_note', 'Tư vấn giúp tôi khu vực trung tâm')
+            ->call('submit')
+            ->assertHasNoErrors()
+            ->assertSet('isSubmitted', true)
+            ->assertSet('resultType', 'success');
+
+        $this->assertDatabaseHas('leads', [
+            'contact_full_name' => 'Võ Hoàng Yến',
+            'phone' => '0911223344',
+            'building_id' => null,
+            'desired_area_sqm' => 150,
+        ]);
     }
 
     /**
@@ -298,6 +327,9 @@ class Module2LivewireComponentTest extends TestCase
             'commission_rate' => 2.0,
             'max_concurrent_leads' => 10,
             'status' => 'ACTIVE',
+        ]);
+        $saleB->buildings()->attach($this->building->id, [
+            'is_active' => true,
         ]);
 
         $lead = Lead::create([

@@ -13,6 +13,7 @@ class StoreContractRequest extends BaseApiRequest
     {
         return [
             'contract_number' => ['nullable', 'string', 'max:50', 'unique:contracts,contract_number'],
+            'lead_id' => ['nullable', 'uuid', 'exists:leads,id'],
             'building_id' => ['required', 'uuid', 'exists:buildings,id'],
             'tenant_id' => ['required', 'uuid', 'exists:tenants,id'],
             'start_date' => ['required', 'date'],

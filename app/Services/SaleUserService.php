@@ -53,7 +53,10 @@ class SaleUserService
 
         // 3. Lọc theo tòa nhà phụ trách
         if (!empty($filters['building_id'])) {
-            $query->whereHas('buildings', fn ($q) => $q->where('buildings.id', $filters['building_id']));
+            $query->whereHas('buildings', fn ($q) => 
+                $q->where('buildings.id', $filters['building_id'])
+                  ->where('sale_buildings.is_active', true)
+            );
         }
 
         return $query->latest('created_at')->paginate($perPage);

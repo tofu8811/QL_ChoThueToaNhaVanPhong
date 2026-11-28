@@ -404,6 +404,94 @@ class Module2LeadApiTest extends TestCase
     }
 
     /**
+     * Test gán lại Sales thất bại nếu Sales không được phân công phụ trách tòa nhà của Lead.
+     */
+    public function test_manual_assign_sales_fails_if_sales_not_assigned_to_lead_building(): void
+    {
+        $saleA = $this->createSales('Sales Tòa A', 'SALE-BLD-A', 10);
+
+        // Tạo Sales B gắn với một tòa nhà khác hoàn toàn
+        $otherBuilding = Building::create([
+            'building_code' => 'OTHER-BLD-01',
+            'name' => 'Tòa Nhà Khác Landmark',
+            'slug' => 'toa-nha-khac-landmark',
+            'address' => 'Số 999 Đường Khác, Q.1',
+            'ward' => 'Bến Nghé',
+            'district' => 'Quận 1',
+            'province' => 'TP Hồ Chí Minh',
+            'province_code' => $this->province->code,
+            'total_floors' => 20,
+            'total_basements' => 2,
+            'total_leasable_area_sqm' => 10000,
+            'ceiling_height_meters' => 2.7,
+            'elevators_count' => 4,
+            'grade' => 'B',
+            'is_published' => true,
+        ]);
+
+        $saleB = Sale::create([
+            'employee_code' => 'SALE-OTHER-01',
+            'full_name' => 'Sales Tòa Khác',
+            'email' => 'other.sale@office.vn',
+            'phone' => '0988112233',
+            'password' => bcrypt('password123'),
+            'commission_rate' => 1.5,
+            'max_concurrent_leads' => 10,
+            'status' => 'ACTIVE',
+        ]);
+        $saleB->buildings()->attach($otherBuilding->id, ['is_active' => true]);
+
+        // Lead có nhu cầu tại tòa $this->building
+        $lead = Lead::create([
+            'contact_full_name' => 'Khách Cần Tòa Chính',
+            'phone' => '0987654321',
+            'email' => 'lead.main@mail.com',
+            'building_id' => $this->building->id,
+            'assigned_sales_id' => $saleA->id,
+            'status' => LeadStatus::NEW,
+        ]);
+
+        // Admin cố tình gán Sales B (không quản lý tòa chính) cho Lead
+        $response = $this->withHeader('Authorization', "Bearer {$this->adminToken}")
+            ->postJson("/api/v1/crm/leads/{$lead->id}/assign", [
+                'sales_id' => $saleB->id,
+                'assignment_note' => 'Gán nhầm nhân sự.',
+            ]);
+
+        $response->assertStatus(422)
+            ->assertJsonPath('status', 'error');
+
+        $this->assertStringContainsString('không được phân công phụ trách tòa nhà', $response->json('message'));
+    }
+
+    /**
+     * Test gán lại Sales thành công nếu Lead không yêu cầu tòa nhà cụ thể (building_id = null).
+     */
+    public function test_manual_assign_sales_succeeds_for_lead_without_building(): void
+    {
+        $sale = $this->createSales('Sales Tự Do', 'SALE-FREE-01', 10);
+
+        $lead = Lead::create([
+            'contact_full_name' => 'Khách Vãng Lai Không Tòa Nhà',
+            'phone' => '0912999888',
+            'email' => 'free.lead@mail.com',
+            'building_id' => null,
+            'assigned_sales_id' => null,
+            'status' => LeadStatus::PENDING_ASSIGN,
+        ]);
+
+        $response = $this->withHeader('Authorization', "Bearer {$this->adminToken}")
+            ->postJson("/api/v1/crm/leads/{$lead->id}/assign", [
+                'sales_id' => $sale->id,
+                'assignment_note' => 'Gán tư vấn khách vãng lai.',
+            ]);
+
+        $response->assertStatus(200)
+            ->assertJsonPath('status', 'success')
+            ->assertJsonPath('data.assigned_sales_id', $sale->id);
+    }
+
+    /**
      * Test chuyển đổi Lead sang Khách thuê chính thức (Tenant) và đổi trạng thái WON.
      */
     public function test_convert_lead_to_tenant_success(): void

@@ -7,6 +7,23 @@
     let currentCrmSearch = '';
     let currentViewingLeadId = null;
 
+    // Điều hướng tạo hợp đồng dự thảo cho Khách hàng / Đối tác từ Lead
+    function redirectToCreateContractFromLead(leadId, tenantId, buildingId, unitId) {
+      const base = (window.location.pathname.startsWith('/sales') || window.currentUiRole === 'sales')
+        ? '/sales/contracts'
+        : '/admin/contracts';
+      const params = new URLSearchParams({
+        open_create: '1',
+        create_contract: '1',
+        lead_id: leadId || '',
+        tenant_id: tenantId || '',
+        building_id: buildingId || '',
+        unit_id: unitId || ''
+      });
+      window.location.href = `${base}?${params.toString()}`;
+    }
+    window.redirectToCreateContractFromLead = redirectToCreateContractFromLead;
+
     // 1. Nạp danh sách Leads từ REST API: GET /api/v1/crm/leads
     async function loadCrmLeads() {
       const tbody = document.getElementById('crm-leads-tbody');
@@ -117,8 +134,8 @@
         let assignBtn = '';
         if (isAdmin) {
           assignBtn = !hasSales
-            ? `<button class="btn-mo-primary" style="padding:4px 10px;font-size:12px;background:#2563eb;color:#fff;margin-left:4px;font-weight:600;border:none;border-radius:6px;cursor:pointer;" onclick="openAssignLeadSalesModal('${lead.id}', '${escapeHtml(contactName)}')" title="Gán Sales ngay"><i class="fa-solid fa-user-plus"></i> Gán Sales</button>`
-            : `<button class="btn-mo-outline" style="padding:4px 8px;font-size:12px;color:#6366f1;border-color:#c7d2fe;margin-left:4px;" onclick="openAssignLeadSalesModal('${lead.id}', '${escapeHtml(contactName)}')" title="Đổi Sales phụ trách"><i class="fa-solid fa-user-gear"></i> Đổi</button>`;
+            ? `<button class="btn-mo-primary" style="padding:4px 10px;font-size:12px;background:#2563eb;color:#fff;margin-left:4px;font-weight:600;border:none;border-radius:6px;cursor:pointer;" onclick="openAssignLeadSalesModal('${lead.id}', '${escapeHtml(contactName)}', '${lead.building_id || ''}')" title="Gán Sales ngay"><i class="fa-solid fa-user-plus"></i> Gán Sales</button>`
+            : `<button class="btn-mo-outline" style="padding:4px 8px;font-size:12px;color:#6366f1;border-color:#c7d2fe;margin-left:4px;" onclick="openAssignLeadSalesModal('${lead.id}', '${escapeHtml(contactName)}', '${lead.building_id || ''}')" title="Đổi Sales phụ trách"><i class="fa-solid fa-user-gear"></i> Đổi</button>`;
         }
 
         const deleteBtn = isAdmin
@@ -137,7 +154,16 @@
                 <i class="fa-solid fa-phone" style="font-size:11px;color:#94a3b8;"></i> ${escapeHtml(lead.contact_phone || '---')}
                 ${lead.contact_email ? `| <i class="fa-solid fa-envelope" style="font-size:11px;color:#94a3b8;"></i> ${escapeHtml(lead.contact_email)}` : ''}
               </div>
-              ${lead.company_name ? `<div style="font-size:12px;color:#0284c7;"><i class="fa-solid fa-building"></i> ${escapeHtml(lead.company_name)}</div>` : ''}
+              ${lead.company_name ? `
+                <div style="font-size:12px;color:#0284c7;display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+                  <i class="fa-solid fa-building"></i> <span>${escapeHtml(lead.company_name)}</span>
+                  ${lead.converted_tenant_id ? `<span class="badge-filament success" style="font-size:9.5px;padding:1px 5px;" title="Doanh nghiệp đối tác đã có hồ sơ trong hệ thống"><i class="fa-solid fa-handshake"></i> Đối tác</span>` : ''}
+                </div>
+              ` : (lead.converted_tenant_id ? `
+                <div style="margin-top:2px;">
+                  <span class="badge-filament success" style="font-size:9.5px;padding:1px 5px;" title="Doanh nghiệp đối tác đã có hồ sơ trong hệ thống"><i class="fa-solid fa-handshake"></i> Đối tác</span>
+                </div>
+              ` : '')}
             </td>
             <td>
               <div style="font-weight:500;">${buildingName}</div>
@@ -157,11 +183,17 @@
                 <i class="fa-solid fa-eye"></i> Chi tiết
               </button>
               ${assignBtn}
-              ${lead.pipeline_status !== 'WON' ? `
-                <button class="btn-mo-outline" style="padding:4px 8px;font-size:12px;color:#16a34a;border-color:#bbf7d0;margin-left:4px;" onclick="openConvertToTenantModal('${lead.id}', '${escapeHtml(contactName)}', '${escapeHtml(lead.company_name || '')}')" title="Chuyển đổi thành khách thuê">
-                  <i class="fa-solid fa-arrow-right-to-bracket"></i> Chốt
-                </button>
-              ` : ''}
+              ${lead.pipeline_status !== 'WON' ? (
+                lead.converted_tenant_id ? `
+                  <button type="button" class="btn-mo-primary" style="padding:4px 8px;font-size:12px;background:#059669;border-color:#059669;color:#fff;margin-left:4px;" onclick="redirectToCreateContractFromLead('${lead.id}', '${lead.converted_tenant_id || ''}', '${lead.building_id || ''}', '${lead.unit_id || ''}')" title="Lập HĐ dự thảo ngay (Đối tác)">
+                    <i class="fa-solid fa-file-signature"></i> Lập HĐ
+                  </button>
+                ` : `
+                  <button type="button" class="btn-mo-outline" style="padding:4px 8px;font-size:12px;color:#16a34a;border-color:#bbf7d0;margin-left:4px;" onclick="openConvertToTenantModal('${lead.id}', '${escapeHtml(contactName)}', '${escapeHtml(lead.company_name || '')}')" title="Chuyển đổi thành khách thuê">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i> Chốt
+                  </button>
+                `
+              ) : ''}
               ${deleteBtn}
             </td>
           </tr>
@@ -211,7 +243,10 @@
               <span style="font-size:11px;font-weight:700;color:var(--mo-primary);font-family:monospace;">${escapeHtml(lead.lead_code || lead.id.substring(0,8))}</span>
               <span style="font-size:11px;color:#94a3b8;">${escapeHtml(new Date(lead.created_at).toLocaleDateString('vi-VN'))}</span>
             </div>
-            <div style="font-weight:600;color:#1e293b;font-size:13px;margin-bottom:4px;">${escapeHtml(lead.contact_name)}</div>
+            <div style="font-weight:600;color:#1e293b;font-size:13px;margin-bottom:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span>${escapeHtml(lead.contact_name)}</span>
+              ${lead.converted_tenant_id ? `<span class="badge-filament success" style="font-size:9.5px;padding:1px 5px;" title="Doanh nghiệp đối tác đã có hồ sơ trong hệ thống"><i class="fa-solid fa-handshake"></i> Đối tác</span>` : ''}
+            </div>
             ${lead.company_name ? `<div style="font-size:12px;color:#0284c7;margin-bottom:4px;"><i class="fa-solid fa-building"></i> ${escapeHtml(lead.company_name)}</div>` : ''}
             <div style="font-size:12px;color:#64748b;margin-bottom:8px;">
               <i class="fa-solid fa-location-dot" style="font-size:11px;"></i> ${escapeHtml(lead.building?.name || 'Tòa nhà tự do')}
@@ -449,7 +484,7 @@
             <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:#334155;">
               <div><strong>Số điện thoại:</strong> <a href="tel:${escapeHtml(lead.contact_phone)}" style="color:var(--mo-blue-accent);">${escapeHtml(lead.contact_phone)}</a></div>
               <div><strong>Email:</strong> ${lead.contact_email ? `<a href="mailto:${escapeHtml(lead.contact_email)}" style="color:var(--mo-blue-accent);">${escapeHtml(lead.contact_email)}</a>` : '<em>Chưa có</em>'}</div>
-              <div><strong>Công ty:</strong> ${escapeHtml(lead.company_name || 'Khách cá nhân')}</div>
+              <div><strong>Công ty:</strong> ${escapeHtml(lead.company_name || 'Khách cá nhân')} ${lead.converted_tenant_id ? `<span class="badge-filament success" style="font-size:10px;padding:2px 6px;margin-left:6px;" title="Doanh nghiệp đối tác đã có hồ sơ trong hệ thống"><i class="fa-solid fa-handshake"></i> Đối tác</span>` : ''}</div>
               <hr style="border:none;border-top:1px dashed #cbd5e1;margin:8px 0;">
               <div><strong>Tòa nhà quan tâm:</strong> ${escapeHtml(lead.building?.name || 'Tự do')}</div>
               <div><strong>Mặt bằng quan tâm:</strong> ${escapeHtml(lead.unit?.unit_code || 'Chưa chọn sàn')}</div>
@@ -474,15 +509,21 @@
                 <button class="btn-mo-primary" style="padding:6px 14px;font-size:12.5px;font-weight:600;" onclick="applyLeadStatusChange('${lead.id}')">
                   Cập Nhật
                 </button>
-                <button class="btn-mo-secondary" style="background:#10b981;color:#fff;border:none;padding:6px 12px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px;border-radius:6px;cursor:pointer;" onclick="closeLeadDetailModal(); openConvertToTenantModal('${lead.id}', '${escapeHtml(lead.contact_name || '')}', '${escapeHtml(lead.company_name || '')}')">
-                  <i class="fa-solid fa-trophy"></i> Chốt cọc
-                </button>
+                ${lead.converted_tenant_id ? `
+                  <button type="button" class="btn-mo-primary" style="background:#059669;color:#fff;border:none;padding:6px 12px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px;border-radius:6px;cursor:pointer;" onclick="closeLeadDetailModal(); redirectToCreateContractFromLead('${lead.id}', '${lead.converted_tenant_id || ''}', '${lead.building_id || ''}', '${lead.unit_id || ''}')" title="Lập hợp đồng thuê dự thảo ngay cho đối tác">
+                    <i class="fa-solid fa-file-signature"></i> Lập HĐ (Đối tác)
+                  </button>
+                ` : `
+                  <button type="button" class="btn-mo-secondary" style="background:#10b981;color:#fff;border:none;padding:6px 12px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px;border-radius:6px;cursor:pointer;" onclick="closeLeadDetailModal(); openConvertToTenantModal('${lead.id}', '${escapeHtml(lead.contact_name || '')}', '${escapeHtml(lead.company_name || '')}')">
+                    <i class="fa-solid fa-trophy"></i> Chốt cọc
+                  </button>
+                `}
               `}
             </div>
 
             ${lead.pipeline_status === 'WON' ? `
               <div style="margin-top:12px;">
-                <button type="button" class="btn-mo-primary" style="width:100%;background:#16a34a;border:none;padding:9px 12px;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px;cursor:pointer;" onclick="const base = (window.location.pathname.startsWith('/sales') || window.currentUiRole === 'sales') ? '/sales/contracts' : '/admin/contracts'; window.location.href = base + '?open_create=1&tenant_id=${lead.converted_tenant_id || ''}&building_id=${lead.building_id || ''}&unit_id=${lead.unit_id || ''}';">
+                <button type="button" class="btn-mo-primary" style="width:100%;background:#16a34a;border:none;padding:9px 12px;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px;cursor:pointer;" onclick="redirectToCreateContractFromLead('${lead.id}', '${lead.converted_tenant_id || ''}', '${lead.building_id || ''}', '${lead.unit_id || ''}')">
                   <i class="fa-solid fa-file-signature"></i> Lập Hợp Đồng Thuê (Dự Thảo)
                 </button>
               </div>
@@ -517,7 +558,7 @@
               <div class="field-error-slot" id="err-new-act-content" style="margin-bottom:8px;"></div>
               <div style="text-align:right;">
                 <button class="btn-mo-outline" style="padding:4px 8px;font-size:11px;" onclick="toggleAddActivityForm()">Hủy</button>
-                <button class="btn-mo-primary" style="padding:4px 10px;font-size:11px;margin-left:4px;" onclick="submitNewLeadActivity('${lead.id}')">Lưu Nhật Ký</button>
+                <button id="btn-save-lead-act" class="btn-mo-primary" style="padding:4px 10px;font-size:11px;margin-left:4px;" onclick="submitNewLeadActivity('${lead.id}')">Lưu Nhật Ký</button>
               </div>
             </div>
 
@@ -613,38 +654,45 @@
         (type === 'EMAIL' ? 'Gửi email báo giá và thông tin sàn' : 'Ghi nhận chăm sóc khách hàng'))
       );
 
-      try {
-        const res = await fetch(`/api/v1/crm/leads/${leadId}/activities`, {
-          method: 'POST',
-          headers: getAuthHeaders(),
-          body: JSON.stringify({
-            activity_type: type,
-            title: defaultTitle,
-            summary: defaultTitle,
-            content: content,
-            event_at: new Date().toISOString(),
-            interaction_at: new Date().toISOString()
-          })
-        });
+      await moWrapActionWithBusyState('btn-save-lead-act', 'Đang lưu...', async () => {
+        try {
+          const res = await fetch(`/api/v1/crm/leads/${leadId}/activities`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({
+              activity_type: type,
+              title: defaultTitle,
+              summary: defaultTitle,
+              content: content,
+              event_at: new Date().toISOString(),
+              interaction_at: new Date().toISOString()
+            })
+          });
 
-        const json = await res.json();
-        if (res.ok) {
-          moToast('Ghi nhận nhật ký chăm sóc thành công!', 'success');
-          toggleAddActivityForm();
-          loadLeadActivities(leadId);
-          loadCrmLeads();
-        } else {
-          moToast(json.message || 'Dữ liệu nhật ký không hợp lệ.', 'error');
+          const json = await res.json();
+          if (res.ok) {
+            moToast('Ghi nhận nhật ký chăm sóc thành công!', 'success');
+            toggleAddActivityForm();
+            loadLeadActivities(leadId);
+            loadCrmLeads();
+          } else {
+            moToast(json.message || 'Dữ liệu nhật ký không hợp lệ.', 'error');
+          }
+        } catch (e) {
+          moToast('Lỗi kết nối khi lưu nhật ký tương tác: ' + (e.message || 'Lỗi mạng'), 'error');
         }
-      } catch (e) {
-        moToast('Lỗi kết nối khi lưu nhật ký tương tác: ' + (e.message || 'Lỗi mạng'), 'error');
-      }
+      });
     }
 
     // 6. Cập nhật trạng thái Pipeline: PATCH /api/v1/crm/leads/{id}/status
     async function updateLeadStatus(leadId, newStatus) {
       if (newStatus === 'WON') {
         const leadObj = (crmLeadsList || []).find(l => String(l.id) === String(leadId));
+        if (leadObj && leadObj.converted_tenant_id) {
+          moToast('Khách hàng này là Đối tác hiện tại của hệ thống! Đang chuyển hướng sang lập hợp đồng...', 'info');
+          redirectToCreateContractFromLead(leadObj.id, leadObj.converted_tenant_id, leadObj.building_id, leadObj.unit_id);
+          return;
+        }
         const contactName = leadObj?.contact_name || leadObj?.contact_full_name || 'Khách hàng';
         const compName = leadObj?.company_name || '';
         moToast('Quy chuẩn CRM: Trạng thái Thành công (WON) chỉ được xác lập khi chuyển đổi sang Khách Thuê Doanh Nghiệp.', 'info');
@@ -712,7 +760,7 @@
 
     // 7. Phân công nhân viên Sales phụ trách Lead CRM: POST /api/v1/crm/leads/{id}/assign
     let currentAssignLeadId = null;
-    async function openAssignLeadSalesModal(leadId, contactName) {
+    async function openAssignLeadSalesModal(leadId, contactName, buildingId = null) {
       currentAssignLeadId = leadId;
       const modal = document.getElementById('modal-assign-lead-sales');
       if (!modal) return;
@@ -724,12 +772,23 @@
       modal.style.display = 'flex';
 
       try {
-        const res = await fetch('/api/v1/admin/users/sales?per_page=100', {
+        let url = '/api/v1/admin/users/sales?per_page=100';
+        if (buildingId) {
+          url += `&building_id=${encodeURIComponent(buildingId)}`;
+        }
+
+        const res = await fetch(url, {
           method: 'GET',
           headers: getAuthHeaders()
         });
         const json = await res.json();
         const salesList = json.data?.data || json.data || [];
+
+        if (salesList.length === 0) {
+          sSelect.innerHTML = '<option value="">-- Tòa nhà này chưa có Sales nào được phân công phụ trách --</option>';
+          return;
+        }
+
         sSelect.innerHTML = '<option value="">-- Chọn Nhân Viên Sales Phụ Trách --</option>' +
           salesList.map(s => {
             const currentLoads = s.active_leads_count ?? s.leads_count ?? 0;
@@ -747,9 +806,9 @@
 
     // Hỗ trợ tương thích: Nếu gọi openAssignSalesModal với leadId thì gán cho Lead, nếu không thì phân công tòa nhà
     const _prevAssignSalesModal = window.openAssignSalesModal;
-    window.openAssignSalesModal = function(leadId, contactName) {
+    window.openAssignSalesModal = function(leadId, contactName, buildingId = null) {
       if (leadId) {
-        return openAssignLeadSalesModal(leadId, contactName);
+        return openAssignLeadSalesModal(leadId, contactName, buildingId);
       }
       if (typeof window.openAssignBuildingSalesModal === 'function') {
         return window.openAssignBuildingSalesModal();
@@ -767,38 +826,50 @@
 
     async function submitAssignLeadSales() {
       if (!currentAssignLeadId) return;
+      const targetId = currentAssignLeadId;
       const salesId = document.getElementById('assign-sales-select').value;
       if (!salesId) {
         moToast('Vui lòng chọn nhân viên Sales phụ trách.', 'warning');
         return;
       }
 
-      try {
-        const res = await fetch(`/api/v1/crm/leads/${currentAssignLeadId}/assign`, {
-          method: 'POST',
-          headers: getAuthHeaders(),
-          body: JSON.stringify({ sales_id: salesId, assigned_sales_id: salesId })
-        });
+      await moWrapActionWithBusyState('btn-submit-assign-sales', 'Đang phân công...', async () => {
+        try {
+          const res = await fetch(`/api/v1/crm/leads/${targetId}/assign`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ sales_id: salesId, assigned_sales_id: salesId })
+          });
 
-        const json = await res.json();
-        if (res.ok) {
-          moToast('Phân công Sales thành công!', 'success');
-          closeAssignSalesModal();
-          loadCrmLeads();
-          if (currentViewingLeadId === currentAssignLeadId) {
-            openLeadDetailModal(currentAssignLeadId);
+          const json = await res.json();
+          if (res.ok) {
+            moToast('Phân công Sales thành công!', 'success');
+            closeAssignSalesModal();
+            loadCrmLeads();
+            
+            const detailModal = document.getElementById('modal-lead-detail');
+            if (detailModal && detailModal.style.display !== 'none' && currentViewingLeadId && currentViewingLeadId === targetId) {
+              openLeadDetailModal(targetId);
+            }
+          } else {
+            moToast('Lỗi phân công: ' + (json.message || 'Không thể phân công'), 'error');
           }
-        } else {
-          moToast('Lỗi phân công: ' + (json.message || 'Không thể phân công'), 'error');
+        } catch (e) {
+          moToast('Lỗi kết nối khi phân công Sales: ' + (e.message || 'Lỗi mạng'), 'error');
         }
-      } catch (e) {
-        moToast('Lỗi kết nối khi phân công Sales: ' + (e.message || 'Lỗi mạng'), 'error');
-      }
+      });
     }
 
     // 8. Chuyển đổi Lead thành Khách thuê chính thức: POST /api/v1/crm/leads/{id}/convert-to-tenant
     let currentConvertLeadId = null;
     function openConvertToTenantModal(leadId, contactName, companyName) {
+      const leadObj = (crmLeadsList || []).find(l => String(l.id) === String(leadId));
+      if (leadObj && leadObj.converted_tenant_id) {
+        moToast('Khách hàng này là Đối tác hiện tại của hệ thống! Đang chuyển hướng sang lập hợp đồng...', 'info');
+        redirectToCreateContractFromLead(leadObj.id, leadObj.converted_tenant_id, leadObj.building_id, leadObj.unit_id);
+        return;
+      }
+
       currentConvertLeadId = leadId;
       const modal = document.getElementById('modal-convert-lead');
       if (!modal) return;
@@ -851,37 +922,39 @@
 
       if (hasErr) return;
 
-      try {
-        const res = await fetch(`/api/v1/crm/leads/${currentConvertLeadId}/convert-to-tenant`, {
-          method: 'POST',
-          headers: getAuthHeaders(),
-          body: JSON.stringify({
-            company_name: compName,
-            tax_code: taxCode
-          })
-        });
+      await moWrapActionWithBusyState('btn-submit-convert-lead', 'Đang khởi tạo khách thuê...', async () => {
+        try {
+          const res = await fetch(`/api/v1/crm/leads/${currentConvertLeadId}/convert-to-tenant`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({
+              company_name: compName,
+              tax_code: taxCode
+            })
+          });
 
-        const json = await res.json();
-        if (res.ok) {
-          moToast('Chuyển đổi sang Khách Thuê Doanh Nghiệp thành công!', 'success');
-          const tenant = json.data;
-          const leadObj = (crmLeadsList || []).find(l => String(l.id) === String(currentConvertLeadId));
-          closeConvertToTenantModal();
-          loadCrmLeads();
+          const json = await res.json();
+          if (res.ok) {
+            moToast('Chuyển đổi sang Khách Thuê Doanh Nghiệp thành công!', 'success');
+            const tenant = json.data;
+            const leadObj = (crmLeadsList || []).find(l => String(l.id) === String(currentConvertLeadId));
+            closeConvertToTenantModal();
+            loadCrmLeads();
 
-          showLeadConvertedCredentialModal(tenant, leadObj);
-        } else {
-          if (json.errors) {
-            moMapServerErrors(json.errors, {
-              company_name: { inputId: 'convert-company-name', slotId: 'err-convert-company-name' },
-              tax_code: { inputId: 'convert-tax-code', slotId: 'err-convert-tax-code' }
-            });
+            showLeadConvertedCredentialModal(tenant, leadObj);
+          } else {
+            if (json.errors) {
+              moMapServerErrors(json.errors, {
+                company_name: { inputId: 'convert-company-name', slotId: 'err-convert-company-name' },
+                tax_code: { inputId: 'convert-tax-code', slotId: 'err-convert-tax-code' }
+              });
+            }
+            moToast(json.message || 'Dữ liệu chuyển đổi không hợp lệ. Vui lòng kiểm tra lại.', 'error');
           }
-          moToast(json.message || 'Dữ liệu chuyển đổi không hợp lệ. Vui lòng kiểm tra lại.', 'error');
+        } catch (e) {
+          moToast('Lỗi kết nối máy chủ khi chuyển đổi Lead: ' + (e.message || 'Lỗi mạng'), 'error');
         }
-      } catch (e) {
-        moToast('Lỗi kết nối máy chủ khi chuyển đổi Lead: ' + (e.message || 'Lỗi mạng'), 'error');
-      }
+      });
     }
 
     // Modal hiển thị thông tin tài khoản Khách Thuê sau khi chuyển đổi thành công

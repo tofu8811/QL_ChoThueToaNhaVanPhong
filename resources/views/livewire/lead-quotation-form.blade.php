@@ -117,6 +117,17 @@
       <p style="color: #64748b; font-size: 14px; margin-top: 4px;">Điền thông tin nhu cầu doanh nghiệp. Chuyên viên tư vấn sẽ liên hệ và gửi hồ sơ báo giá trong vòng 30 phút.</p>
     </div>
 
+    @if($isTenantLoggedIn)
+      <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 16px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+        <div style="width: 32px; height: 32px; border-radius: 50%; background: #dcfce7; color: #16a34a; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;">
+          <i class="fa-solid fa-building-circle-check"></i>
+        </div>
+        <div style="font-size: 13.5px; color: #166534; font-weight: 700;">
+          Tài khoản doanh nghiệp: <span style="font-weight: 600;">{{ $company_name }}</span>
+        </div>
+      </div>
+    @endif
+
     <form @submit.prevent="submitForm($event)" novalidate>
       <div class="lead-form-grid">
         <!-- 1. Họ và tên người liên hệ -->
@@ -126,6 +137,7 @@
                  id="lead-fullname" 
                  wire:model.defer="contact_full_name" 
                  placeholder="Nguyễn Văn A" 
+                 @if($isTenantLoggedIn) readonly style="background-color: #f8fafc; cursor: not-allowed; color: #475569;" @endif
                  @input="serverErrors.fullname = false; if (clientErrors.fullname) validateFullname($event.target.value)"
                  @blur="serverErrors.fullname = false; validateFullname($event.target.value)">
           <div class="field-error-slot">
@@ -146,6 +158,7 @@
                  autocomplete="tel"
                  maxlength="11"
                  placeholder="0901234567" 
+                 @if($isTenantLoggedIn) readonly style="background-color: #f8fafc; cursor: not-allowed; color: #475569;" @endif
                  oninput="this.value = this.value.replace(/[^0-9]/g, '')"
                  @input="serverErrors.phone = false; let clean = $event.target.value.replace(/[^0-9]/g, ''); $event.target.value = clean; if (clientErrors.phone) validatePhone(clean);"
                  @blur="serverErrors.phone = false; validatePhone($event.target.value)">
@@ -165,6 +178,7 @@
                  wire:model.defer="email" 
                  autocomplete="email"
                  placeholder="contact@company.com" 
+                 @if($isTenantLoggedIn) readonly style="background-color: #f8fafc; cursor: not-allowed; color: #475569;" @endif
                  @input="serverErrors.email = false; if (clientErrors.email) validateEmail($event.target.value)"
                  @blur="serverErrors.email = false; validateEmail($event.target.value)">
           <div class="field-error-slot">
@@ -178,7 +192,11 @@
         <!-- 4. Tên công ty / Doanh nghiệp -->
         <div class="form-field">
           <label for="lead-company">Tên công ty / Doanh nghiệp</label>
-          <input type="text" id="lead-company" wire:model.defer="company_name" placeholder="Công ty TNHH ABC Việt Nam">
+          <input type="text" 
+                 id="lead-company" 
+                 wire:model.defer="company_name" 
+                 placeholder="Công ty TNHH ABC Việt Nam"
+                 @if($isTenantLoggedIn) readonly style="background-color: #f8fafc; cursor: not-allowed; color: #475569;" @endif>
           <div class="field-error-slot">
             @error('company_name')
               <span>{{ $message }}</span>

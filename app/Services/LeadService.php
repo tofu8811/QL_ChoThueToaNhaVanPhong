@@ -88,7 +88,17 @@ class LeadService
         // 3. Phân bổ Sales theo giải thuật Least-Active-Leads
         $optimalSales = $this->findOptimalSales($buildingId);
 
-        return DB::transaction(function () use ($data, $optimalSales) {
+        // Nhận diện tài khoản Khách thuê hiện hữu (Existing Tenant)
+        $tenantId = $data['tenant_id'] ?? null;
+        if (!$tenantId) {
+            $matchedTenant = Tenant::where('login_email', $email)
+                ->orWhere('billing_email', $email)
+                ->orWhere('contact_phone', $phone)
+                ->first();
+            $tenantId = $matchedTenant?->id;
+        }
+
+        return DB::transaction(function () use ($data, $optimalSales, $tenantId) {
             $isAssigned = $optimalSales !== null;
 
             $lead = Lead::create([
@@ -104,11 +114,24 @@ class LeadService
                 'budget_max' => $data['budget_max'] ?? null,
                 'preferred_site_tour_at' => $data['preferred_site_tour_at'] ?? null,
                 'customer_note' => $data['customer_note'] ?? null,
+                'converted_tenant_id' => $tenantId,
                 'assigned_sales_id' => $isAssigned ? $optimalSales->id : null,
                 'assigned_at' => $isAssigned ? now() : null,
                 'first_contacted_at' => null,
                 'status' => $isAssigned ? LeadStatus::NEW : LeadStatus::PENDING_ASSIGN,
             ]);
+
+            // Nếu là đối tác hiện hữu, tự động ghi chú hoạt động để Sales nắm bắt ngay
+            if ($tenantId) {
+                LeadActivity::create([
+                    'lead_id' => $lead->id,
+                    'sales_id' => $lead->assigned_sales_id,
+                    'activity_type' => 'NOTE',
+                    'title' => 'Đối tác gửi yêu cầu thuê thêm',
+                    'content' => 'Hệ thống nhận diện yêu cầu thuê thêm mặt bằng từ doanh nghiệp đối tác đã có hồ sơ trong hệ thống.',
+                    'event_at' => now(),
+                ]);
+            }
 
             // 4. Phát sóng Realtime qua Reverb (an toàn, không làm hỏng transaction nếu Reverb chưa bật)
             try {
@@ -315,6 +338,16 @@ class LeadService
 
         $salesId = $data['assigned_sales_id'] ?? ($user instanceof Sale ? $user->id : null);
 
+        // Nhận diện tài khoản Khách thuê hiện hữu (Existing Tenant)
+        $tenantId = $data['tenant_id'] ?? $data['converted_tenant_id'] ?? null;
+        if (!$tenantId && ($phone || $email)) {
+            $matchedTenant = Tenant::where(function ($q) use ($phone, $email) {
+                if ($email) $q->where('login_email', $email)->orWhere('billing_email', $email);
+                if ($phone) $q->orWhere('contact_phone', $phone);
+            })->first();
+            $tenantId = $matchedTenant?->id;
+        }
+
         // Nếu chưa gán sales, tự động tìm sales theo tòa nhà hoặc toàn hệ thống
         if (!$salesId) {
             $optimal = $this->findOptimalSales($data['building_id'] ?? null);
@@ -323,7 +356,7 @@ class LeadService
 
         $isAssigned = !empty($salesId);
 
-        return DB::transaction(function () use ($data, $salesId, $isAssigned) {
+        return DB::transaction(function () use ($data, $salesId, $isAssigned, $tenantId) {
             $lead = Lead::create([
                 'contact_full_name' => $data['contact_full_name'],
                 'company_name' => $data['company_name'] ?? null,
@@ -337,11 +370,23 @@ class LeadService
                 'budget_max' => $data['budget_max'] ?? null,
                 'preferred_site_tour_at' => $data['preferred_site_tour_at'] ?? null,
                 'customer_note' => $data['customer_note'] ?? null,
+                'converted_tenant_id' => $tenantId,
                 'assigned_sales_id' => $salesId,
                 'assigned_at' => $isAssigned ? now() : null,
                 'first_contacted_at' => null,
                 'status' => $isAssigned ? LeadStatus::NEW : LeadStatus::PENDING_ASSIGN,
             ]);
+
+            if ($tenantId) {
+                LeadActivity::create([
+                    'lead_id' => $lead->id,
+                    'sales_id' => $salesId,
+                    'activity_type' => 'NOTE',
+                    'title' => 'Đối tác liên hệ trực tiếp',
+                    'content' => 'Hệ thống nhận diện yêu cầu thuê mặt bằng từ doanh nghiệp đối tác đã có hồ sơ trong hệ thống.',
+                    'event_at' => now(),
+                ]);
+            }
 
             if ($isAssigned) {
                 try {
@@ -451,6 +496,10 @@ class LeadService
             $lead->first_contacted_at = now();
         }
 
+        if ($newStatus === LeadStatus::WON && empty($lead->converted_at)) {
+            $lead->converted_at = now();
+        }
+
         $lead->status = $newStatus;
         $lead->save();
 
@@ -491,6 +540,19 @@ class LeadService
 
         if ($activeCount >= $sale->max_concurrent_leads) {
             throw new BusinessException("Nhân viên [{$sale->full_name}] đã đạt trần tải tối đa ({$sale->max_concurrent_leads} leads đang xử lý).", 422);
+        }
+
+        // Ràng buộc RBAC: Nếu Lead yêu cầu tòa nhà cụ thể, Sales phải được phân công phụ trách tòa nhà đó
+        if (!empty($lead->building_id)) {
+            $isAssignedToBuilding = $sale->buildings()
+                ->where('buildings.id', $lead->building_id)
+                ->where('sale_buildings.is_active', true)
+                ->exists();
+
+            if (!$isAssignedToBuilding) {
+                $bldName = $lead->building?->name ?? 'tòa nhà này';
+                throw new BusinessException("Nhân viên Sales [{$sale->full_name}] không được phân công phụ trách tòa nhà [{$bldName}].", 422);
+            }
         }
 
         return DB::transaction(function () use ($lead, $sale, $note) {
@@ -535,8 +597,13 @@ class LeadService
      */
     public function convertToTenant(Lead $lead, array $tenantData): Tenant
     {
-        if ($lead->converted_tenant_id !== null) {
-            throw new BusinessException('Hồ sơ Lead này đã được chuyển đổi sang Khách thuê trước đó.', 422);
+        // Idempotency Guard: Nếu hồ sơ Lead này đã được chuyển đổi thành công trước đó (do request retry hoặc duplicate submit)
+        $freshLead = $lead->fresh() ?? $lead;
+        if ($freshLead->converted_tenant_id !== null) {
+            $convertedTenant = Tenant::find($freshLead->converted_tenant_id);
+            if ($convertedTenant) {
+                return $convertedTenant;
+            }
         }
 
         $taxCode = trim($tenantData['tax_code'] ?? '');
@@ -547,6 +614,10 @@ class LeadService
         // Kiểm tra chống trùng lặp mã số thuế với các khách thuê trong hệ thống
         $existingTenantWithTax = Tenant::withTrashed()->where('tax_code', $taxCode)->first();
         if ($existingTenantWithTax) {
+            // Idempotency check: Nếu đúng là khách thuê được tạo từ chính Lead này
+            if ($existingTenantWithTax->converted_from_lead_id === $lead->id) {
+                return $existingTenantWithTax;
+            }
             throw new BusinessException("Mã số thuế [{$taxCode}] đã tồn tại trong hệ thống (thuộc khách thuê [{$existingTenantWithTax->company_name} - {$existingTenantWithTax->tenant_code}]).", 422);
         }
 

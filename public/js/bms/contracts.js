@@ -91,7 +91,7 @@
     function getContractStatusBadge(status) {
       switch (status) {
         case 'DRAFT':
-          return '<span class="badge-filament" style="background:#f1f5f9;color:#475569;"><i class="fa-solid fa-file-pen"></i> Dự Thảo</span>';
+          return '<span class="badge-filament" style="background:#f1f5f9;color:#475569;"><i class="fa-solid fa-file-pen"></i> Dự thảo</span>';
         case 'RESERVED':
           return '<span class="badge-filament warning"><i class="fa-solid fa-hourglass-half"></i> Giữ Chỗ (Reserved)</span>';
         case 'ACTIVE':
@@ -175,10 +175,10 @@
                 <i class="fa-solid fa-eye"></i> Chi tiết
               </button>
               ${(c.status === 'DRAFT' || c.status === 'RESERVED') ? `
-                <button class="btn-mo-outline" style="padding:4px 8px;font-size:12px;color:#0284c7;border-color:#bae6fd;margin-left:4px;" onclick="openEditContractModal('${c.id}')" title="Chỉnh sửa hợp đồng dự thảo">
+                <button class="btn-mo-outline" style="padding:4px 8px;font-size:12px;color:#0284c7;border-color:#bae6fd;margin-left:4px;" onclick="openEditContractModal('${c.id}')" title="Chỉnh sửa dự thảo">
                   <i class="fa-solid fa-pen-to-square"></i> Sửa
                 </button>
-                <button class="btn-mo-outline" style="padding:4px 8px;font-size:12px;color:#ef4444;border-color:#fecaca;margin-left:4px;" onclick="deleteContract('${c.id}', '${escapeHtml(contractCode)}', '${escapeHtml(tenantName)}')" title="Xóa hợp đồng dự thảo">
+                <button class="btn-mo-outline" style="padding:4px 8px;font-size:12px;color:#ef4444;border-color:#fecaca;margin-left:4px;" onclick="deleteContract('${c.id}', '${escapeHtml(contractCode)}', '${escapeHtml(tenantName)}')" title="Xóa dự thảo">
                   <i class="fa-solid fa-trash"></i> Xóa
                 </button>
                 ${isContractSalesRole() ? `
@@ -208,10 +208,13 @@
     // 3. Mở Modal tạo hợp đồng nháp: POST /api/v1/admin/contracts
     let currentBuildingUnits = [];
 
-    async function openCreateContractModal(presetTenantId = null, presetBuildingId = null, presetUnitId = null) {
+    async function openCreateContractModal(presetTenantId = null, presetBuildingId = null, presetUnitId = null, presetLeadId = null) {
       const modal = document.getElementById('modal-create-contract');
       if (!modal) return;
       document.getElementById('form-create-contract')?.reset();
+
+      const leadInput = document.getElementById('contract-lead-id');
+      if (leadInput) leadInput.value = presetLeadId || '';
 
       // Thiết lập ngày mặc định theo kịch bản: 01/12/2026 -> 30/11/2028 (2 năm)
       const startDateInput = document.getElementById('contract-start-date');
@@ -296,7 +299,7 @@
       const subtitleEl = document.getElementById('modal-contract-subtitle');
       if (subtitleEl) subtitleEl.innerHTML = 'Dành cho Chuyên viên Sales & Ban Quản Lý (PM) — Tạo dự thảo hợp đồng để trình duyệt';
       const submitBtn = document.getElementById('btn-submit-create-contract');
-      if (submitBtn) submitBtn.innerHTML = '<i class="fa-solid fa-file-circle-plus"></i> Khởi Tạo Hợp Đồng Dự Thảo';
+      if (submitBtn) submitBtn.innerHTML = '<i class="fa-solid fa-file-circle-plus"></i> Khởi Tạo Dự Thảo';
     }
 
     // Xử lý chuyển đổi loại hợp đồng (DRAFT vs BOOKING)
@@ -753,8 +756,14 @@
       recalculateContractFinancials();
     }
 
+    let _isSubmittingCreateContract = false;
     async function submitCreateContract(e) {
       if (e) e.preventDefault();
+      if (_isSubmittingCreateContract) {
+        console.warn('Bỏ qua submit hợp đồng do thao tác trước đó chưa kết thúc.');
+        return;
+      }
+      _isSubmittingCreateContract = true;
 
       moClearFieldError('contract-tenant-select', 'err-contract-tenant');
       moClearFieldError('contract-building-select', 'err-contract-building');
@@ -884,6 +893,7 @@
           firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
           if (typeof firstErr.focus === 'function') firstErr.focus();
         }
+        _isSubmittingCreateContract = false;
         return;
       }
 
@@ -901,6 +911,7 @@
       }
 
       const payload = {
+        lead_id: document.getElementById('contract-lead-id')?.value || undefined,
         tenant_id: tenantId,
         building_id: buildingId,
         contract_number: contractCode || undefined,
@@ -968,7 +979,7 @@
             }
           }
 
-          const typeLabel = isEdit ? 'Hợp đồng dự thảo' : (contractType === 'BOOKING' ? 'Hợp đồng đặt cọc giữ chỗ (BOOKING)' : 'Hợp đồng dự thảo');
+          const typeLabel = isEdit ? 'Bản dự thảo hợp đồng' : (contractType === 'BOOKING' ? 'Hợp đồng đặt cọc giữ chỗ (BOOKING)' : 'Dự thảo hợp đồng thuê');
           moToast(`${isEdit ? 'Cập nhật' : 'Khởi tạo'} ${typeLabel} thành công!`, 'success');
           closeCreateContractModal();
           document.getElementById('form-create-contract')?.reset();
@@ -994,6 +1005,7 @@
       } catch (err) {
         moToast('Lỗi kết nối máy chủ API: ' + (err.message || 'Lỗi mạng'), 'error');
       } finally {
+        _isSubmittingCreateContract = false;
         if (btn) {
           btn.disabled = false;
           btn.innerHTML = originalHtml;
@@ -1011,7 +1023,7 @@
       const titleEl = document.getElementById('modal-contract-title');
       if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Cập Nhật Hợp Đồng Thuê Văn Phòng (Dự Thảo)';
       const subtitleEl = document.getElementById('modal-contract-subtitle');
-      if (subtitleEl) subtitleEl.innerHTML = 'Chỉnh sửa thông số diện tích, đơn giá, thời hạn và mặt bằng của hợp đồng dự thảo';
+      if (subtitleEl) subtitleEl.innerHTML = 'Chỉnh sửa thông số diện tích, đơn giá, thời hạn và mặt bằng của bản dự thảo';
       const submitBtn = document.getElementById('btn-submit-create-contract');
       if (submitBtn) submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Lưu Thay Đổi Dự Thảo';
 
@@ -1156,28 +1168,30 @@
       };
 
       if (!payload.tenant_id || !payload.building_id || !payload.reservation_expiry_date) {
-        moNotify.fromAlert('Vui lòng chọn Khách thuê, Tòa nhà và Ngày hết hạn giữ chỗ.');
+        moToast('Vui lòng chọn Khách thuê, Tòa nhà và Ngày hết hạn giữ chỗ.', 'warning');
         return;
       }
 
-      try {
-        const res = await fetch('/api/v1/admin/contracts/reserve', {
-          method: 'POST',
-          headers: getAuthHeaders(),
-          body: JSON.stringify(payload)
-        });
+      await moWrapActionWithBusyState('btn-submit-reserve-contract', 'Đang tạo giữ chỗ...', async () => {
+        try {
+          const res = await fetch('/api/v1/admin/contracts/reserve', {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify(payload)
+          });
 
-        const json = await res.json();
-        if (res.ok) {
-          moNotify.fromAlert('Tạo hợp đồng giữ chỗ sàn (RESERVED) thành công!');
-          closeReserveContractModal();
-          loadContractsList();
-        } else {
-          moNotify.fromAlert('Lỗi giữ chỗ: ' + (json.message || ''));
+          const json = await res.json();
+          if (res.ok) {
+            moToast('Tạo hợp đồng giữ chỗ sàn (RESERVED) thành công!', 'success');
+            closeReserveContractModal();
+            loadContractsList();
+          } else {
+            moToast('Lỗi giữ chỗ: ' + (json.message || ''), 'error');
+          }
+        } catch (err) {
+          moToast('Lỗi kết nối API giữ chỗ: ' + (err.message || 'Lỗi mạng'), 'error');
         }
-      } catch (err) {
-        moNotify.fromAlert('Lỗi kết nối API giữ chỗ.');
-      }
+      });
     }
 
     // 5. Xem chi tiết hợp đồng, danh sách sàn và file scan: GET /api/v1/admin/contracts/{id}
@@ -1259,7 +1273,7 @@
                 <i class="fa-solid fa-file-pdf"></i> Xuất PDF
               </a>
               ${(c.status === 'DRAFT' || c.status === 'RESERVED') ? `
-                <button class="btn-mo-outline" style="padding:6px 12px;font-size:12px;color:#0284c7;border-color:#bae6fd;" onclick="closeContractDetailModal();openEditContractModal('${c.id}')" title="Chỉnh sửa hợp đồng dự thảo">
+                <button class="btn-mo-outline" style="padding:6px 12px;font-size:12px;color:#0284c7;border-color:#bae6fd;" onclick="closeContractDetailModal();openEditContractModal('${c.id}')" title="Chỉnh sửa dự thảo">
                   <i class="fa-solid fa-pen-to-square"></i> Sửa Dự Thảo
                 </button>
               ` : ''}
@@ -1622,32 +1636,34 @@
       const reason = document.getElementById('renew-notes').value.trim() || null;
 
       if (!newEndDate) {
-        moNotify.fromAlert('Vui lòng chọn ngày kết thúc thuê mới sau gia hạn.');
+        moToast('Vui lòng chọn ngày kết thúc thuê mới sau gia hạn.', 'warning');
         return;
       }
 
-      try {
-        const res = await fetch(`/api/v1/admin/contracts/${currentRenewContractId}/renew`, {
-          method: 'POST',
-          headers: getAuthHeaders(),
-          body: JSON.stringify({
-            new_end_date: newEndDate,
-            new_rent_amount: newRent,
-            notes: reason
-          })
-        });
+      await moWrapActionWithBusyState('btn-submit-renew-contract', 'Đang xử lý gia hạn...', async () => {
+        try {
+          const res = await fetch(`/api/v1/admin/contracts/${currentRenewContractId}/renew`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({
+              new_end_date: newEndDate,
+              new_rent_amount: newRent,
+              notes: reason
+            })
+          });
 
-        const json = await res.json();
-        if (res.ok) {
-          moNotify.fromAlert('Lập phụ lục gia hạn hợp đồng thành công!');
-          closeRenewContractModal();
-          loadContractsList();
-        } else {
-          moNotify.fromAlert('Lỗi gia hạn: ' + (json.message || ''));
+          const json = await res.json();
+          if (res.ok) {
+            moToast('Lập phụ lục gia hạn hợp đồng thành công!', 'success');
+            closeRenewContractModal();
+            loadContractsList();
+          } else {
+            moToast('Lỗi gia hạn: ' + (json.message || ''), 'error');
+          }
+        } catch (e) {
+          moToast('Lỗi kết nối khi gia hạn hợp đồng: ' + (e.message || 'Lỗi mạng'), 'error');
         }
-      } catch (e) {
-        moNotify.fromAlert('Lỗi kết nối khi gia hạn hợp đồng.');
-      }
+      });
     }
 
     // 10. Thanh lý hợp đồng & Trả phòng: POST /api/v1/admin/contracts/{id}/terminate
@@ -1681,32 +1697,34 @@
       const reason = document.getElementById('terminate-reason').value.trim();
 
       if (!terminationDate) {
-        moNotify.fromAlert('Vui lòng chọn ngày thanh lý hợp đồng.');
+        moToast('Vui lòng chọn ngày thanh lý hợp đồng.', 'warning');
         return;
       }
 
-      try {
-        const res = await fetch(`/api/v1/admin/contracts/${currentTerminateContractId}/terminate`, {
-          method: 'POST',
-          headers: getAuthHeaders(),
-          body: JSON.stringify({
-            termination_date: terminationDate,
-            refund_deposit_amount: refund,
-            termination_reason: reason || null
-          })
-        });
+      await moWrapActionWithBusyState('btn-submit-terminate-contract', 'Đang thanh lý hợp đồng...', async () => {
+        try {
+          const res = await fetch(`/api/v1/admin/contracts/${currentTerminateContractId}/terminate`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({
+              termination_date: terminationDate,
+              refund_deposit_amount: refund,
+              termination_reason: reason || null
+            })
+          });
 
-        const json = await res.json();
-        if (res.ok) {
-          moNotify.fromAlert('Thanh lý hợp đồng thành công! Mặt bằng đã được giải phóng sang trạng thái bảo trì/trống.');
-          closeTerminateContractModal();
-          loadContractsList();
-        } else {
-          moNotify.fromAlert('Lỗi thanh lý: ' + (json.message || ''));
+          const json = await res.json();
+          if (res.ok) {
+            moToast('Thanh lý hợp đồng thành công! Mặt bằng đã được giải phóng sang trạng thái bảo trì/trống.', 'success');
+            closeTerminateContractModal();
+            loadContractsList();
+          } else {
+            moToast('Lỗi thanh lý: ' + (json.message || ''), 'error');
+          }
+        } catch (e) {
+          moToast('Lỗi kết nối khi thanh lý hợp đồng: ' + (e.message || 'Lỗi mạng'), 'error');
         }
-      } catch (e) {
-        moNotify.fromAlert('Lỗi kết nối khi thanh lý hợp đồng.');
-      }
+      });
     }
 
     // 11. Tải lên file scan hợp đồng: POST /api/v1/admin/contracts/{id}/upload-files
@@ -1792,7 +1810,7 @@
         moConfirmAction({
           title: 'Xác Nhận Xóa Bản Hợp Đồng',
           targetName: targetLabel,
-          message: 'Bạn có chắc chắn muốn xóa hợp đồng dự thảo này khỏi hệ thống? Thao tác này không thể hoàn tác.',
+          message: 'Bạn có chắc chắn muốn xóa bản hợp đồng dự thảo này khỏi hệ thống? Thao tác này không thể hoàn tác.',
           note: 'Chỉ các hợp đồng ở trạng thái DRAFT hoặc RESERVED mới có thể bị xóa hoàn toàn khỏi hệ thống.',
           confirmText: 'Xóa Hợp Đồng',
           cancelText: 'Hủy bỏ',
@@ -1807,7 +1825,7 @@
             if (!res.ok) {
               throw new Error(json.message || 'Lỗi khi xóa hợp đồng.');
             }
-            return json.message || 'Đã xóa hợp đồng dự thảo thành công.';
+            return (json.message || 'Đã xóa bản dự thảo hợp đồng thành công.').replace(/bản nháp|hợp đồng nháp/gi, 'bản dự thảo');
           },
           onSuccess: () => {
             loadContractsList();
@@ -1816,7 +1834,7 @@
         return;
       }
 
-      if (!confirm('Bạn có chắc chắn muốn xóa hợp đồng dự thảo này khỏi hệ thống? Thao tác này không thể hoàn tác.')) return;
+      if (!confirm('Bạn có chắc chắn muốn xóa bản hợp đồng dự thảo này khỏi hệ thống? Thao tác này không thể hoàn tác.')) return;
 
       try {
         const res = await fetch(`/api/v1/admin/contracts/${contractId}`, {
@@ -1826,7 +1844,7 @@
 
         const json = await res.json();
         if (res.ok) {
-          moToast('Xóa hợp đồng dự thảo thành công.', 'success');
+          moToast('Xóa bản dự thảo hợp đồng thành công.', 'success');
           loadContractsList();
         } else {
           moToast(json.message || 'Lỗi khi xóa hợp đồng.', 'error');
@@ -1973,8 +1991,9 @@
         const pTenant = urlParams.get('tenant_id');
         const pBuilding = urlParams.get('building_id');
         const pUnit = urlParams.get('unit_id');
+        const pLead = urlParams.get('lead_id');
         setTimeout(() => {
-          openCreateContractModal(pTenant, pBuilding, pUnit);
+          openCreateContractModal(pTenant, pBuilding, pUnit, pLead);
         }, 300);
       }
     });

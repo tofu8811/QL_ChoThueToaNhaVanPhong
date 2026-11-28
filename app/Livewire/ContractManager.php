@@ -74,6 +74,7 @@ class ContractManager extends Component
     public float $annual_price_escalation_percent = 5.0;
     public array $selectedUnits = [];
     public ?string $selectedUnitToAdd = '';
+    public ?string $from_lead_id = null;
     public ?string $overlapWarning = null;
 
     // Modal Gia hạn hợp đồng
@@ -104,6 +105,22 @@ class ContractManager extends Component
         $this->start_date = Carbon::now()->addDays(7)->toDateString();
         $this->end_date = Carbon::now()->addDays(7)->addYears(2)->toDateString();
         $this->terminated_at = Carbon::now()->toDateString();
+
+        $this->from_lead_id = request('lead_id');
+        if (request('open_create') || request('create_contract')) {
+            $this->openCreateModal();
+            if (request('tenant_id')) {
+                $this->tenant_id = (string) request('tenant_id');
+            }
+            if (request('building_id')) {
+                $this->building_id = (string) request('building_id');
+                $this->updatedBuildingId();
+            }
+            if (request('unit_id')) {
+                $this->selectedUnitToAdd = (string) request('unit_id');
+                $this->addUnitToContract();
+            }
+        }
     }
 
     public function updatingSearchKeyword(): void
@@ -318,7 +335,27 @@ class ContractManager extends Component
                 $msg = "Đã khởi tạo Hợp đồng Giữ chỗ thành công: {$newContract->contract_number}!";
             } else {
                 $newContract = $contractService->createDraftContract($payload, $this->created_by_sales_id);
-                $msg = "Đã tạo Hợp đồng thuê dự thảo thành công: {$newContract->contract_number}!";
+                $msg = "Đã tạo dự thảo Hợp đồng thuê thành công: {$newContract->contract_number}!";
+            }
+
+            // Tự động cập nhật Lead sang WON nếu có liên kết
+            if ($newContract) {
+                $lead = $this->from_lead_id
+                    ? \App\Models\Lead::find($this->from_lead_id)
+                    : \App\Models\Lead::where('converted_tenant_id', $newContract->tenant_id)
+                        ->where('building_id', $newContract->building_id)
+                        ->whereIn('status', [\App\Enums\LeadStatus::NEW, \App\Enums\LeadStatus::NEGOTIATING])
+                        ->latest()
+                        ->first();
+
+                if ($lead && $lead->status !== \App\Enums\LeadStatus::WON) {
+                    $lead->status = \App\Enums\LeadStatus::WON;
+                    if (empty($lead->converted_tenant_id)) {
+                        $lead->converted_tenant_id = $newContract->tenant_id;
+                    }
+                    $lead->converted_at = now();
+                    $lead->save();
+                }
             }
 
             // Nếu người dùng có chọn tệp scan / ảnh hợp đồng khi tạo mới

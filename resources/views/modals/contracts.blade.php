@@ -10,6 +10,7 @@
     </div>
     <form id="form-create-contract" onsubmit="submitCreateContract(event)" novalidate style="padding:20px 24px;overflow-y:auto;flex:1;">
       <input type="hidden" id="contract-edit-id" value="">
+      <input type="hidden" id="contract-lead-id" value="">
       
       <!-- PHẦN 1: THÔNG TIN PHÁP LÝ & VỊ TRÍ THUÊ -->
       <div style="font-size:12px;font-weight:700;color:var(--mo-primary);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;display:flex;align-items:center;gap:6px;">
@@ -206,7 +207,7 @@
       </span>
       <div style="display:flex;gap:10px;">
         <button type="button" class="btn-mo-outline" style="padding:7px 16px;font-size:13px;" onclick="closeCreateContractModal()">Hủy</button>
-        <button type="button" id="btn-submit-create-contract" class="btn-mo-orange" style="padding:7px 18px;font-size:13px;font-weight:700;" onclick="submitCreateContract(event)"><i class="fa-solid fa-file-circle-plus"></i> Khởi Tạo Hợp Đồng Dự Thảo</button>
+        <button type="button" id="btn-submit-create-contract" class="btn-mo-orange" style="padding:7px 18px;font-size:13px;font-weight:700;" onclick="submitCreateContract(event)"><i class="fa-solid fa-file-circle-plus"></i> Khởi Tạo Dự Thảo</button>
       </div>
     </div>
   </div>
@@ -244,7 +245,7 @@
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
         <button type="button" class="btn-mo-outline" onclick="closeReserveContractModal()">Hủy</button>
-        <button type="submit" class="btn-mo-primary" style="background:#d97706;border-color:#d97706;"><i class="fa-solid fa-check"></i> Tạo Giữ Chỗ (RESERVED)</button>
+        <button type="submit" id="btn-submit-reserve-contract" class="btn-mo-primary" style="background:#d97706;border-color:#d97706;"><i class="fa-solid fa-check"></i> Tạo Giữ Chỗ (RESERVED)</button>
       </div>
     </form>
   </div>
@@ -315,7 +316,7 @@
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
         <button type="button" class="btn-mo-outline" onclick="closeRenewContractModal()">Hủy</button>
-        <button type="button" class="btn-mo-primary" style="background:#0284c7;border-color:#0284c7;" onclick="submitRenewContract()"><i class="fa-solid fa-check"></i> Xác Nhận Gia Hạn</button>
+        <button type="button" id="btn-submit-renew-contract" class="btn-mo-primary" style="background:#0284c7;border-color:#0284c7;" onclick="submitRenewContract()"><i class="fa-solid fa-check"></i> Xác Nhận Gia Hạn</button>
       </div>
     </div>
   </div>
@@ -352,7 +353,7 @@
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
         <button type="button" class="btn-mo-outline" onclick="closeTerminateContractModal()">Hủy</button>
-        <button type="button" class="btn-mo-primary" style="background:#dc2626;border-color:#dc2626;" onclick="submitTerminateContract()"><i class="fa-solid fa-check"></i> Xác Nhận Thanh Lý</button>
+        <button type="button" id="btn-submit-terminate-contract" class="btn-mo-primary" style="background:#dc2626;border-color:#dc2626;" onclick="submitTerminateContract()"><i class="fa-solid fa-check"></i> Xác Nhận Thanh Lý</button>
       </div>
     </div>
   </div>

@@ -122,7 +122,8 @@
           ? '<span class="badge-filament success" style="font-weight:700;">Hạng A</span>'
           : (b.grade === 'B' ? '<span class="badge-filament info" style="font-weight:700;">Hạng B</span>' : '<span class="badge-filament">Hạng C</span>');
 
-        const address = `${escapeHtml(b.address || '')}, ${escapeHtml(b.district || 'TP.HCM')}`;
+        const addrParts = [b.address, b.ward, b.province].filter(p => p && String(p).trim() !== '');
+        const address = addrParts.length > 0 ? escapeHtml(addrParts.join(', ')) : escapeHtml(b.address || 'TP.HCM');
         const totalFloors = `${b.total_floors || 0} tầng (${b.basements || 0} hầm)`;
         const areaDisplay = b.formatted_area || b.totalArea || (b.total_leasable_area_sqm ? `${Number(b.total_leasable_area_sqm).toLocaleString('vi-VN')} m²` : '---');
         const pricePerSqm = b.min_rent_price_per_sqm ? `${Number(b.min_rent_price_per_sqm).toLocaleString('vi-VN')} đ/m²` : (b.priceVnd ? `${b.priceVnd}/m²` : (b.formatted_rent_price || '---'));
@@ -314,6 +315,277 @@
       const provinceCode = selectEl.value;
       await loadDistrictsForProvince(provinceCode, districtSelectId);
     }
+
+    // =========================================================================
+    // MÔ HÌNH ĐỊA GIỚI 2 CẤP: TỈNH / THÀNH PHỐ -> PHƯỜNG / XÃ MỚI SAU SÁP NHẬP
+    // HỖ TRỢ TÌM KIẾM / AUTOCOMPLETE SEARCHABLE DROPDOWN TIẾNG VIỆT KHÔNG DẤU
+    // =========================================================================
+    const provinceWardsCache = {};
+    const currentWardsByForm = { create: [], edit: [] };
+
+    function normalizeSearchText(str) {
+      if (!str) return '';
+      return String(str)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase()
+        .trim();
+    }
+
+    async function loadWardsForProvince(provinceCode, formType, selectedWard = null, selectedDistrict = null) {
+      const prefix = formType === 'create' ? 'build-' : 'edit-build-';
+      const searchInput = document.getElementById(prefix + 'ward-search');
+      const selectHidden = document.getElementById(prefix + 'ward-select');
+      const wardHidden = document.getElementById(prefix + 'ward');
+      const districtHidden = document.getElementById(prefix + 'district');
+      const dropdownEl = document.getElementById(prefix + 'ward-dropdown');
+
+      if (!provinceCode) {
+        currentWardsByForm[formType] = [];
+        if (searchInput) {
+          searchInput.value = '';
+          searchInput.placeholder = '-- Vui lòng chọn Tỉnh / TP trước --';
+        }
+        if (selectHidden) selectHidden.value = '';
+        if (wardHidden) wardHidden.value = '';
+        if (districtHidden) districtHidden.value = '';
+        if (dropdownEl) dropdownEl.innerHTML = '<div style="padding:10px 12px;color:#94a3b8;font-size:12.5px;text-align:center;">Vui lòng chọn Tỉnh / TP trước</div>';
+        return;
+      }
+
+      if (searchInput) {
+        searchInput.placeholder = 'Đang tải danh sách Phường / Xã...';
+      }
+
+      let wards = [];
+      if (provinceWardsCache[provinceCode]) {
+        wards = provinceWardsCache[provinceCode];
+      } else {
+        try {
+          const res = await fetch(`/api/v1/provinces/${provinceCode}`);
+          if (res.ok) {
+            const json = await res.json();
+            wards = json.data?.wards || json.data?.geo_details?.wards || [];
+            if (wards.length > 0) {
+              provinceWardsCache[provinceCode] = wards;
+            }
+          }
+        } catch (err) {
+          console.error('Lỗi tải danh mục Phường / Xã mới:', err);
+        }
+      }
+
+      currentWardsByForm[formType] = wards;
+
+      if (!wards || wards.length === 0) {
+        if (searchInput) {
+          searchInput.placeholder = '-- Không tìm thấy Phường / Xã --';
+          if (selectedWard) {
+            const displayLabel = selectedWard + (selectedDistrict ? ` (${selectedDistrict})` : '');
+            searchInput.value = displayLabel;
+            if (selectHidden) selectHidden.value = selectedWard;
+            if (wardHidden) wardHidden.value = selectedWard;
+            if (districtHidden) districtHidden.value = selectedDistrict || '';
+          } else {
+            searchInput.value = '';
+            if (selectHidden) selectHidden.value = '';
+            if (wardHidden) wardHidden.value = '';
+            if (districtHidden) districtHidden.value = '';
+          }
+        }
+        if (dropdownEl) {
+          dropdownEl.innerHTML = '<div style="padding:10px 12px;color:#94a3b8;font-size:12.5px;text-align:center;">Không có dữ liệu Phường / Xã</div>';
+        }
+        return;
+      }
+
+      if (searchInput) {
+        searchInput.placeholder = '-- Gõ tìm hoặc click chọn Phường / Xã --';
+      }
+
+      let matchedWard = null;
+      if (selectedWard) {
+        const normSelected = normalizeSearchText(selectedWard);
+        matchedWard = wards.find(w => {
+          return normalizeSearchText(w.name) === normSelected ||
+                 normalizeSearchText(w.display_label) === normSelected;
+        });
+      }
+
+      if (matchedWard) {
+        const dLabel = matchedWard.display_label || `${matchedWard.name} (${matchedWard.district_hint})`;
+        if (searchInput) searchInput.value = dLabel;
+        if (selectHidden) selectHidden.value = matchedWard.name;
+        if (wardHidden) wardHidden.value = matchedWard.name;
+        if (districtHidden) districtHidden.value = matchedWard.district_hint || selectedDistrict || '';
+      } else if (selectedWard) {
+        const dLabel = selectedWard + (selectedDistrict ? ` (${selectedDistrict})` : '');
+        if (searchInput) searchInput.value = dLabel;
+        if (selectHidden) selectHidden.value = selectedWard;
+        if (wardHidden) wardHidden.value = selectedWard;
+        if (districtHidden) districtHidden.value = selectedDistrict || '';
+      } else {
+        if (searchInput) searchInput.value = '';
+        if (selectHidden) selectHidden.value = '';
+        if (wardHidden) wardHidden.value = '';
+        if (districtHidden) districtHidden.value = '';
+      }
+
+      renderWardDropdownItems(formType, wards);
+    }
+
+    function renderWardDropdownItems(formType, list) {
+      const prefix = formType === 'create' ? 'build-' : 'edit-build-';
+      const dropdownEl = document.getElementById(prefix + 'ward-dropdown');
+      if (!dropdownEl) return;
+
+      if (!list || list.length === 0) {
+        dropdownEl.innerHTML = '<div style="padding:12px;color:#94a3b8;font-size:12.5px;text-align:center;">Không tìm thấy phường/xã phù hợp</div>';
+        return;
+      }
+
+      const currentSelectedWard = document.getElementById(prefix + 'ward')?.value || '';
+
+      let html = '';
+      list.forEach(w => {
+        const wName = (w.name || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const wDist = (w.district_hint || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const wLabel = (w.display_label || `${w.name} (${w.district_hint})`).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const isSelected = Boolean(currentSelectedWard && currentSelectedWard.trim().toLowerCase() === (w.name || '').trim().toLowerCase());
+        const bgStyle = isSelected ? 'background:#e0f2fe;font-weight:600;' : 'background:#ffffff;';
+
+        const textLabel = w.display_label || (w.name + (w.district_hint ? ` (${w.district_hint})` : ''));
+        html += `
+          <div class="mo-ward-item ${isSelected ? 'selected-item' : ''}" 
+               onclick="selectWardItem('${formType}', '${wName}', '${wDist}', '${wLabel}')" 
+               style="padding:8px 12px;font-size:13px;color:#1e293b;cursor:pointer;border-bottom:1px solid #f1f5f9;${bgStyle}" 
+               onmouseover="if (!this.classList.contains('selected-item')) this.style.background='#f1f5f9';" 
+               onmouseout="if (!this.classList.contains('selected-item')) this.style.background='${isSelected ? '#e0f2fe' : '#ffffff'}';">
+            ${textLabel}
+          </div>
+        `;
+      });
+      dropdownEl.innerHTML = html;
+    }
+
+    function onWardSearchInput(keyword, formType) {
+      const prefix = formType === 'create' ? 'build-' : 'edit-build-';
+      openWardDropdown(formType);
+
+      const wards = currentWardsByForm[formType] || [];
+      const normKey = normalizeSearchText(keyword);
+
+      if (!normKey) {
+        const selectHidden = document.getElementById(prefix + 'ward-select');
+        const wardHidden = document.getElementById(prefix + 'ward');
+        const districtHidden = document.getElementById(prefix + 'district');
+        if (selectHidden) selectHidden.value = '';
+        if (wardHidden) wardHidden.value = '';
+        if (districtHidden) districtHidden.value = '';
+        renderWardDropdownItems(formType, wards);
+        return;
+      }
+
+      const filtered = wards.filter(w => {
+        const normName = normalizeSearchText(w.name || '');
+        const normDist = normalizeSearchText(w.district_hint || '');
+        const normLabel = normalizeSearchText(w.display_label || '');
+        return normName.includes(normKey) || normDist.includes(normKey) || normLabel.includes(normKey);
+      });
+
+      renderWardDropdownItems(formType, filtered);
+    }
+
+    function openWardDropdown(formType) {
+      const prefix = formType === 'create' ? 'build-' : 'edit-build-';
+      const dropdownEl = document.getElementById(prefix + 'ward-dropdown');
+      const chevronEl = document.getElementById(prefix + 'ward-chevron');
+      if (dropdownEl) dropdownEl.style.display = 'block';
+      if (chevronEl) chevronEl.className = 'fa-solid fa-chevron-up';
+    }
+
+    function closeWardDropdown(formType) {
+      const prefix = formType === 'create' ? 'build-' : 'edit-build-';
+      const dropdownEl = document.getElementById(prefix + 'ward-dropdown');
+      const chevronEl = document.getElementById(prefix + 'ward-chevron');
+      if (dropdownEl) dropdownEl.style.display = 'none';
+      if (chevronEl) chevronEl.className = 'fa-solid fa-chevron-down';
+    }
+
+    function toggleWardDropdown(formType) {
+      const prefix = formType === 'create' ? 'build-' : 'edit-build-';
+      const dropdownEl = document.getElementById(prefix + 'ward-dropdown');
+      if (dropdownEl && dropdownEl.style.display === 'block') {
+        closeWardDropdown(formType);
+      } else {
+        const searchInput = document.getElementById(prefix + 'ward-search');
+        if (searchInput) searchInput.select();
+        const wards = currentWardsByForm[formType] || [];
+        renderWardDropdownItems(formType, wards);
+        openWardDropdown(formType);
+      }
+    }
+
+    function selectWardItem(formType, wardName, districtName, displayLabel) {
+      const prefix = formType === 'create' ? 'build-' : 'edit-build-';
+      const searchInput = document.getElementById(prefix + 'ward-search');
+      const selectHidden = document.getElementById(prefix + 'ward-select');
+      const wardHidden = document.getElementById(prefix + 'ward');
+      const districtHidden = document.getElementById(prefix + 'district');
+
+      if (searchInput) searchInput.value = displayLabel || wardName;
+      if (selectHidden) selectHidden.value = wardName;
+      if (wardHidden) wardHidden.value = wardName;
+      if (districtHidden) districtHidden.value = districtName || '';
+
+      closeWardDropdown(formType);
+      moClearFieldError(prefix + 'ward-search', 'err-' + prefix + 'ward');
+      moClearFieldError(prefix + 'ward-select', 'err-' + prefix + 'ward');
+    }
+
+    // Đóng dropdown khi click ra ngoài
+    document.addEventListener('click', function(e) {
+      ['create', 'edit'].forEach(formType => {
+        const prefix = formType === 'create' ? 'build-' : 'edit-build-';
+        const searchInput = document.getElementById(prefix + 'ward-search');
+        const dropdownEl = document.getElementById(prefix + 'ward-dropdown');
+        const chevronEl = document.getElementById(prefix + 'ward-chevron');
+        if (dropdownEl && dropdownEl.style.display === 'block') {
+          if (searchInput && !searchInput.contains(e.target) && !dropdownEl.contains(e.target) && (!chevronEl || !chevronEl.contains(e.target))) {
+            closeWardDropdown(formType);
+            const currentWard = document.getElementById(prefix + 'ward')?.value || '';
+            const currentDist = document.getElementById(prefix + 'district')?.value || '';
+            if (currentWard) {
+              const wards = currentWardsByForm[formType] || [];
+              const matched = wards.find(w => w.name === currentWard);
+              if (matched) {
+                searchInput.value = matched.display_label || `${matched.name} (${matched.district_hint})`;
+              } else {
+                searchInput.value = currentWard + (currentDist ? ` (${currentDist})` : '');
+              }
+            } else {
+              searchInput.value = '';
+            }
+          }
+        }
+      });
+    });
+
+    async function onBuildingProvinceChange2Tier(selectEl, formType) {
+      const provinceCode = selectEl.value;
+      await loadWardsForProvince(provinceCode, formType);
+    }
+
+    window.loadWardsForProvince = loadWardsForProvince;
+    window.renderWardDropdownItems = renderWardDropdownItems;
+    window.onWardSearchInput = onWardSearchInput;
+    window.openWardDropdown = openWardDropdown;
+    window.closeWardDropdown = closeWardDropdown;
+    window.toggleWardDropdown = toggleWardDropdown;
+    window.selectWardItem = selectWardItem;
+    window.onBuildingProvinceChange2Tier = onBuildingProvinceChange2Tier;
 
     // =========================================================================
     // QUẢN LÝ CHUYỂN TAB TRONG MODAL TÒA NHÀ (CREATE & EDIT)
@@ -536,8 +808,18 @@
       // Tỉnh / Thành phố: ban đầu chưa chọn tỉnh nào
       const provSelect = document.getElementById('build-province');
       if (provSelect) provSelect.value = '';
-      const districtSelect = document.getElementById('build-district');
-      if (districtSelect) districtSelect.innerHTML = '<option value="">-- Vui lòng chọn Tỉnh / TP trước --</option>';
+      const wardSearch = document.getElementById('build-ward-search');
+      if (wardSearch) {
+        wardSearch.value = '';
+        wardSearch.placeholder = '-- Vui lòng chọn Tỉnh / TP trước --';
+      }
+      const wardSelect = document.getElementById('build-ward-select');
+      if (wardSelect) wardSelect.value = '';
+      const wardHidden = document.getElementById('build-ward');
+      if (wardHidden) wardHidden.value = '';
+      const distHidden = document.getElementById('build-district');
+      if (distHidden) distHidden.value = '';
+      closeWardDropdown('create');
 
       // Tự động tải mã tòa nhà kế tiếp từ CSDL và điền sẵn vào ô Mã Tòa Nhà
       const codeInput = document.getElementById('build-code');
@@ -628,12 +910,12 @@
         }
       },
       {
-        field: 'district',
+        field: 'ward-select',
         tab: 1,
-        label: 'Quận / Huyện',
+        label: 'Phường / Xã mới',
         validate: (val) => {
           if (!val || val.trim() === '' || val.includes('--')) {
-            return { valid: false, message: 'Vui lòng chọn Quận / Huyện.' };
+            return { valid: false, message: 'Vui lòng chọn Phường / Xã mới sau sáp nhập.' };
           }
           return { valid: true, message: '' };
         }
@@ -763,7 +1045,8 @@
       description: { inputId: 'build-description', slotId: 'err-build-description', tab: 1 },
       province_code: { inputId: 'build-province', slotId: 'err-build-province', tab: 1 },
       province: { inputId: 'build-province', slotId: 'err-build-province', tab: 1 },
-      district: { inputId: 'build-district', slotId: 'err-build-district', tab: 1 },
+      ward: { inputId: 'build-ward-search', slotId: 'err-build-ward', tab: 1 },
+      district: { inputId: 'build-ward-search', slotId: 'err-build-ward', tab: 1 },
       address: { inputId: 'build-address', slotId: 'err-build-address', tab: 1 },
       grade: { inputId: 'build-grade', slotId: 'err-build-grade', tab: 1 },
       total_floors: { inputId: 'build-floors', slotId: 'err-build-floors', tab: 2 },
@@ -788,7 +1071,8 @@
       description: { inputId: 'edit-build-description', slotId: 'err-edit-build-description', tab: 1 },
       province_code: { inputId: 'edit-build-province', slotId: 'err-edit-build-province', tab: 1 },
       province: { inputId: 'edit-build-province', slotId: 'err-edit-build-province', tab: 1 },
-      district: { inputId: 'edit-build-district', slotId: 'err-edit-build-district', tab: 1 },
+      ward: { inputId: 'edit-build-ward-search', slotId: 'err-edit-build-ward', tab: 1 },
+      district: { inputId: 'edit-build-ward-search', slotId: 'err-edit-build-ward', tab: 1 },
       address: { inputId: 'edit-build-address', slotId: 'err-edit-build-address', tab: 1 },
       grade: { inputId: 'edit-build-grade', slotId: 'err-edit-build-grade', tab: 1 },
       total_floors: { inputId: 'edit-build-floors', slotId: 'err-edit-build-floors', tab: 2 },
@@ -809,6 +1093,9 @@
 
     function getBuildingFieldIds(formType, fieldKey) {
       const prefix = formType === 'create' ? 'build-' : 'edit-build-';
+      if (fieldKey === 'ward-select' || fieldKey === 'ward' || fieldKey === 'district') {
+        return { inputId: prefix + 'ward-search', slotId: 'err-' + prefix + 'ward' };
+      }
       const inputId = prefix + fieldKey;
       const slotId = 'err-' + prefix + fieldKey;
       return { inputId, slotId };
@@ -818,11 +1105,15 @@
       const rule = BUILDING_VALIDATION_SCHEMA.find(r => r.field === fieldKey);
       if (!rule) return true;
 
+      const prefix = formType === 'create' ? 'build-' : 'edit-build-';
       const { inputId, slotId } = getBuildingFieldIds(formType, fieldKey);
-      const el = document.getElementById(inputId);
-      if (!el) return true;
-
-      const val = el.value;
+      let val = '';
+      if (fieldKey === 'ward-select' || fieldKey === 'ward' || fieldKey === 'district') {
+        val = document.getElementById(prefix + 'ward')?.value || '';
+      } else {
+        const el = document.getElementById(inputId);
+        val = el ? el.value : '';
+      }
       const result = rule.validate(val);
 
       if (!result.valid) {
@@ -842,10 +1133,16 @@
       // 1. Quét toàn bộ các trường theo schema
       for (const rule of BUILDING_VALIDATION_SCHEMA) {
         const { inputId, slotId } = getBuildingFieldIds(formType, rule.field);
-        const el = document.getElementById(inputId);
-        if (!el) continue;
+        const prefix = formType === 'create' ? 'build-' : 'edit-build-';
+        let val = '';
+        if (rule.field === 'ward-select' || rule.field === 'ward' || rule.field === 'district') {
+          val = document.getElementById(prefix + 'ward')?.value || '';
+        } else {
+          const el = document.getElementById(inputId);
+          if (!el) continue;
+          val = el.value;
+        }
 
-        const val = el.value;
         const res = rule.validate(val);
         if (!res.valid) {
           moSetFieldError(inputId, slotId, res.message);
@@ -1227,11 +1524,11 @@
         }
         document.getElementById('edit-build-published').checked = Boolean(b.is_published);
 
-        // Nạp và chọn đúng Tỉnh/Thành phố cùng Quận/Huyện của tòa nhà đang sửa
+        // Nạp và chọn đúng Tỉnh/Thành phố cùng Phường/Xã mới của tòa nhà đang sửa (Mô hình 2 cấp)
         const editProvSelect = document.getElementById('edit-build-province');
         const bProvinceCode = b.province_code || (b.province && b.province.includes('Hà Nội') ? 1 : 79);
         if (editProvSelect) editProvSelect.value = String(bProvinceCode);
-        await loadDistrictsForProvince(bProvinceCode, 'edit-build-district', b.district || 'Quận 1');
+        await loadWardsForProvince(bProvinceCode, 'edit', b.ward, b.district);
 
         // Nạp và hiển thị thư viện ảnh vào Tab 4
         currentEditBuildingImages = b.images || [];

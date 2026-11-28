@@ -124,34 +124,50 @@ class NotificationService
      */
     public function notifyBuildingManagers(string $buildingId, string $category, string $type, string $badgeText, string $title, string $subtitle, ?string $actionUrl = '/pm/contracts'): void
     {
-        if (!Schema::hasTable('manager_buildings')) {
-            return;
-        }
-        $pmIds = DB::table('manager_buildings')->where('building_id', $buildingId)->pluck('pm_id')->unique();
-        foreach ($pmIds as $pmId) {
-            $this->notifyUser(UserRole::PROPERTY_MANAGER->value, (string) $pmId, $category, $type, $badgeText, $title, $subtitle, $buildingId, $actionUrl);
+        try {
+            if (!Schema::hasTable('manager_buildings')) {
+                return;
+            }
+            $pmIds = DB::table('manager_buildings')->where('building_id', $buildingId)->pluck('pm_id')->unique();
+            foreach ($pmIds as $pmId) {
+                $this->notifyUser(UserRole::PROPERTY_MANAGER->value, (string) $pmId, $category, $type, $badgeText, $title, $subtitle, $buildingId, $actionUrl);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('NotificationService::notifyBuildingManagers failed: ' . $e->getMessage());
         }
     }
 
     public function notifyBuildingAccountants(string $buildingId, string $category, string $type, string $badgeText, string $title, string $subtitle, ?string $actionUrl = '/accountant/billing'): void
     {
-        if (!Schema::hasTable('account_buildings')) {
-            return;
-        }
-        $accIds = DB::table('account_buildings')->where('building_id', $buildingId)->pluck('accountant_id')->unique();
-        foreach ($accIds as $accId) {
-            $this->notifyUser(UserRole::ACCOUNTANT->value, (string) $accId, $category, $type, $badgeText, $title, $subtitle, $buildingId, $actionUrl);
+        try {
+            if (!Schema::hasTable('account_buildings')) {
+                return;
+            }
+            $accIds = DB::table('account_buildings')->where('building_id', $buildingId)->pluck('accountant_id')->unique();
+            foreach ($accIds as $accId) {
+                $this->notifyUser(UserRole::ACCOUNTANT->value, (string) $accId, $category, $type, $badgeText, $title, $subtitle, $buildingId, $actionUrl);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('NotificationService::notifyBuildingAccountants failed: ' . $e->getMessage());
         }
     }
 
     public function notifyBuildingSales(string $buildingId, string $category, string $type, string $badgeText, string $title, string $subtitle, ?string $actionUrl = '/sales/available-units'): void
     {
-        if (!Schema::hasTable('sale_buildings')) {
-            return;
-        }
-        $salesIds = DB::table('sale_buildings')->where('building_id', $buildingId)->pluck('sale_id')->unique();
-        foreach ($salesIds as $saleId) {
-            $this->notifyUser(UserRole::SALES->value, (string) $saleId, $category, $type, $badgeText, $title, $subtitle, $buildingId, $actionUrl);
+        try {
+            if (!Schema::hasTable('sale_buildings')) {
+                return;
+            }
+            $salesIds = DB::table('sale_buildings')
+                ->where('building_id', $buildingId)
+                ->where('is_active', true)
+                ->pluck('sales_id')
+                ->unique();
+            foreach ($salesIds as $saleId) {
+                $this->notifyUser(UserRole::SALES->value, (string) $saleId, $category, $type, $badgeText, $title, $subtitle, $buildingId, $actionUrl);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('NotificationService::notifyBuildingSales failed: ' . $e->getMessage());
         }
     }
 

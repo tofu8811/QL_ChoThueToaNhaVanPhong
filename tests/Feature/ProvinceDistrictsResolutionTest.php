@@ -82,4 +82,85 @@ class ProvinceDistrictsResolutionTest extends TestCase
         $this->assertEquals('Thành phố Bắc Ninh', $cachedContent['province_name']);
         $this->assertContains('Thành phố Bắc Ninh', $cachedContent['areas']);
     }
+
+    /**
+     * Kiểm tra TP.HCM trả về danh sách quận/huyện chuẩn sau sáp nhập (có TP Thủ Đức, không còn Quận 2, Quận 9).
+     */
+    public function test_api_hcm_returns_merged_administrative_units(): void
+    {
+        $response = $this->getJson('/api/v1/provinces/79');
+
+        $response->assertStatus(200)
+            ->assertJsonPath('status', 'success')
+            ->assertJsonPath('data.province.code', 79)
+            ->assertJsonPath('data.province.name', 'Thành phố Hồ Chí Minh');
+
+        $districts = $response->json('data.districts');
+        $this->assertIsArray($districts);
+        $this->assertNotEmpty($districts);
+
+        // Đảm bảo có đơn vị sau sáp nhập
+        $this->assertContains('Thành phố Thủ Đức', $districts);
+        $this->assertContains('Quận 1', $districts);
+        $this->assertContains('Quận Bình Thạnh', $districts);
+        $this->assertContains('Huyện Bình Chánh', $districts);
+        // Đơn vị sáp nhập từ Bình Dương và Bà Rịa - Vũng Tàu theo đề án 34 tỉnh thành
+        $this->assertContains('Thành phố Thủ Dầu Một', $districts);
+        $this->assertContains('Thành phố Dĩ An', $districts);
+        $this->assertContains('Thành phố Vũng Tàu', $districts);
+        $this->assertContains('Thị xã Phú Mỹ', $districts);
+
+        // Đảm bảo KHÔNG còn các quận cũ trước sáp nhập
+        $this->assertNotContains('Quận 2', $districts);
+        $this->assertNotContains('Quận 9', $districts);
+        $this->assertNotContains('Quận Thủ Đức', $districts);
+    }
+
+    /**
+     * Kiểm tra API GET /api/v1/provinces/{code} trả về mảng wards cho mô hình form 2 cấp.
+     */
+    public function test_api_provinces_show_returns_wards_list(): void
+    {
+        $response = $this->getJson('/api/v1/provinces/79');
+
+        $response->assertStatus(200)
+            ->assertJsonStructure([
+                'data' => [
+                    'province',
+                    'districts',
+                    'wards',
+                ],
+            ]);
+
+        $wards = $response->json('data.wards');
+        $this->assertIsArray($wards);
+        $this->assertNotEmpty($wards);
+
+        // Kiểm tra cấu trúc mỗi ward gồm code, name, display_label, district_hint
+        $firstWard = $wards[0];
+        $this->assertArrayHasKey('code', $firstWard);
+        $this->assertArrayHasKey('name', $firstWard);
+        $this->assertArrayHasKey('display_label', $firstWard);
+        $this->assertArrayHasKey('district_hint', $firstWard);
+    }
+
+    /**
+     * Kiểm tra hàm resolveDistrictFromWard suy diễn tự động chính xác theo phường mới.
+     */
+    public function test_location_service_resolves_district_from_ward_correctly(): void
+    {
+        $locationService = app(LocationService::class);
+
+        // Phường trung tâm TP.HCM
+        $dist1 = $locationService->resolveDistrictFromWard(79, 'Phường Sài Gòn');
+        $this->assertEquals('Quận 1', $dist1);
+
+        // Phường khu vực Bình Dương sáp nhập
+        $dist2 = $locationService->resolveDistrictFromWard(79, 'Phường Thủ Dầu Một');
+        $this->assertEquals('Thành phố Thủ Dầu Một', $dist2);
+
+        // Phường khu vực Vũng Tàu sáp nhập
+        $dist3 = $locationService->resolveDistrictFromWard(79, 'Phường Vũng Tàu');
+        $this->assertEquals('Thành phố Vũng Tàu', $dist3);
+    }
 }

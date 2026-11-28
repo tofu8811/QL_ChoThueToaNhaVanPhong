@@ -38,6 +38,7 @@ class ProvinceApiController extends BaseApiController
             'province' => $province,
             'geo_details' => $geoData,
             'districts' => $geoData['areas'] ?? [],
+            'wards' => $geoData['wards'] ?? [],
         ], 'Lấy thông tin tỉnh thành thành công.');
     }
 }

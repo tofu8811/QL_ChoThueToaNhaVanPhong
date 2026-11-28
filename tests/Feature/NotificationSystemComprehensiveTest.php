@@ -54,7 +54,7 @@ class NotificationSystemComprehensiveTest extends TestCase
             'full_name' => 'Admin Notif',
             'email' => 'adm.ntf@office.vn',
             'phone' => '0901110001',
-            'password' => '1234566Aa@',
+            'password' => '123456Aa@',
             'role' => 'SUPER_ADMIN',
             'is_super_admin' => true,
             'status' => 'ACTIVE',
@@ -65,7 +65,7 @@ class NotificationSystemComprehensiveTest extends TestCase
             'full_name' => 'PM Building A',
             'email' => 'pma.ntf@office.vn',
             'phone' => '0902220001',
-            'password' => '1234566Aa@',
+            'password' => '123456Aa@',
             'status' => 'ACTIVE',
         ]);
 
@@ -74,7 +74,7 @@ class NotificationSystemComprehensiveTest extends TestCase
             'full_name' => 'PM Building B',
             'email' => 'pmb.ntf@office.vn',
             'phone' => '0902220002',
-            'password' => '1234566Aa@',
+            'password' => '123456Aa@',
             'status' => 'ACTIVE',
         ]);
 
@@ -83,7 +83,7 @@ class NotificationSystemComprehensiveTest extends TestCase
             'full_name' => 'Sale Building A',
             'email' => 'salea.ntf@office.vn',
             'phone' => '0903330001',
-            'password' => '1234566Aa@',
+            'password' => '123456Aa@',
             'commission_rate' => 1.5,
             'max_concurrent_leads' => 5,
             'status' => 'ACTIVE',
@@ -94,7 +94,7 @@ class NotificationSystemComprehensiveTest extends TestCase
             'full_name' => 'Accountant A',
             'email' => 'acca.ntf@office.vn',
             'phone' => '0904440001',
-            'password' => '1234566Aa@',
+            'password' => '123456Aa@',
             'status' => 'ACTIVE',
         ]);
 
@@ -158,7 +158,7 @@ class NotificationSystemComprehensiveTest extends TestCase
             'login_email' => 'ceo@notiftech.vn',
             'billing_email' => 'billing@notiftech.vn',
             'contact_phone' => '0989777888',
-            'password' => '1234566Aa@',
+            'password' => '123456Aa@',
             'status' => 'ACTIVE',
             'created_by_sales_id' => $this->saleA->id,
         ]);

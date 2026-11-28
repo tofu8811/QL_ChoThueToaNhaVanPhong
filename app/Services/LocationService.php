@@ -50,9 +50,9 @@ class LocationService
         56 => [56],     // Tỉnh Khánh Hòa
         66 => [66],     // Tỉnh Đắk Lắk
         68 => [68],     // Tỉnh Lâm Đồng
-        75 => [75],     // Thành phố Đồng Nai
-        79 => [79],     // Thành phố Hồ Chí Minh
-        80 => [72, 80], // Tỉnh Tây Ninh (+ Long An)
+        75 => [75],             // Thành phố Đồng Nai
+        79 => [79, 74, 77],     // Thành phố Hồ Chí Minh (+ Bình Dương [74], Bà Rịa - Vũng Tàu [77])
+        80 => [72, 80],         // Tỉnh Tây Ninh (+ Long An)
         82 => [87, 82], // Tỉnh Đồng Tháp (+ Tiền Giang)
         86 => [86],     // Tỉnh Vĩnh Long
         91 => [89, 91], // Tỉnh An Giang (+ Kiên Giang)
@@ -212,6 +212,13 @@ class LocationService
             }
         }
 
+        // Chuẩn hóa tên đơn vị hành chính sau sáp nhập đặc thù (VD: TP. Thủ Đức tại TP.HCM)
+        if ($provinceCode === 79) {
+            $map[769] = 'Thành phố Thủ Đức';
+            // Loại bỏ các quận cũ đã sáp nhập nếu còn sót
+            unset($map[762], $map[763]); // Mã Thủ Đức cũ và Quận 9 cũ nếu có
+        }
+
         $this->districtMemoryCache[$provinceCode] = $map;
 
         return $map;
@@ -287,6 +294,54 @@ class LocationService
         } catch (\Throwable $e) {}
 
         return null;
+    }
+
+    /**
+     * Lấy danh sách tất cả các Phường / Xã mới (kèm nhãn hiển thị và gợi ý quận) của một Tỉnh.
+     * Hoạt động thông suốt cho cả tỉnh đã có cache và tỉnh chưa có cache.
+     *
+     * @param int $provinceCode
+     * @return list<array<string, mixed>>
+     */
+    public function getWards(int $provinceCode): array
+    {
+        $geo = $this->getProvinceGeoData($provinceCode);
+        return $geo['wards'] ?? [];
+    }
+
+    /**
+     * Tự động suy diễn Quận / Huyện tương ứng từ tên Phường / Xã trong Tỉnh đó.
+     * Phục vụ cơ chế form 2 cấp (chọn Tỉnh -> chọn Phường mới, hệ thống tự điền Quận ngầm).
+     *
+     * @param int $provinceCode
+     * @param string $wardName Tên hoặc nhãn phường (VD: "Phường Sài Gòn", "Phường Bến Nghé (Quận 1)")
+     * @return string|null
+     */
+    public function resolveDistrictFromWard(int $provinceCode, string $wardName): ?string
+    {
+        $cleanWard = trim(preg_replace('/\s*\([^)]*\)\s*/u', '', $wardName));
+        $wards = $this->getWards($provinceCode);
+
+        // 1. Tìm chính xác theo tên phường hoặc nhãn
+        foreach ($wards as $w) {
+            $wName = trim($w['name'] ?? '');
+            $wLabel = trim($w['display_label'] ?? '');
+            if (!empty($w['district_hint']) && ($wName === $cleanWard || $wLabel === $wardName || strcasecmp($wName, $cleanWard) === 0)) {
+                return $w['district_hint'];
+            }
+        }
+
+        // 2. Tìm gần đúng nếu có chứa chuỗi tên
+        foreach ($wards as $w) {
+            $wName = trim($w['name'] ?? '');
+            if (!empty($w['district_hint']) && (str_contains($wardName, $wName) || str_contains($wName, $cleanWard))) {
+                return $w['district_hint'];
+            }
+        }
+
+        // 3. Nếu không tìm thấy, lấy đơn vị hành chính đầu tiên trong areas của tỉnh làm fallback an toàn
+        $districts = $this->getDistricts($provinceCode);
+        return $districts[0] ?? null;
     }
 
     /**

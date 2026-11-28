@@ -483,7 +483,7 @@ function updateTenantBuildingDropdowns() {
       const el = document.getElementById(selectId);
       if (el) {
         el.innerHTML = window.TENANT_RENTED_BUILDINGS.map((b, i) => 
-          `<option value="${b.id}" ${i === 0 ? 'selected' : ''}>${b.name} (${b.district})</option>`
+          `<option value="${b.id}" ${i === 0 ? 'selected' : ''}>${b.name} (${b.ward || b.province || 'TP.HCM'})</option>`
         ).join('');
       }
     });

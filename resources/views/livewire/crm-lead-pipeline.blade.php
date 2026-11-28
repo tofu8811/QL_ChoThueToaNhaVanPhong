@@ -351,6 +351,39 @@
             </div>
           </div>
 
+          @php
+            $relatedLeads = \App\Models\Lead::where('phone', $selectedLead->phone)
+                ->where('id', '!=', $selectedLead->id)
+                ->with('building')
+                ->latest()
+                ->get();
+          @endphp
+
+          @if($relatedLeads->isNotEmpty())
+            <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 12px 14px; margin-bottom: 20px; font-size: 13px; color: #1e40af;">
+              <div style="font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-layer-group"></i> Yêu cầu khác của khách hàng này ({{ $relatedLeads->count() }}):
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 4px;">
+                @foreach($relatedLeads as $rel)
+                  <div style="display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 6px 10px; border-radius: 6px; border: 1px solid #dbeafe; font-size: 12.5px;">
+                    <div>
+                      <strong>{{ $rel->building?->name ?? 'Tư vấn chung' }}</strong>
+                      @if($rel->desired_area_sqm)
+                        <span style="color: #64748b;"> • {{ number_format($rel->desired_area_sqm, 0) }} m²</span>
+                      @endif
+                    </div>
+                    <div>
+                      <span class="badge-filament {{ is_object($rel->status) ? $rel->status->badgeColor() : 'info' }}" style="font-size: 10.5px;">
+                        {{ is_object($rel->status) ? $rel->status->label() : $rel->status }}
+                      </span>
+                    </div>
+                  </div>
+                @endforeach
+              </div>
+            </div>
+          @endif
+
           @if($selectedLead->customer_note)
             <div style="background: #fffbeb; border: 1px solid #fef3c7; border-radius: 6px; padding: 12px; margin-bottom: 20px; font-size: 13.5px; color: #92400e;">
               <strong><i class="fa-solid fa-message"></i> Ghi chú của khách:</strong> {{ $selectedLead->customer_note }}

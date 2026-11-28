@@ -25,7 +25,7 @@
 
     function formatAssignmentBuildingLabel(b) {
       if (!b) return '-- Chọn một tòa nhà văn phòng --';
-      return `${b.name} [${b.code || b.grade || 'VP'}] - ${b.district || 'TP.HCM'}`;
+      return `${b.name} [${b.code || b.grade || 'VP'}] - ${b.ward || b.province || 'TP.HCM'}`;
     }
 
     function renderStaffStatusBadge(status) {

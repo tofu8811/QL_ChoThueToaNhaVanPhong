@@ -139,7 +139,7 @@
       };
       if (DEMO_ACCOUNTS[role]) {
         emailInput.value = DEMO_ACCOUNTS[role];
-        passInput.value = '1234566Aa@';
+        passInput.value = '123456Aa@';
       }
 
       if (autoSubmit) {

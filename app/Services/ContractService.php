@@ -1243,9 +1243,18 @@ class ContractService
         $end = Carbon::parse($contract->end_date);
         $leaseDurationMonths = max(1, (int) round($start->diffInMonths($end)));
 
-        // Thông tin Bên A (Chủ sở hữu / Đơn vị quản lý tòa nhà)
+        // Thông tin Bên A (Chủ sở hữu / Đơn vị quản lý tòa nhà) - Chuẩn địa giới 2 cấp (không hiện quận trong dòng địa chỉ)
         $building = $contract->building;
-        $buildingAddress = $building ? "{$building->address}, {$building->ward}, {$building->district}, {$building->province}" : 'Địa chỉ tòa nhà';
+        if ($building) {
+            $parts = array_filter([
+                $building->address,
+                $building->ward,
+                $building->province,
+            ], fn($part) => !empty($part) && trim((string)$part) !== '');
+            $buildingAddress = !empty($parts) ? implode(', ', $parts) : 'Địa chỉ tòa nhà';
+        } else {
+            $buildingAddress = 'Địa chỉ tòa nhà';
+        }
         $representativeA = $contract->approvedByAdmin?->full_name 
             ?? $contract->approvedByPm?->full_name 
             ?? $contract->createdBySales?->full_name 

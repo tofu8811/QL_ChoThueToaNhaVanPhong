@@ -173,6 +173,7 @@ class AdminWebController extends Controller
             $viewData['avatarInitial'] = 'AD';
             $viewData['roleBadge'] = 'Admin';
         }
+        $viewData['bms_role'] = 'admin';
         $viewData['activeTab'] = $activeTab;
         $viewData['breadcrumb'] = $breadcrumb;
 

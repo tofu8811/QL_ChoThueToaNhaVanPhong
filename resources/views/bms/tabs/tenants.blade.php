@@ -9,9 +9,11 @@
       <button class="btn-mo-outline" style="background:#fff;" onclick="loadTenantsList()">
         <i class="fa-solid fa-arrows-rotate"></i> Làm mới
       </button>
+      @if(!request()->is('admin*') && ($bms_role ?? '') !== 'admin' && ($currentUserRoleLabel ?? '') !== 'ADMIN')
       <button class="btn-mo-primary" style="background:#2563eb;" onclick="openCreateTenantModal()">
         <i class="fa-solid fa-plus"></i> Thêm khách thuê mới
       </button>
+      @endif
     </div>
   </div>
 

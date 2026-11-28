@@ -128,13 +128,23 @@ class TenantService
      */
     public function deactivateTenant(Tenant $tenant): void
     {
-        // 1. Kiểm tra hợp đồng còn hiệu lực hoặc đang giữ chỗ
+        // 1. Kiểm tra hợp đồng chưa hết hạn hoặc đang trong tiến trình (nháp, booking, active, expiring_soon)
         $hasActiveContracts = $tenant->contracts()
-            ->whereIn('status', [ContractStatus::ACTIVE, ContractStatus::EXPIRING_SOON, ContractStatus::RESERVED])
+            ->where(function ($q) {
+                $q->whereIn('status', [
+                    ContractStatus::DRAFT,
+                    ContractStatus::RESERVED,
+                    ContractStatus::ACTIVE,
+                    ContractStatus::EXPIRING_SOON,
+                ])->orWhere(function ($sub) {
+                    $sub->whereNotIn('status', [ContractStatus::EXPIRED, ContractStatus::TERMINATED])
+                        ->where('end_date', '>=', now()->toDateString());
+                });
+            })
             ->exists();
 
         if ($hasActiveContracts) {
-            throw new BusinessException('Không thể vô hiệu hóa khách thuê vì đang có hợp đồng hoặc phòng giữ chỗ còn hiệu lực.', 422);
+            throw new BusinessException('Không thể vô hiệu hóa hoặc xóa khách thuê vì đang có hợp đồng chưa hết hạn hoặc đang trong tiến trình (bao gồm hợp đồng nháp, giữ chỗ booking, hoặc đang hiệu lực).', 422);
         }
 
         // 2. Kiểm tra công nợ chưa quyết toán trong debit_notes (nếu có)

@@ -133,6 +133,7 @@ class Module3TenantAndContractApiTest extends TestCase
             'email' => 'admin.m3@office.vn',
             'phone' => '0911000001',
             'password' => 'secret123',
+            'is_super_admin' => true,
             'role' => 'SUPER_ADMIN',
             'status' => 'ACTIVE',
         ]);

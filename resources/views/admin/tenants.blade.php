@@ -10,5 +10,5 @@
 @endsection
 
 @section('portal-content')
-  @include('bms.tabs.tenants')
+  @include('bms.tabs.tenants', ['bms_role' => 'admin'])
 @endsection

@@ -199,9 +199,11 @@
       <button class="btn-mo-outline" style="background:#fff;" onclick="loadCrmLeads()">
         <i class="fa-solid fa-arrows-rotate"></i> Làm mới
       </button>
+      @if(!request()->is('admin*') && ($bms_role ?? '') !== 'admin' && ($currentUserRoleLabel ?? '') !== 'ADMIN')
       <button class="btn-mo-primary" style="background:#2563eb;" onclick="openCreateLeadModal()">
         <i class="fa-solid fa-plus"></i> Tạo Lead mới
       </button>
+      @endif
     </div>
   </div>
 

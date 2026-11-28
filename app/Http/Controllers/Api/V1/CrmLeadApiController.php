@@ -33,7 +33,12 @@ class CrmLeadApiController extends BaseApiController
     // Tạo mới hồ sơ Lead thủ công từ CRM
     public function store(StoreCrmLeadRequest $request): JsonResponse
     {
-        $lead = $this->leadService->storeCrmLead($request->validated(), $request->user());
+        $user = auth('sanctum')->user() ?? $request->user();
+        if ($user instanceof \App\Models\Admin && !$user->is_super_admin) {
+            throw new \App\Exceptions\BusinessException('Quản trị viên không có quyền trực tiếp tạo Lead. Chức năng này thuộc phân hệ của Chuyên viên Sales.', 403);
+        }
+
+        $lead = $this->leadService->storeCrmLead($request->validated(), $user);
 
         return $this->createdResponse(
             $lead->load(['building', 'unit', 'assignedSales']),
@@ -130,8 +135,13 @@ class CrmLeadApiController extends BaseApiController
     // Chuyển đổi Lead thành công sang Khách thuê chính thức
     public function convertToTenant(ConvertLeadToTenantRequest $request, string $id): JsonResponse
     {
+        $user = auth('sanctum')->user() ?? $request->user();
+        if ($user instanceof \App\Models\Admin && !$user->is_super_admin) {
+            throw new \App\Exceptions\BusinessException('Quản trị viên không có quyền trực tiếp chốt Lead và chuyển đổi sang Khách thuê.', 403);
+        }
+
         $lead = Lead::findOrFail($id);
-        $this->authorizeSalesAccess($request->user(), $lead);
+        $this->authorizeSalesAccess($user, $lead);
 
         $tenant = $this->leadService->convertToTenant($lead, $request->validated());
 

@@ -36,7 +36,12 @@ class TenantApiController extends BaseApiController
      */
     public function store(StoreTenantRequest $request): JsonResponse
     {
-        $salesId = $request->user() instanceof \App\Models\Sale ? $request->user()->id : null;
+        $user = auth('sanctum')->user() ?? $request->user();
+        if ($user instanceof \App\Models\Admin && !$user->is_super_admin) {
+            throw new \App\Exceptions\BusinessException('Quản trị viên không có thẩm quyền tạo trực tiếp Khách thuê mới. Khách thuê được khởi tạo tự động khi Sales chốt Lead hoặc qua Cổng đăng ký Portal.', 403);
+        }
+
+        $salesId = $user instanceof \App\Models\Sale ? $user->id : null;
         $tenant = $this->tenantService->createTenant($request->validated(), $salesId);
 
         return $this->createdResponse($tenant, 'Tạo mới hồ sơ khách thuê thành công.');
@@ -57,6 +62,11 @@ class TenantApiController extends BaseApiController
      */
     public function update(UpdateTenantRequest $request, string $id): JsonResponse
     {
+        $user = auth('sanctum')->user() ?? $request->user();
+        if ($user instanceof \App\Models\Admin && !$user->is_super_admin) {
+            throw new \App\Exceptions\BusinessException('Quản trị viên không được phép tự ý chỉnh sửa thông tin pháp nhân của Khách thuê.', 403);
+        }
+
         $tenant = Tenant::findOrFail($id);
         $updatedTenant = $this->tenantService->updateTenant($tenant, $request->validated());
 

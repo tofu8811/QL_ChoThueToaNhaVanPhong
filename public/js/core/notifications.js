@@ -76,6 +76,10 @@
 
   const moNotify = {
     _feedCache: null,
+    _knownTopId: null,
+    _initializedFeed: false,
+    _isFetching: false,
+    _pollTimer: null,
 
     show(message, type = 'info', title = '', options = {}) {
       if (!message) return;
@@ -154,11 +158,12 @@
       this.show(msg, isWarn ? 'warning' : (isErr ? 'error' : 'success'));
     },
 
-    async fetchCenter() {
+    async fetchCenter(options = {}) {
       const token = getAuthToken();
       const container = document.getElementById('bms-notif-list-container');
-      if (!token || !container) return null;
+      if (!token || !container || this._isFetching) return null;
 
+      this._isFetching = true;
       try {
         const res = await fetch('/api/v1/notifications?limit=20', {
           headers: {
@@ -170,13 +175,80 @@
         const json = await res.json();
         const feed = json?.data || null;
         if (feed) {
+          const prevTopId = this._knownTopId;
+          const wasInit = this._initializedFeed;
+          const newTopId = feed.latest_id || (Array.isArray(feed.items) && feed.items[0] ? feed.items[0].id : null);
+
           this._feedCache = feed;
           this.renderBellCenter(feed);
+          this.syncSidebarCounts(feed.sidebar_counts || {});
+
+          if (!wasInit) {
+            this._knownTopId = newTopId;
+            this._initializedFeed = true;
+          } else if (newTopId && newTopId !== prevTopId) {
+            this._knownTopId = newTopId;
+            const newestItem = Array.isArray(feed.items) ? feed.items[0] : null;
+            if (options.notifyNew && newestItem && !newestItem.is_read) {
+              this.show(newestItem.title || '', newestItem.type || 'info', newestItem.badge_text || 'Thông báo mới');
+              if (typeof window.playNotificationChime === 'function') {
+                window.playNotificationChime(newestItem.type || 'info');
+              }
+            }
+          }
         }
         return feed;
       } catch (e) {
         return null;
+      } finally {
+        this._isFetching = false;
       }
+    },
+
+    syncSidebarCounts(counts) {
+      if (!counts || typeof counts !== 'object') return;
+      const badgeMap = {
+        total_buildings:     'sidebar-badge-buildings',
+        pending_contracts:   'sidebar-badge-contracts',
+        pending_leads:       'sidebar-badge-leads',
+        active_leads:        'sidebar-badge-leads',
+        total_tenants:       'sidebar-badge-tenants',
+        open_tickets:        'sidebar-badge-tickets',
+        pending_debit_notes: 'sidebar-badge-billing',
+        available_units:     'sidebar-badge-units',
+      };
+
+      Object.entries(badgeMap).forEach(([key, domId]) => {
+        if (!Object.prototype.hasOwnProperty.call(counts, key)) return;
+        const el = document.getElementById(domId);
+        if (!el) return;
+        const num = Math.max(0, parseInt(counts[key], 10) || 0);
+        el.textContent = String(num);
+        if (domId === 'sidebar-badge-contracts') {
+          el.title = `${num} hợp đồng mới chờ xử lý`;
+        }
+        if (el.dataset.hideZero === '1') {
+          el.style.display = num > 0 ? '' : 'none';
+        }
+      });
+    },
+
+    startSmartPolling(intervalMs = 4000) {
+      if (this._pollTimer) return;
+      this._pollTimer = setInterval(() => {
+        if (document.visibilityState !== 'visible') return;
+        if (!getAuthToken() || !document.getElementById('bms-notif-list-container')) return;
+        // Nếu Reverb Echo đang kết nối chủ động thì không cần poll dày
+        const echoState = window.Echo?.connector?.pusher?.connection?.state;
+        if (echoState === 'connected') return;
+        this.fetchCenter({ notifyNew: true });
+      }, intervalMs);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && getAuthToken() && document.getElementById('bms-notif-list-container')) {
+          this.fetchCenter({ notifyNew: true });
+        }
+      });
     },
 
     renderBellCenter(feed) {
@@ -348,6 +420,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('bms-notif-list-container') && getAuthToken()) {
       moNotify.fetchCenter();
+      moNotify.startSmartPolling(4000);
     }
   });
 })(window, document);

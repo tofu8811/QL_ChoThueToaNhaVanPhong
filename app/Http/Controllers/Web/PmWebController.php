@@ -185,7 +185,6 @@ class PmWebController extends Controller
             ->whereIn('status', [
                 \App\Enums\ContractStatus::DRAFT,
                 \App\Enums\ContractStatus::RESERVED,
-                \App\Enums\ContractStatus::EXPIRING_SOON,
             ])->count();
         $viewData['stats']['pending_debit_notes'] = \App\Models\DebitNote::whereIn('building_id', $assignedBuildingIds)
             ->whereIn('status', [

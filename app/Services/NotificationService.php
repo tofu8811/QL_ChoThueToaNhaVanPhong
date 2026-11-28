@@ -11,6 +11,7 @@ use App\Enums\UnitStatus;
 use App\Enums\UserRole;
 use App\Models\Accountant;
 use App\Models\Admin;
+use App\Models\Building;
 use App\Models\Contract;
 use App\Models\DebitNote;
 use App\Models\Lead;
@@ -214,13 +215,131 @@ class NotificationService
         // Gộp & loại bỏ trùng lắp đơn giản, giữ tối đa $limit
         $merged = array_slice(array_merge($items, $liveItems), 0, $limit);
         $unreadCount = count(array_filter($merged, fn (array $item) => empty($item['is_read'])));
+        $latestId = $merged[0]['id'] ?? null;
+        $sidebarCounts = $this->buildSidebarCounts($user, $role, $assignedBuildingIds);
 
         return [
-            'role'         => $role,
-            'unread_count' => $unreadCount,
-            'total'        => count($merged),
-            'items'        => array_values($merged),
+            'role'           => $role,
+            'unread_count'   => $unreadCount,
+            'total'          => count($merged),
+            'latest_id'      => $latestId,
+            'sidebar_counts' => $sidebarCounts,
+            'items'          => array_values($merged),
         ];
+    }
+
+    /**
+     * Tính toán số đếm badge trên Sidebar theo đúng vai trò & phạm vi tòa nhà được phân công.
+     *
+     * @return array<string, int>
+     */
+    public function buildSidebarCounts(mixed $user, string $role, array $assignedBuildingIds): array
+    {
+        $scopedBuildings = $assignedBuildingIds ?: ['__none__'];
+
+        try {
+            if ($role === UserRole::ADMIN->value) {
+                return [
+                    'total_buildings'     => Schema::hasTable('buildings') ? Building::count() : 0,
+                    'pending_contracts'   => Schema::hasTable('contracts')
+                        ? Contract::whereIn('status', [ContractStatus::DRAFT, ContractStatus::RESERVED])->count()
+                        : 0,
+                    'pending_leads'       => Schema::hasTable('leads')
+                        ? Lead::where(fn ($q) => $q->whereNull('assigned_sales_id')->orWhere('status', LeadStatus::PENDING_ASSIGN))->count()
+                        : 0,
+                    'total_tenants'       => Schema::hasTable('tenants') ? Tenant::count() : 0,
+                    'open_tickets'        => Schema::hasTable('tickets')
+                        ? Ticket::whereIn('status', [TicketStatus::NEW, TicketStatus::IN_PROGRESS, TicketStatus::ON_HOLD])->count()
+                        : 0,
+                    'pending_debit_notes' => Schema::hasTable('debitnotes')
+                        ? DebitNote::whereIn('status', [DebitNoteStatus::ISSUED, DebitNoteStatus::PARTIALLY_PAID, DebitNoteStatus::OVERDUE])->count()
+                        : 0,
+                ];
+            }
+
+            if ($role === UserRole::PROPERTY_MANAGER->value) {
+                return [
+                    'total_buildings'     => count($assignedBuildingIds),
+                    'pending_contracts'   => Schema::hasTable('contracts')
+                        ? Contract::whereIn('building_id', $scopedBuildings)
+                            ->whereIn('status', [ContractStatus::DRAFT, ContractStatus::RESERVED])
+                            ->count()
+                        : 0,
+                    'open_tickets'        => Schema::hasTable('tickets')
+                        ? Ticket::whereIn('building_id', $scopedBuildings)
+                            ->whereIn('status', [TicketStatus::NEW, TicketStatus::IN_PROGRESS, TicketStatus::ON_HOLD])
+                            ->count()
+                        : 0,
+                    'pending_debit_notes' => Schema::hasTable('debitnotes')
+                        ? DebitNote::whereIn('building_id', $scopedBuildings)
+                            ->whereIn('status', [DebitNoteStatus::ISSUED, DebitNoteStatus::PARTIALLY_PAID, DebitNoteStatus::OVERDUE])
+                            ->count()
+                        : 0,
+                ];
+            }
+
+            if ($role === UserRole::SALES->value) {
+                return [
+                    'active_leads'      => Schema::hasTable('leads')
+                        ? Lead::where('assigned_sales_id', $user->id)
+                            ->whereNotIn('status', [LeadStatus::WON, LeadStatus::LOST])
+                            ->count()
+                        : 0,
+                    'pending_contracts' => Schema::hasTable('contracts')
+                        ? Contract::where(function ($q) use ($user) {
+                            $q->where('created_by_sales_id', $user->id)
+                              ->orWhereHas('tenant', fn ($t) => $t->where('created_by_sales_id', $user->id));
+                        })
+                            ->whereIn('status', [ContractStatus::DRAFT, ContractStatus::RESERVED])
+                            ->count()
+                        : 0,
+                    'available_units'   => Schema::hasTable('units')
+                        ? Unit::whereIn('building_id', $scopedBuildings)
+                            ->whereIn('status', [UnitStatus::AVAILABLE, UnitStatus::EXPIRING_SOON])
+                            ->count()
+                        : 0,
+                ];
+            }
+
+            if ($role === UserRole::ACCOUNTANT->value) {
+                return [
+                    'pending_debit_notes' => Schema::hasTable('debitnotes')
+                        ? DebitNote::whereIn('building_id', $scopedBuildings)
+                            ->whereIn('status', [DebitNoteStatus::ISSUED, DebitNoteStatus::PARTIALLY_PAID, DebitNoteStatus::OVERDUE])
+                            ->count()
+                        : 0,
+                    'pending_contracts'   => Schema::hasTable('contracts')
+                        ? Contract::whereIn('building_id', $scopedBuildings)
+                            ->whereIn('status', [ContractStatus::DRAFT, ContractStatus::RESERVED])
+                            ->count()
+                        : 0,
+                    'total_tenants'       => Schema::hasTable('tenants') ? Tenant::count() : 0,
+                ];
+            }
+
+            if ($role === UserRole::TENANT->value) {
+                return [
+                    'open_tickets'        => Schema::hasTable('tickets')
+                        ? Ticket::where('tenant_id', $user->id)
+                            ->whereIn('status', [
+                                TicketStatus::NEW,
+                                TicketStatus::IN_PROGRESS,
+                                TicketStatus::ON_HOLD,
+                                TicketStatus::WAITING_CONFIRMATION,
+                            ])->count()
+                        : 0,
+                    'pending_debit_notes' => Schema::hasTable('debitnotes')
+                        ? DebitNote::where('tenant_id', $user->id)
+                            ->whereIn('status', [DebitNoteStatus::ISSUED, DebitNoteStatus::PARTIALLY_PAID, DebitNoteStatus::OVERDUE])
+                            ->count()
+                        : 0,
+                ];
+            }
+        } catch (\Throwable $e) {
+            Log::warning('NotificationService::buildSidebarCounts failed: ' . $e->getMessage());
+        }
+
+        return [];
     }
 
     /**
@@ -460,14 +579,10 @@ class NotificationService
         }
 
         if (in_array($role, [UserRole::ADMIN->value, UserRole::PROPERTY_MANAGER->value, UserRole::SALES->value, UserRole::ACCOUNTANT->value], true) && Schema::hasTable('contracts')) {
-            $contractStatuses = $role === UserRole::ACCOUNTANT->value
-                ? [ContractStatus::EXPIRING_SOON, ContractStatus::RESERVED]
-                : [ContractStatus::DRAFT, ContractStatus::RESERVED, ContractStatus::EXPIRING_SOON];
-
             $alertContracts = Contract::with(['building', 'tenant'])
                 ->when(in_array($role, [UserRole::PROPERTY_MANAGER->value, UserRole::ACCOUNTANT->value], true), fn ($q) => $q->whereIn('building_id', $buildingIds ?: ['__none__']))
                 ->when($role === UserRole::SALES->value, fn ($q) => $q->where('created_by_sales_id', $user->id))
-                ->whereIn('status', $contractStatuses)
+                ->whereIn('status', [ContractStatus::DRAFT, ContractStatus::RESERVED])
                 ->latest()
                 ->take(3)
                 ->get();
@@ -476,18 +591,14 @@ class NotificationService
                 $stEnum = $c->status instanceof ContractStatus ? $c->status : ContractStatus::tryFrom((string) $c->status);
                 $stVal = $stEnum?->value ?? (string) $c->status;
                 $key = 'live:contract:' . $c->id . ':' . $stVal;
-                $badgeLabel = match ($stEnum) {
-                    ContractStatus::RESERVED      => 'Giữ chỗ (Booking)',
-                    ContractStatus::EXPIRING_SOON => 'Hợp đồng sắp hết hạn',
-                    default                       => 'Hợp đồng chờ duyệt',
-                };
+                $badgeLabel = $stEnum === ContractStatus::RESERVED ? 'Hợp đồng giữ chỗ mới' : 'Hợp đồng dự thảo mới';
                 $items[] = $this->formatItem(
                     key: $key,
                     category: 'contract',
-                    type: $stEnum === ContractStatus::EXPIRING_SOON ? 'warning' : 'info',
+                    type: 'info',
                     badgeText: $badgeLabel,
                     title: ($c->contract_number ?? 'HĐ') . ' • ' . ($c->tenant?->company_name ?? 'Khách thuê'),
-                    subtitle: 'Tòa nhà: ' . ($c->building?->name ?? '---') . ($stEnum === ContractStatus::EXPIRING_SOON && $c->end_date ? ' • Hạn: ' . $c->end_date->format('d/m/Y') : ''),
+                    subtitle: 'Tòa nhà: ' . ($c->building?->name ?? '---') . ' • Chờ xử lý / ký duyệt',
                     actionUrl: match ($role) {
                         UserRole::PROPERTY_MANAGER->value => '/pm/contracts',
                         UserRole::SALES->value            => '/sales/contracts',
@@ -498,31 +609,6 @@ class NotificationService
                     navId: 'nav-item-contracts',
                     isRead: isset($readKeys[$key])
                 );
-            }
-
-            if ($role === UserRole::PROPERTY_MANAGER->value && $alertContracts->isEmpty()) {
-                $activePmContracts = Contract::with(['building', 'tenant'])
-                    ->whereIn('building_id', $buildingIds ?: ['__none__'])
-                    ->where('status', ContractStatus::ACTIVE)
-                    ->latest()
-                    ->take(2)
-                    ->get();
-
-                foreach ($activePmContracts as $ac) {
-                    $key = 'live:pm-active-contract:' . $ac->id;
-                    $items[] = $this->formatItem(
-                        key: $key,
-                        category: 'contract',
-                        type: 'success',
-                        badgeText: 'Hợp đồng đang hiệu lực',
-                        title: ($ac->contract_number ?? 'HĐ') . ' • ' . ($ac->tenant?->company_name ?? 'Khách thuê'),
-                        subtitle: 'Bàn giao & vận hành tại ' . ($ac->building?->name ?? 'Tòa nhà'),
-                        actionUrl: '/pm/contracts',
-                        targetTab: 'tab-admin-contracts',
-                        navId: 'nav-item-contracts',
-                        isRead: isset($readKeys[$key])
-                    );
-                }
             }
         }
 

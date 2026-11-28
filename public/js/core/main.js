@@ -61,6 +61,12 @@
         // 2. Response Interceptor: Bắt mã lỗi từ Backend & cảnh báo
         try {
           const response = await originalFetch(resource, config);
+          if (response.ok && url.includes('/api/') && !url.includes('/api/v1/notifications')) {
+            const reqMethod = String(config?.method || 'GET').toUpperCase();
+            if (reqMethod !== 'GET' && window.moNotify && typeof window.moNotify.fetchCenter === 'function') {
+              setTimeout(() => window.moNotify.fetchCenter({ notifyNew: false }), 150);
+            }
+          }
           if (!response.ok && url.includes('/api/')) {
             try {
               const cloned = response.clone();

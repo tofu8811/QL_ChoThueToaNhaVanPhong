@@ -208,7 +208,6 @@ class PortalDashboardService
                 $stats['pending_contracts'] = Contract::whereIn('status', [
                     \App\Enums\ContractStatus::DRAFT,
                     \App\Enums\ContractStatus::RESERVED,
-                    \App\Enums\ContractStatus::EXPIRING_SOON,
                 ])->count();
             }
 

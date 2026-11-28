@@ -263,6 +263,10 @@ class NotificationSystemComprehensiveTest extends TestCase
         $admFeed = $this->asToken($adminToken)->getJson('/api/v1/notifications')->assertStatus(200)->json('data');
         $this->assertEquals('admin', $admFeed['role']);
         $this->assertGreaterThan(0, $admFeed['unread_count']);
+        $this->assertNotEmpty($admFeed['latest_id']);
+        $this->assertIsArray($admFeed['sidebar_counts']);
+        $this->assertArrayHasKey('pending_contracts', $admFeed['sidebar_counts']);
+        $this->assertArrayHasKey('open_tickets', $admFeed['sidebar_counts']);
         $admJson = json_encode($admFeed['items'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         $this->assertStringContainsString('/admin/', $admJson);
         $this->assertEquals(1, substr_count($admJson, 'đã được kích hoạt (ACTIVE)'));
@@ -270,6 +274,8 @@ class NotificationSystemComprehensiveTest extends TestCase
         // 2. PM A nhận thông báo Tòa A; PM B KHÔNG thấy thông báo hợp đồng/ticket của Tòa A!
         $pmAFeed = $this->asToken($pmAToken)->getJson('/api/v1/notifications')->assertStatus(200)->json('data');
         $this->assertEquals('property_manager', $pmAFeed['role']);
+        $this->assertArrayHasKey('pending_contracts', $pmAFeed['sidebar_counts']);
+        $this->assertEquals(0, $pmAFeed['sidebar_counts']['pending_contracts']);
         $this->assertStringContainsString('Nexus Notif Tower A', json_encode($pmAFeed['items'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
         $pmBFeed = $this->asToken($pmBToken)->getJson('/api/v1/notifications')->assertStatus(200)->json('data');
@@ -278,16 +284,20 @@ class NotificationSystemComprehensiveTest extends TestCase
         // 3. Sales A nhận thông báo Lead mới & hợp đồng đã ký (/sales/...)
         $saleFeed = $this->asToken($saleToken)->getJson('/api/v1/notifications')->assertStatus(200)->json('data');
         $this->assertEquals('sales', $saleFeed['role']);
+        $this->assertArrayHasKey('active_leads', $saleFeed['sidebar_counts']);
         $this->assertStringContainsString('Lead Corp', json_encode($saleFeed['items'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
         // 4. Accountant A nhận thông báo Công nợ quá hạn & HĐ mới ký (/accountant/...)
         $accFeed = $this->asToken($accToken)->getJson('/api/v1/notifications')->assertStatus(200)->json('data');
         $this->assertEquals('accountant', $accFeed['role']);
+        $this->assertGreaterThanOrEqual(1, $accFeed['sidebar_counts']['pending_debit_notes']);
         $this->assertStringContainsString('DN-NTF-01', json_encode($accFeed['items'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
         // 5. Tenant nhận thông báo HĐ kích hoạt, Hóa đơn quá hạn & Ticket chờ nghiệm thu (/tenant/portal?tab=...)
         $tenFeed = $this->asToken($tenToken)->getJson('/api/v1/notifications')->assertStatus(200)->json('data');
         $this->assertEquals('tenant', $tenFeed['role']);
+        $this->assertNotEmpty($tenFeed['latest_id']);
+        $this->assertArrayHasKey('pending_debit_notes', $tenFeed['sidebar_counts']);
         $tenJson = json_encode($tenFeed['items'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         $this->assertStringContainsString('DN-NTF-01', $tenJson);
         $this->assertStringContainsString('/tenant/portal?tab=tickets', $tenJson);

@@ -107,7 +107,7 @@ class SaleWebController extends Controller
             $viewData['recentContracts'] = $userContracts;
             $viewData['stats']['pending_contracts'] = $userContracts->filter(function ($c) {
                 $st = $c->status instanceof \BackedEnum ? $c->status->value : (string) $c->status;
-                return in_array($st, ['DRAFT', 'RESERVED', 'EXPIRING_SOON'], true);
+                return in_array($st, ['DRAFT', 'RESERVED'], true);
             })->count();
             $viewData['stats']['available_units'] = \App\Models\Unit::whereIn('building_id', $assignedBuildingIds ?: ['__none__'])
                 ->whereIn('status', [\App\Enums\UnitStatus::AVAILABLE, \App\Enums\UnitStatus::EXPIRING_SOON])

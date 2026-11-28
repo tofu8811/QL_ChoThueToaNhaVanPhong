@@ -87,7 +87,7 @@ class AccountantWebController extends Controller
                     ])->count();
                 $viewData['stats']['pending_contracts'] = \App\Models\Contract::whereIn('building_id', $assignedBuildingIds ?: ['__none__'])
                     ->whereIn('status', [
-                        \App\Enums\ContractStatus::EXPIRING_SOON,
+                        \App\Enums\ContractStatus::DRAFT,
                         \App\Enums\ContractStatus::RESERVED,
                     ])->count();
             }

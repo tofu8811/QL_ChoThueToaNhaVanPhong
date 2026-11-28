@@ -661,11 +661,6 @@
                         <input type="date" wire:model="new_end_date" style="width:100%;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;">
                         @error('new_end_date') <span style="color:red;font-size:12px;">{{ $message }}</span> @enderror
                     </div>
-
-                    <div style="margin-bottom:14px;">
-                        <label style="display:block;font-weight:600;margin-bottom:4px;">Biên Độ Tăng Giá Niêm Yết (%/năm):</label>
-                        <input type="number" step="0.1" wire:model="renew_escalation_percent" style="width:100%;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;">
-                    </div>
                 </div>
 
                 <div style="padding:16px 24px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:10px;">

@@ -13,12 +13,6 @@ function handleSaveHandover(e) {
   closeModal('modal-contract-handover');
 }
 
-function handleSaveEscalation(e) {
-  if (e) e.preventDefault();
-  moNotify.fromAlert('Đã thiết lập Lịch trình tăng giá thuê tự động (+5%/năm sau mỗi 12 tháng)!\nHệ thống sẽ tự động áp dụng đơn giá mới vào thông báo cước khi đến hạn.');
-  closeModal('modal-contract-escalation');
-}
-
 // Nhập chỉ số điện, nước, gửi xe
 function openRecordUtilitiesModal() {
   openModal('modal-record-utilities');

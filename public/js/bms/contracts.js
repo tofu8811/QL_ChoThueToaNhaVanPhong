@@ -1305,7 +1305,6 @@
               <div><strong>Tiền thuê mặt bằng:</strong> <span style="font-weight:700;color:#ea580c;">${rentDisplay}</span></div>
               <div><strong>Tiền đặt cọc bảo đảm:</strong> <span style="font-weight:700;color:#16a34a;">${depositDisplay}</span></div>
               <div><strong>Kỳ thanh toán:</strong> ${c.payment_cycle_months || c.billing_cycle_months || 1} tháng/lần (Hạn ngày ${c.payment_due_day || 5} hàng kỳ)</div>
-              <div><strong>Tăng giá định kỳ:</strong> ${c.annual_price_escalation_percent || 0}% / năm</div>
             </div>
 
             <div style="margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0;display:flex;gap:8px;justify-content:flex-end;align-items:center;">

@@ -1,7 +1,7 @@
 @extends('layouts.bms-master')
 
-@section('title', 'Hợp Đồng & Lập HĐ Nháp | Chuyên Viên Sales')
-@section('breadcrumb', 'Hợp đồng & Lập HĐ nháp')
+@section('title', 'Hợp Đồng & Lập HĐ Dự Thảo | Chuyên Viên Sales')
+@section('breadcrumb', 'Hợp đồng & Lập HĐ dự thảo')
 
 @section('sidebar')
   @include('components.sidebars.sales-sidebar')

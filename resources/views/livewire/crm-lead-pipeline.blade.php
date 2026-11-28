@@ -129,8 +129,13 @@
             @forelse($col['leads'] as $l)
               <div style="background: #fff; padding: 12px; border-radius: 8px; border: 1px solid #cbd5e1; box-shadow: var(--shadow-sm); position: relative;" wire:key="lead-card-{{ $l->id }}">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                  <div style="font-weight: 700; font-size: 14px; color: var(--mo-primary); cursor: pointer;" wire:click="openDetail('{{ $l->id }}')">
-                    {{ $l->company_name ?: $l->contact_full_name }}
+                  <div style="font-weight: 700; font-size: 14px; color: var(--mo-primary); cursor: pointer; display: flex; align-items: center; gap: 4px; flex-wrap: wrap;" wire:click="openDetail('{{ $l->id }}')">
+                    <span>{{ $l->company_name ?: $l->contact_full_name }}</span>
+                    @if($l->converted_tenant_id)
+                      <span class="badge-filament success" style="font-size: 9.5px; padding: 1px 5px;" title="Doanh nghiệp đối tác đã có hồ sơ trong hệ thống">
+                        <i class="fa-solid fa-handshake"></i> Đối tác
+                      </span>
+                    @endif
                   </div>
                   <span class="badge-filament {{ is_object($l->status) ? $l->status->badgeColor() : 'info' }}" style="font-size: 11px;">
                     {{ is_object($l->status) ? $l->status->label() : $l->status }}
@@ -173,9 +178,15 @@
                       <i class="fa-solid fa-user-gear"></i>
                     </button>
 
-                    <button type="button" class="btn-mo-primary" style="padding: 3px 8px; font-size: 11px;" wire:click="openConvert('{{ $l->id }}')" title="Chốt hợp đồng / Chuyển Tenant">
-                      <i class="fa-solid fa-award"></i>
-                    </button>
+                    @if($l->converted_tenant_id)
+                      <button type="button" class="btn-mo-primary" style="padding: 3px 8px; font-size: 11px; background: #059669; border-color: #059669;" wire:click="openCreateContractFromLead('{{ $l->id }}')" title="Lập HĐ dự thảo ngay (Đối tác)">
+                        <i class="fa-solid fa-file-signature"></i>
+                      </button>
+                    @else
+                      <button type="button" class="btn-mo-primary" style="padding: 3px 8px; font-size: 11px;" wire:click="openConvert('{{ $l->id }}')" title="Chốt hợp đồng / Chuyển Tenant">
+                        <i class="fa-solid fa-award"></i>
+                      </button>
+                    @endif
 
                     <button type="button" style="border:1px solid #fecaca; background:#fff; color:#ef4444; padding:3px 8px; border-radius:6px; font-size:11px; cursor:pointer;" wire:click="updateStatus('{{ $l->id }}', 'LOST')" title="Đóng Thất bại">
                       <i class="fa-solid fa-ban"></i>
@@ -224,7 +235,16 @@
                   <i class="fa-solid fa-phone" style="font-size: 10px;"></i> {{ $lead->phone }}
                 </div>
               </td>
-              <td>{{ $lead->company_name ?: '---' }}</td>
+              <td>
+                <div style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap;">
+                  <span>{{ $lead->company_name ?: '---' }}</span>
+                  @if($lead->converted_tenant_id)
+                    <span class="badge-filament success" style="font-size: 9.5px; padding: 1px 5px;" title="Doanh nghiệp đối tác đã có hồ sơ trong hệ thống">
+                      <i class="fa-solid fa-handshake"></i> Đối tác
+                    </span>
+                  @endif
+                </div>
+              </td>
               <td>
                 <span style="color: var(--mo-primary); font-weight: 600;">
                   {{ $lead->building?->name ?? '---' }}
@@ -250,9 +270,15 @@
                     <i class="fa-solid fa-user-gear"></i> Gán
                   </button>
                   @if($lead->status !== \App\Enums\LeadStatus::WON)
-                    <button type="button" class="btn-mo-orange" style="padding: 4px 8px; font-size: 12px;" wire:click="openConvert('{{ $lead->id }}')">
-                      <i class="fa-solid fa-award"></i> Chốt HĐ
-                    </button>
+                    @if($lead->converted_tenant_id)
+                      <button type="button" class="btn-mo-primary" style="padding: 4px 8px; font-size: 12px; background: #059669; border-color: #059669;" wire:click="openCreateContractFromLead('{{ $lead->id }}')" title="Lập HĐ dự thảo ngay (Đối tác)">
+                        <i class="fa-solid fa-file-signature"></i> Lập HĐ
+                      </button>
+                    @else
+                      <button type="button" class="btn-mo-orange" style="padding: 4px 8px; font-size: 12px;" wire:click="openConvert('{{ $lead->id }}')">
+                        <i class="fa-solid fa-award"></i> Chốt HĐ
+                      </button>
+                    @endif
                   @endif
                 </div>
               </td>
@@ -284,6 +310,11 @@
             <span class="badge-filament {{ is_object($selectedLead->status) ? $selectedLead->status->badgeColor() : 'info' }}" style="margin-bottom: 4px;">
               {{ is_object($selectedLead->status) ? $selectedLead->status->label() : $selectedLead->status }}
             </span>
+            @if($selectedLead->converted_tenant_id)
+              <span class="badge-filament success" style="font-size: 11px; margin-left: 6px;" title="Doanh nghiệp đối tác đã có hồ sơ trong hệ thống">
+                <i class="fa-solid fa-handshake"></i> Đối tác
+              </span>
+            @endif
             <h3 style="font-size: 20px; font-weight: 800; color: var(--mo-primary); margin-top: 4px;">
               {{ $selectedLead->contact_full_name }} {{ $selectedLead->company_name ? " - " . $selectedLead->company_name : "" }}
             </h3>
@@ -335,9 +366,15 @@
             <button type="button" class="btn-mo-outline" style="font-size: 12px; padding: 5px 10px;" wire:click="updateStatus('{{ $selectedLead->id }}', 'NEGOTIATING')">
               Đang đàm phán
             </button>
-            <button type="button" class="btn-mo-primary" style="font-size: 12px; padding: 5px 10px;" wire:click="openConvert('{{ $selectedLead->id }}')">
-              <i class="fa-solid fa-award"></i> Chốt hợp đồng (WON)
-            </button>
+            @if($selectedLead->converted_tenant_id)
+              <button type="button" class="btn-mo-primary" style="font-size: 12px; padding: 5px 12px; background: #059669; border-color: #059669;" wire:click="openCreateContractFromLead('{{ $selectedLead->id }}')">
+                <i class="fa-solid fa-file-signature"></i> Lập HĐ dự thảo (Đối tác)
+              </button>
+            @else
+              <button type="button" class="btn-mo-primary" style="font-size: 12px; padding: 5px 10px;" wire:click="openConvert('{{ $selectedLead->id }}')">
+                <i class="fa-solid fa-award"></i> Chốt hợp đồng (WON)
+              </button>
+            @endif
             <button type="button" style="border:1px solid #fecaca; background:#fff; color:#ef4444; padding:5px 10px; border-radius:6px; font-size:12px; cursor:pointer;" wire:click="updateStatus('{{ $selectedLead->id }}', 'LOST')">
               <i class="fa-solid fa-ban"></i> Đóng thất bại (LOST)
             </button>

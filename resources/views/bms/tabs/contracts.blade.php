@@ -38,7 +38,7 @@
           <label for="contract-status-select" style="font-size:12.5px;font-weight:600;color:#64748b;white-space:nowrap;margin:0;">Trạng thái:</label>
           <select id="contract-status-select" class="filament-input-sm" onchange="handleContractStatusFilter(this.value)" style="height:38px;font-size:13px;border-radius:6px;min-width:180px;cursor:pointer;">
             <option value="ALL">-- Tất cả trạng thái --</option>
-            <option value="DRAFT">Bản nháp (DRAFT)</option>
+            <option value="DRAFT">Dự thảo</option>
             <option value="RESERVED">Giữ chỗ (RESERVED)</option>
             <option value="ACTIVE">Hiệu lực (ACTIVE)</option>
             <option value="EXPIRING_SOON">Sắp hết hạn (EXPIRING_SOON)</option>

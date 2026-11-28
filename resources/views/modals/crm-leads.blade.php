@@ -104,7 +104,7 @@
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
         <button type="button" class="btn-mo-outline" onclick="closeAssignSalesModal()">Đóng</button>
-        <button type="button" class="btn-mo-primary" onclick="submitAssignLeadSales()"><i class="fa-solid fa-check"></i> Xác Nhận Phân Công</button>
+        <button type="button" id="btn-submit-assign-sales" class="btn-mo-primary" onclick="submitAssignLeadSales()"><i class="fa-solid fa-check"></i> Xác Nhận Phân Công</button>
       </div>
     </div>
   </div>
@@ -133,7 +133,7 @@
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
         <button type="button" class="btn-mo-outline" onclick="closeConvertToTenantModal()">Hủy</button>
-        <button type="button" class="btn-mo-primary" style="background:#16a34a;border-color:#16a34a;" onclick="submitConvertToTenant()">
+        <button type="button" id="btn-submit-convert-lead" class="btn-mo-primary" style="background:#16a34a;border-color:#16a34a;" onclick="submitConvertToTenant()">
           <i class="fa-solid fa-arrow-right-to-bracket"></i> Tạo Khách Thuê & Chốt Won
         </button>
       </div>
@@ -188,7 +188,7 @@
           <i class="fa-solid fa-copy"></i> Sao Chép Thông Tin Bàn Giao
         </button>
         <button type="button" id="btn-lead-goto-contract" class="btn-mo-primary" style="width:100%;padding:10px;font-size:13.5px;background:#2563eb;font-weight:700;">
-          <i class="fa-solid fa-file-signature"></i> Chuyển Sang Lập Hợp Đồng Nháp
+          <i class="fa-solid fa-file-signature"></i> Chuyển Sang Lập Hợp Đồng Dự Thảo
         </button>
       </div>
     </div>

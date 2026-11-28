@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('content')
-<div id="admin-wrapper" style="display: block;">
+<div id="admin-wrapper" style="display: block;" data-bms-tab="@yield('bms_tab')" data-bms-role="@yield('bms_role')" data-bms-is-sales="@yield('bms_is_sales', '0')" data-bms-push="@yield('bms_push', '0')" data-bms-nav-link="@yield('bms_nav_link', '0')" data-bms-sync-storage="@yield('bms_sync_storage', '0')" data-bms-loader="@yield('bms_loader')">
   <div class="filament-shell">
     @yield('sidebar')
     <!-- Backdrop làm mờ khi mở mobile sidebar -->

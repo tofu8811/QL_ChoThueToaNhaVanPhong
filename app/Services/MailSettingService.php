@@ -148,7 +148,10 @@ class MailSettingService
     }
 
     /**
-     * Cập nhật cấu hình email gửi thông báo vào file JSON nội bộ và kích hoạt gửi mail.
+     * [HÀM CHA] Cập nhật cấu hình email gửi thông báo vào file JSON nội bộ và kích hoạt gửi mail runtime.
+     * Chuỗi gọi hàm con: getRawSettings() -> getFilePath() -> applyConfig() (trong đó gọi isEnabled() -> isConfigured()) -> getDisplaySettings().
+     * [LÝ DO & SO SÁNH]: Lưu ở storage/app/mail_settings.json kết hợp nạp config() runtime an toàn hơn việc sửa thẳng file .env bằng code PHP
+     * (sửa .env dễ làm hỏng cấu trúc env hoặc mất hiệu lực khi chạy config:cache) và cho phép Admin bật/tắt tức thì không cần restart server.
      *
      * @param array<string, mixed> $data
      * @return array<string, mixed>
@@ -196,6 +199,17 @@ class MailSettingService
         // Nạp cấu hình mới ngay lập tức vào runtime config
         $this->applyConfig();
 
+        app(NotificationService::class)->notifyRole(
+            \App\Enums\UserRole::ADMIN->value,
+            'mail',
+            'success',
+            'Cấu hình Email',
+            'Đã cập nhật cấu hình SMTP hệ thống',
+            'Máy chủ gửi mail thông báo đã được lưu và áp dụng.',
+            null,
+            '/admin/mail-settings'
+        );
+
         return $this->getDisplaySettings();
     }
 
@@ -231,6 +245,17 @@ class MailSettingService
         // Nạp cấu hình runtime mới ngay lập tức
         $this->applyConfig();
 
+        app(NotificationService::class)->notifyRole(
+            \App\Enums\UserRole::ADMIN->value,
+            'mail',
+            $enabled ? 'success' : 'warning',
+            'Email SMTP',
+            $enabled ? 'Đã BẬT gửi email thông báo tự động' : 'Đã TẠM TẮT gửi email thông báo tự động',
+            'Cập nhật trạng thái dịch vụ SMTP hệ thống',
+            null,
+            '/admin/mail-settings'
+        );
+
         return $this->getDisplaySettings();
     }
 
@@ -249,13 +274,24 @@ class MailSettingService
         // Tắt gửi mail trong runtime config
         $this->applyConfig();
 
+        app(NotificationService::class)->notifyRole(
+            \App\Enums\UserRole::ADMIN->value,
+            'mail',
+            'warning',
+            'Xóa cấu hình Email',
+            'Đã xóa cấu hình tài khoản Email SMTP hệ thống',
+            'Hệ thống đã tạm ngưng gửi email thông báo tự động',
+            null,
+            '/admin/mail-settings'
+        );
+
         return $this->getDisplaySettings();
     }
 
     /**
-     * Nạp cấu hình email vào runtime config của Laravel:
+     * [HÀM CON] Nạp cấu hình email vào runtime config của Laravel (được gọi bởi saveSettings(), toggleStatus(), resetToDefault(), sendTestEmail()):
      * - Nếu chưa cấu hình hoặc tính năng đang TẮT: Chuyển mailer sang 'log' (không gửi thư qua mạng).
-     * - Nếu đã cấu hình và đang BẬT: Ghi đè thông số SMTP đã lưu.
+     * - Nếu đã cấu hình và đang BẬT: Ghi đè thông số SMTP đã lưu và gọi forgetInstance('mail.manager'/'mailer') để Laravel tạo Transport mới ngay lập tức.
      *
      * @return void
      */

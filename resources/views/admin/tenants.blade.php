@@ -1,6 +1,8 @@
-﻿@extends('layouts.bms-master')
+@extends('layouts.bms-master')
 
 @section('title', 'Quản Lý Danh Bạ Khách Thuê | Admin Portal')
+@section('bms_tab', 'tab-admin-tenants')
+@section('bms_role', 'admin')
 @section('breadcrumb', 'Quản lý khách hàng thuê')
 
 @section('sidebar')
@@ -8,20 +10,5 @@
 @endsection
 
 @section('portal-content')
-  <style>
-    #tab-admin-tenants { display: block !important; }
-  </style>
-
   @include('bms.tabs.tenants')
 @endsection
-
-@push('scripts')
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    if (typeof switchFilamentTab === 'function') {
-      switchFilamentTab('tab-admin-tenants', null, false);
-    }
-  });
-</script>
-@endpush
-

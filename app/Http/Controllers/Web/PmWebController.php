@@ -180,6 +180,19 @@ class PmWebController extends Controller
         $viewData['stats']['offset_avail'] = -$rentedPct;
         $viewData['stats']['offset_exp'] = -($rentedPct + $availPct);
         $viewData['stats']['open_tickets'] = $openTicketsCount;
+        $viewData['stats']['total_contracts'] = \App\Models\Contract::whereIn('building_id', $assignedBuildingIds)->count();
+        $viewData['stats']['pending_contracts'] = \App\Models\Contract::whereIn('building_id', $assignedBuildingIds)
+            ->whereIn('status', [
+                \App\Enums\ContractStatus::DRAFT,
+                \App\Enums\ContractStatus::RESERVED,
+                \App\Enums\ContractStatus::EXPIRING_SOON,
+            ])->count();
+        $viewData['stats']['pending_debit_notes'] = \App\Models\DebitNote::whereIn('building_id', $assignedBuildingIds)
+            ->whereIn('status', [
+                \App\Enums\DebitNoteStatus::ISSUED,
+                \App\Enums\DebitNoteStatus::PARTIALLY_PAID,
+                \App\Enums\DebitNoteStatus::OVERDUE,
+            ])->count();
         $viewData['stats']['total_leasable_area'] = $totalLeasableArea;
 
         // Biểu đồ lấp đầy chỉ tính riêng các tòa nhà theo phạm vi lọc (theo diện tích chuẩn nghiệp vụ)
@@ -218,6 +231,12 @@ class PmWebController extends Controller
         $viewData['assignedBuildingsCount'] = $assignedBuildingsCount;
         $viewData['activeTab'] = $activeTab;
         $viewData['breadcrumb'] = $breadcrumb;
+
+        if ($user) {
+            $feed = app(\App\Services\NotificationService::class)->getFeedForUser($user);
+            $viewData['notifications'] = $feed['items'];
+            $viewData['notificationUnreadCount'] = $feed['unread_count'];
+        }
 
         return $viewData;
     }

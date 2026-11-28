@@ -56,7 +56,7 @@ enum DebitNoteStatus: string
             self::PAID => 'Khách thuê đã thanh toán đủ 100% tổng giá trị hóa đơn cước.',
             self::OVERDUE => 'Hóa đơn vượt quá hạn cam kết (due_date) mà chưa thu đủ, tự động tính lãi phạt chậm nộp.',
             self::DISPUTED => 'Khách thuê khiếu nại về chỉ số điện/nước hoặc đơn giá, tạm hoãn quy trình tính phạt chậm nộp.',
-            self::CANCELLED => 'Hóa đơn nháp bị hủy bỏ (Lưu ý: Hóa đơn đã phát hành không được hủy mà phải lập phiếu điều chỉnh ADJUSTMENT).',
+            self::CANCELLED => 'Hóa đơn dự thảo bị hủy bỏ (Lưu ý: Hóa đơn đã phát hành không được hủy mà phải lập phiếu điều chỉnh ADJUSTMENT).',
         };
     }
 

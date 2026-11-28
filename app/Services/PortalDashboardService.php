@@ -30,8 +30,11 @@ use Illuminate\Support\Str;
 class PortalDashboardService
 {
     /**
-     * Tổng hợp toàn bộ dữ liệu hiển thị cho Cổng thông tin (Public Portal) và Quản trị BMS (Dashboard).
+     * [HÀM CHA] Tổng hợp toàn bộ dữ liệu hiển thị cho Cổng thông tin (Public Portal) và Quản trị BMS (Dashboard).
      * Bọc try-catch đầy đủ và cung cấp giá trị fallback an toàn khi CSDL gặp sự cố.
+     * Bên trong gọi 2 hàm con:
+     *  - $this->buildSystemNotifications(): Tổng hợp danh sách cảnh báo Ticket, DebitNote, Lead, Mặt bằng sắp hết hạn.
+     *  - $this->calculateQuoteEstimate(): Tính sẵn mẫu dự toán báo giá mặc định hiển thị trên trang chủ.
      *
      * @return array<string, mixed>
      */
@@ -83,6 +86,8 @@ class PortalDashboardService
             'open_tickets' => 0,
             'total_leads' => 0,
             'pending_leads' => 0,
+            'pending_contracts' => 0,
+            'pending_debit_notes' => 0,
             'building_performances' => [],
             'first_ticket_priority_label' => TicketPriority::HIGH->label(),
             'first_ticket_status_label' => TicketStatus::IN_PROGRESS->label(),
@@ -200,6 +205,11 @@ class PortalDashboardService
 
             if (Schema::hasTable('contracts')) {
                 $recentContracts = Contract::with(['tenant', 'building', 'units'])->latest()->take(10)->get();
+                $stats['pending_contracts'] = Contract::whereIn('status', [
+                    \App\Enums\ContractStatus::DRAFT,
+                    \App\Enums\ContractStatus::RESERVED,
+                    \App\Enums\ContractStatus::EXPIRING_SOON,
+                ])->count();
             }
 
             if (Schema::hasTable('debitnotes')) {
@@ -219,6 +229,11 @@ class PortalDashboardService
                 $stats['billing_overdue'] = $overdueBilling;
                 $stats['billing_paid_count'] = DebitNote::where('status', DebitNoteStatus::PAID)->count();
                 $stats['billing_overdue_count'] = DebitNote::where('status', DebitNoteStatus::OVERDUE)->count();
+                $stats['pending_debit_notes'] = DebitNote::whereIn('status', [
+                    DebitNoteStatus::ISSUED,
+                    DebitNoteStatus::PARTIALLY_PAID,
+                    DebitNoteStatus::OVERDUE,
+                ])->count();
                 $stats['billing_paid_pct'] = $totalBilling > 0 ? round(($paidBilling / $totalBilling) * 100, 1) : 0.0;
                 $stats['billing_pending_pct'] = $totalBilling > 0 ? round(($pendingBilling / $totalBilling) * 100, 1) : 0.0;
                 $stats['billing_overdue_pct'] = $totalBilling > 0 ? round(($overdueBilling / $totalBilling) * 100, 1) : 0.0;
@@ -374,7 +389,8 @@ class PortalDashboardService
     }
 
     /**
-     * Xây dựng danh sách thông báo vận hành thời gian thực từ các phân hệ Bảo trì, Công nợ, CRM và Mặt bằng.
+     * [HÀM CON] Xây dựng danh sách thông báo vận hành thời gian thực từ các phân hệ Bảo trì, Công nợ, CRM và Mặt bằng.
+     * Được gọi bởi hàm cha getDashboardPortalData() để đổ dữ liệu vào chuông thông báo Header.
      *
      * @param  \Illuminate\Support\Collection<int, Ticket>  $tickets
      * @param  \Illuminate\Support\Collection<int, DebitNote>  $debitNotes
@@ -480,9 +496,10 @@ class PortalDashboardService
     }
 
     /**
-     * Tính toán dự toán chi phí thuê văn phòng cho khách hàng (Báo giá nhanh Sales).
+     * [HÀM CON] Tính toán dự toán chi phí thuê văn phòng cho khách hàng (Báo giá nhanh Sales).
      * Áp dụng 100% đồng tiền Việt Nam (VNĐ).
-     * Công thức chuẩn BLL: Thuế GTGT 10% áp dụng trên tổng tiền thuê cơ sở và phí dịch vụ quản lý.
+     * Được gọi bởi 2 hàm cha: getDashboardPortalData() (hiển thị mặc định) và getQuoteCsvRows() / PortalWebController::calculateQuoteEstimate().
+     * Công thức chuẩn BLL: Thuế GTGT 10% áp dụng trên tổng tiền thuê cơ sở và phí dịch vụ quản lý; cọc = số tháng × tiền thuê cơ sở.
      *
      * @param  float  $priceVnd  Đơn giá thuê cơ sở (VNĐ/m2/tháng)
      * @param  float  $areaSqm  Diện tích thuê dự kiến (m2)

@@ -18,33 +18,18 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
   <!-- Portal & Tenant Stylesheet -->
-  @include('partials.styles')
+  <link rel="stylesheet" href="{{ asset('css/core.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/portal.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/bms.css') }}">
   @livewireStyles
   @stack('styles')
 
   <!-- Auth Guard Client-Side Sync -->
-  <script>
-    (function() {
-      try {
-        var t = localStorage.getItem('auth_token');
-        if (!t) {
-          window.location.replace('/?auth=required');
-          return;
-        }
-        if (t && !document.cookie.includes('auth_token=')) {
-          document.cookie = 'auth_token=' + t + '; path=/; max-age=86400; SameSite=Lax';
-        }
-        var tid = localStorage.getItem('tenant_id');
-        if (tid && !document.cookie.includes('tenant_id=' + tid)) {
-          document.cookie = 'tenant_id=' + tid + '; path=/; max-age=86400; SameSite=Lax';
-        }
-      } catch (e) {}
-    })();
-  </script>
+  <script src="{{ asset('js/guards/tenant-guard.js') }}"></script>
 </head>
 <body style="margin: 0 !important; padding: 0 !important; background: #f8fafc; color: #1e293b;">
   <!-- Tenant Workspace Header -->
-  <header style="background: #ffffff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 50; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+  <header style="background: #ffffff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 1200; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
     <div class="container" style="display: flex; justify-content: space-between; align-items: center; height: 64px;">
       <div style="display: flex; align-items: center; gap: 12px;">
         <a href="{{ route('home') }}" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0f172a;" title="Về trang chủ Cổng thông tin">
@@ -62,6 +47,8 @@
         <a href="{{ route('home') }}" style="font-size: 13.5px; font-weight: 600; color: #64748b; text-decoration: none; display: flex; align-items: center; gap: 6px;">
           <i class="fa-solid fa-globe"></i> Cổng thông tin
         </a>
+        <!-- Chuông thông báo đồng bộ cho Khách thuê -->
+        @include('components.notification-bell')
         <div style="height: 20px; width: 1px; background: #cbd5e1;"></div>
         @include('components.user-dropdown-menu')
       </div>
@@ -74,12 +61,16 @@
   @include('partials.modals')
 
   <!-- Core JavaScript & API Modules -->
-  @include('partials.scripts.main')
-  @include('partials.scripts.validation')
-  @include('partials.scripts.auth')
-  @include('partials.scripts.tickets')
-  @include('partials.scripts.role-operations')
-  @include('partials.scripts.init')
+  @include('partials.scripts.bootstrap')
+  <script src="{{ asset('js/core/main.js') }}"></script>
+  <script src="{{ asset('js/core/validation.js') }}"></script>
+  <script src="{{ asset('js/core/notifications.js') }}"></script>
+  <script src="{{ asset('js/core/auth.js') }}"></script>
+  <script src="{{ asset('js/core/shell.js') }}"></script>
+  <script src="{{ asset('js/bms/tickets.js') }}"></script>
+  <script src="{{ asset('js/bms/role-operations.js') }}"></script>
+  <script src="{{ asset('js/core/realtime-notifications.js') }}"></script>
+  <script src="{{ asset('js/core/init.js') }}"></script>
 
   @livewireScripts
   @stack('scripts')

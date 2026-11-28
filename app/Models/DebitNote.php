@@ -67,7 +67,9 @@ class DebitNote extends Model
     }
 
     /**
-     * Số tiền còn nợ lại cần thanh toán tiếp.
+     * [HÀM ACCESSOR CON] Số tiền còn nợ lại cần thanh toán tiếp ($debitNote->remaining_debt_amount).
+     * [LÝ DO & SO SÁNH]: Tính động bằng Eloquent Accessor từ (total_amount - paid_amount) thay vì lưu cứng thêm cột remaining_amount trong DB,
+     * tránh rủi ro sai lệch số dư (stale cache) khi cập nhật thanh toán từng phần.
      */
     public function getRemainingDebtAmountAttribute(): float
     {
@@ -141,7 +143,9 @@ class DebitNote extends Model
     }
 
     /**
-     * Tạo đường dẫn hiển thị mã QR thanh toán dựa trên chuỗi vietqr_payload của hóa đơn.
+     * [HÀM ACCESSOR CON] Tạo đường dẫn hiển thị mã QR thanh toán dựa trên chuỗi vietqr_payload của hóa đơn.
+     * [LÝ DO & SO SÁNH]: Dùng config('services.bms.qr_generator_url') + rawurlencode() dựng URL ảnh QR động (chỉ lưu payload nhẹ),
+     * gọn nhẹ và không tốn dung lượng Supabase/disk để lưu file PNG QR tĩnh cho hàng nghìn kỳ cước.
      *
      * @return string
      */

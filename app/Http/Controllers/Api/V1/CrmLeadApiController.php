@@ -41,7 +41,10 @@ class CrmLeadApiController extends BaseApiController
         );
     }
 
-    // Xem chi tiết hồ sơ Lead và lịch sử chăm sóc
+    /**
+     * [HÀM CHA] Xem chi tiết hồ sơ Lead và lịch sử chăm sóc.
+     * Gọi hàm con $this->authorizeSalesAccess() để chặn IDOR trước khi trả JSON.
+     */
     public function show(Request $request, string $id): JsonResponse
     {
         $lead = Lead::with(['building', 'unit', 'assignedSales', 'convertedTenant', 'activities.sales'])
@@ -92,6 +95,10 @@ class CrmLeadApiController extends BaseApiController
         return $this->successResponse($updated, 'Cập nhật trạng thái Pipeline thành công.');
     }
 
+    /**
+     * [HÀM CON] Kiểm tra quyền sở hữu/phân công Lead của Sales (Anti-IDOR), dùng chung cho show/update/updateStatus/convertToTenant.
+     * [LÝ DO & SO SÁNH]: Gom check quyền vào 1 hàm bảo vệ dùng chung thay vì lặp lại if/else ở 4 endpoint, tránh sót lỗ hổng IDOR.
+     */
     protected function authorizeSalesAccess(mixed $user, Lead $lead): void
     {
         if ($user instanceof \App\Models\Sale) {

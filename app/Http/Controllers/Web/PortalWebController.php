@@ -194,7 +194,16 @@ class PortalWebController extends Controller
             $tenantId = $demoTenant?->id;
         }
 
-        return view('tenant.portal', ['tenantId' => $tenantId]);
+        $tenantModel = $tenantId ? \App\Models\Tenant::find($tenantId) : null;
+        $notifFeed = $tenantModel
+            ? app(\App\Services\NotificationService::class)->getFeedForUser($tenantModel)
+            : ['items' => [], 'unread_count' => 0];
+
+        return view('tenant.portal', [
+            'tenantId'                => $tenantId,
+            'notifications'           => $notifFeed['items'],
+            'notificationUnreadCount' => $notifFeed['unread_count'],
+        ]);
     }
 
     /**

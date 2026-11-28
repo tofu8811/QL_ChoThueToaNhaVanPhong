@@ -1,52 +1,5 @@
 <!-- TAB: CẤU HÌNH TÀI KHOẢN EMAIL GỬI THÔNG BÁO -->
 <div id="tab-admin-mail-settings" class="filament-tab-pane" style="display:none;">
-  <style>
-    .mail-toggle-switch {
-      position: relative;
-      display: inline-block;
-      width: 44px;
-      height: 24px;
-      margin: 0;
-      cursor: pointer;
-      vertical-align: middle;
-    }
-    .mail-toggle-switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-      position: absolute;
-    }
-    .mail-toggle-slider {
-      position: absolute;
-      cursor: pointer;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: #cbd5e1;
-      transition: 0.25s ease-in-out;
-      border-radius: 24px;
-    }
-    .mail-toggle-slider:before {
-      position: absolute;
-      content: "";
-      height: 18px;
-      width: 18px;
-      left: 3px;
-      bottom: 3px;
-      background-color: #ffffff;
-      transition: 0.25s ease-in-out;
-      border-radius: 50%;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.25);
-    }
-    .mail-toggle-switch input:checked + .mail-toggle-slider {
-      background-color: #16a34a;
-    }
-    .mail-toggle-switch input:checked + .mail-toggle-slider:before {
-      transform: translateX(20px);
-    }
-  </style>
-
   <!-- 1. Header Trang Chuẩn Đồng Bộ Với Các Tab BMS (Buildings, Contracts, Billing...) -->
   <div class="filament-page-header" style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 22px;">
     <div>
@@ -77,7 +30,7 @@
   </div>
 
   <!-- 3. Khu Vực Nội Dung Chính: 2 Cột Bố Trí Cân Đối & Padding Đầy Đủ -->
-  <div style="display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: start;">
+  <div class="bms-mail-grid">
     <!-- CỘT TRÁI: FORM CẤU HÌNH SMTP & SENDER (Padding 24px) -->
     <div class="filament-card" style="padding: 24px; background: #ffffff;">
 

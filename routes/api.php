@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\ContractApiController;
 use App\Http\Controllers\Api\V1\CrmLeadApiController;
 use App\Http\Controllers\Api\V1\LeadActivityApiController;
 use App\Http\Controllers\Api\V1\MailSettingApiController;
+use App\Http\Controllers\Api\V1\NotificationApiController;
 use App\Http\Controllers\Api\V1\PortalLeadApiController;
 use App\Http\Controllers\Api\V1\PropertyManagerApiController;
 use App\Http\Controllers\Api\V1\ProvinceApiController;
@@ -319,6 +320,15 @@ Route::prefix('v1')->group(function () {
         Route::post('accountants', [BuildingAssignmentApiController::class, 'assignAccountant'])->name('v1.admin.buildings.assignments.accountants.store');
         // 98. Gỡ Kế toán khỏi Tòa nhà
         Route::delete('accountants/{accountantId}', [BuildingAssignmentApiController::class, 'removeAccountant'])->name('v1.admin.buildings.assignments.accountants.destroy');
+    });
+
+    // =========================================================================
+    // HỆ THỐNG: THÔNG BÁO ĐỒNG BỘ DÙNG CHUNG CHO TẤT CẢ CÁC ROLE
+    // =========================================================================
+    Route::middleware('auth:sanctum')->prefix('notifications')->group(function () {
+        Route::get('', [NotificationApiController::class, 'index'])->name('v1.notifications.index');
+        Route::post('read-all', [NotificationApiController::class, 'markAllRead'])->name('v1.notifications.read-all');
+        Route::patch('{key}/read', [NotificationApiController::class, 'markRead'])->where('key', '.*')->name('v1.notifications.read');
     });
 
     // =========================================================================

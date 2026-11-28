@@ -184,7 +184,7 @@ class SupabasePrivateStorageTest extends TestCase
             ->set('newContractFiles', [$fakeContractScan])
             ->call('saveContract')
             ->assertHasNoErrors()
-            ->assertSee('Đã tạo bản nháp Hợp đồng thuê thành công');
+            ->assertSee('Đã tạo Hợp đồng thuê dự thảo thành công');
 
         $createdContract = Contract::where('tenant_id', $this->tenant->id)
             ->where('id', '!=', $this->contract->id)

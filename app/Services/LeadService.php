@@ -28,6 +28,13 @@ class LeadService
     /**
      * Tiếp nhận yêu cầu tư vấn / Báo giá / Site tour từ Public Portal.
      *
+    /**
+     * [HÀM CHA] Tiếp nhận Lead từ Public Portal, chống trùng 30 ngày & tự động điều phối Sales.
+     * Trình tự: check trùng (phone/email + building trong 30 ngày) -> kiểm tra Unit thuộc Building
+     * -> gọi hàm con $this->findOptimalSales($buildingId) -> lưu DB::transaction -> bắn Reverb Event.
+     * [LÝ DO & SO SÁNH]: Tách logic khỏi Controller giúp tái sử dụng chung cho cả Livewire Form và API /api/v1/portal/leads;
+     * chống trùng nối thêm LeadActivity thay vì chặn lỗi 422 hay tạo Lead rác làm sai KPI Sales.
+     *
      * @param array<string, mixed> $data
      * @return Lead
      * @throws BusinessException
@@ -123,7 +130,11 @@ class LeadService
     }
 
     /**
-     * Tìm kiếm Sales tối ưu nhất theo giải thuật Least-Active-Leads kết hợp Tie-Breaker.
+     * [HÀM CON] Tìm kiếm Sales tối ưu nhất theo giải thuật Least-Active-Leads kết hợp Tie-Breaker.
+     * Được gọi bởi hàm cha storePortalLead().
+     * [LÝ DO & SO SÁNH]: Dùng withCount() + withMax() đếm trực tiếp bằng subquery SQL rồi sắp xếp theo
+     * số lead đang chăm -> chưa từng nhận lead -> thời gian nhận xa nhất; vượt trội hơn Random (dễ dồn việc cho 1 người)
+     * hoặc Round-Robin thuần (vẫn chia cho Sales đã chạm ngưỡng max_concurrent_leads hoặc đang quá tải).
      *
      * @param string|null $buildingId
      * @return Sale|null
@@ -443,6 +454,15 @@ class LeadService
         $lead->status = $newStatus;
         $lead->save();
 
+        $notif = app(NotificationService::class);
+        $leadName = $lead->company_name ?: $lead->contact_full_name;
+        $bName = $lead->building?->name ?? 'Tòa nhà văn phòng';
+        $notifType = $newStatus === LeadStatus::LOST ? 'warning' : ($newStatus === LeadStatus::WON ? 'success' : 'info');
+        $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'lead', $notifType, "Lead {$newStatus->value}", "Lead {$leadName} chuyển sang {$newStatus->value}", "Tòa nhà: {$bName}", $lead->building_id ? (string) $lead->building_id : null, '/admin/leads');
+        if ($lead->assigned_sales_id) {
+            $notif->notifyUser(\App\Enums\UserRole::SALES->value, (string) $lead->assigned_sales_id, 'lead', $notifType, "Lead {$newStatus->value}", "Cập nhật trạng thái Lead {$leadName}: {$newStatus->value}", "Tòa nhà: {$bName}", $lead->building_id ? (string) $lead->building_id : null, '/sales/leads');
+        }
+
         return $lead;
     }
 
@@ -581,6 +601,19 @@ class LeadService
                 'content' => "Khách hàng chốt thuê thành công và được tạo hồ sơ doanh nghiệp mã [{$tenant->tenant_code}].",
                 'event_at' => now(),
             ]);
+
+            $notif = app(NotificationService::class);
+            $bId = $lead->building_id ? (string) $lead->building_id : null;
+            $sub = "Mã KH: {$tenant->tenant_code} • MST: {$tenant->tax_code}";
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'tenant', 'success', 'Chốt Khách thuê', "Chuyển đổi Lead thành Khách thuê: {$tenant->company_name}", $sub, $bId, '/admin/tenants');
+            if ($bId) {
+                $notif->notifyBuildingAccountants($bId, 'tenant', 'info', 'Khách thuê mới', "Khách thuê mới chờ lập hợp đồng: {$tenant->company_name}", $sub, '/accountant/tenants');
+            } else {
+                $notif->notifyRole(\App\Enums\UserRole::ACCOUNTANT->value, 'tenant', 'info', 'Khách thuê mới', "Khách thuê mới chờ lập hợp đồng: {$tenant->company_name}", $sub, null, '/accountant/tenants');
+            }
+            if ($lead->assigned_sales_id) {
+                $notif->notifyUser(\App\Enums\UserRole::SALES->value, (string) $lead->assigned_sales_id, 'lead', 'success', 'Chốt Lead WON', "Đã chuyển đổi {$tenant->company_name} thành Khách thuê", $sub, $bId, '/sales/contracts');
+            }
 
             return $tenant;
         });

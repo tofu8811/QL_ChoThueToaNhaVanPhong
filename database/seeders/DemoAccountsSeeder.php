@@ -10,7 +10,7 @@ class DemoAccountsSeeder extends Seeder
 {
     public function run(): void
     {
-        $passwordHash = Hash::make('Password@123');
+        $passwordHash = Hash::make('1234566Aa@');
         $bldId = '0192e220-0010-7000-8000-000000000001'; // The Nexus Tower
 
         // 1. Super Admin Demo

@@ -32,6 +32,9 @@
         <i class="fa-solid fa-file-invoice"></i>
         <span>Thông báo cước (Debit Notes)</span>
       </div>
+      @if(($stats['pending_debit_notes'] ?? 0) > 0)
+        <span class="filament-nav-badge" style="background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);font-weight:700;">{{ $stats['pending_debit_notes'] }}</span>
+      @endif
     </a>
 
     <a href="{{ route('accountant.contracts') }}" class="filament-link {{ request()->routeIs('accountant.contracts') ? 'active' : '' }}">
@@ -39,6 +42,9 @@
         <i class="fa-solid fa-file-contract"></i>
         <span>Hợp đồng & Bảng kê thanh toán</span>
       </div>
+      @if(($stats['pending_contracts'] ?? 0) > 0)
+        <span class="filament-nav-badge" style="background:rgba(56,189,248,0.16);color:#38bdf8;border:1px solid rgba(56,189,248,0.3);">{{ $stats['pending_contracts'] }}</span>
+      @endif
     </a>
 
     <a href="{{ route('accountant.tenants') }}" class="filament-link {{ request()->routeIs('accountant.tenants') ? 'active' : '' }}">

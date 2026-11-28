@@ -1,16 +1,26 @@
-﻿@extends('layouts.bms-master')
+@extends('layouts.bms-master')
+
+@php
+  $currentRole = request()->attributes->get('current_web_role');
+  $user = auth()->user() ?? request()->attributes->get('current_web_user');
+  $resolvedRole = ($currentRole === 'sales' || $user instanceof \App\Models\Sale)
+    ? 'sales'
+    : (($currentRole === 'pm' || $user instanceof \App\Models\PropertyManager) ? 'pm' : 'admin');
+@endphp
 
 @section('title', 'Quản Lý Hợp Đồng Thuê & Bàn Giao | Admin Portal')
 @section('breadcrumb', 'Hợp đồng thuê & Biên bản bàn giao')
+@section('bms_tab', 'tab-admin-contracts')
+@section('bms_role', $resolvedRole)
+@section('bms_is_sales', $resolvedRole === 'sales' ? '1' : '0')
+@section('bms_push', '0')
+@section('bms_nav_link', '1')
+@section('bms_loader', 'contracts')
 
 @section('sidebar')
-  @php
-    $currentRole = request()->attributes->get('current_web_role');
-    $user = auth()->user() ?? request()->attributes->get('current_web_user');
-  @endphp
-  @if($currentRole === 'sales' || $user instanceof \App\Models\Sale)
+  @if($resolvedRole === 'sales')
     @include('components.sidebars.sales-sidebar')
-  @elseif($currentRole === 'pm' || $user instanceof \App\Models\PropertyManager)
+  @elseif($resolvedRole === 'pm')
     @include('components.sidebars.pm-sidebar')
   @else
     @include('components.sidebars.admin-sidebar')
@@ -18,30 +28,5 @@
 @endsection
 
 @section('portal-content')
-  <style>
-    #tab-admin-contracts { display: block !important; }
-  </style>
-
   @include('bms.tabs.contracts')
 @endsection
-
-@push('scripts')
-<script>
-  window.currentUiRole = '{{ ($currentRole === "sales" || $user instanceof \App\Models\Sale) ? "sales" : (($currentRole === "pm" || $user instanceof \App\Models\PropertyManager) ? "pm" : "admin") }}';
-  @if($currentRole === 'sales' || $user instanceof \App\Models\Sale)
-    window.isSalesUser = true;
-    window.currentUiRole = 'sales';
-  @endif
-
-  document.addEventListener('DOMContentLoaded', function () {
-    if (typeof switchFilamentTab === 'function') {
-      const link = document.querySelector('.filament-link[href*="contracts"]') || document.querySelector('.filament-link[onclick*="tab-admin-contracts"]');
-      switchFilamentTab('tab-admin-contracts', link, true);
-    }
-    if (typeof loadContractsList === 'function') {
-      loadContractsList();
-    }
-  });
-</script>
-@endpush
-

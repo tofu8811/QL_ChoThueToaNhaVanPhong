@@ -80,7 +80,7 @@
 
   <!-- Bảng Thông Báo Phí & Danh Sách Đối Soát UNC -->
   <div class="filament-card" style="margin-top:20px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+    <div class="bms-card-head">
       <div>
         <h3 style="font-size:16px;font-weight:700;color:#0f172a;margin:0;display:flex;align-items:center;gap:8px;">
           <i class="fa-solid fa-receipt" style="color:#059669;"></i> Danh Sách Thông Báo Phí Hàng Tháng & Chứng Từ UNC Đối Soát
@@ -303,7 +303,7 @@
               <div style="font-size:11px;color:#64748b;">Ngân hàng chuyển: Vietcombank • Mã FT261117894562</div>
             </div>
           </div>
-          <button type="button" class="btn-mo-outline" style="font-size:12px;padding:4px 10px;" onclick="alert('Đang hiển thị bản phóng to hình ảnh Ủy Nhiệm Chi hợp lệ!')">Xem ảnh lớn</button>
+          <button type="button" class="btn-mo-outline" style="font-size:12px;padding:4px 10px;" onclick="moNotify.info('Đang hiển thị bản phóng to hình ảnh Ủy Nhiệm Chi hợp lệ!', 'Chứng từ UNC')">Xem ảnh lớn</button>
         </div>
       </div>
 

@@ -3,7 +3,7 @@
   <div style="background:#ffffff;border-radius:12px;width:95%;max-width:1060px;box-shadow:0 25px 35px -5px rgba(0,0,0,0.15);overflow:hidden;border:1px solid #cbd5e1;max-height:94vh;display:flex;flex-direction:column;">
     <div style="background:var(--mo-primary);color:#ffffff;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;">
       <div>
-        <h3 id="modal-contract-title" style="margin:0;font-size:16.5px;font-weight:700;"><i class="fa-solid fa-file-signature"></i> Khởi Tạo Hợp Đồng Thuê Văn Phòng (Bản Nháp)</h3>
+        <h3 id="modal-contract-title" style="margin:0;font-size:16.5px;font-weight:700;"><i class="fa-solid fa-file-signature"></i> Khởi Tạo Hợp Đồng Thuê Văn Phòng (Dự Thảo)</h3>
         <p id="modal-contract-subtitle" style="margin:2px 0 0;font-size:12.5px;opacity:0.85;">Dành cho Chuyên viên Sales & Ban Quản Lý (PM) — Tạo dự thảo hợp đồng để trình duyệt</p>
       </div>
       <button type="button" onclick="closeCreateContractModal()" style="background:none;border:none;color:#ffffff;font-size:22px;cursor:pointer;line-height:1;">&times;</button>
@@ -19,7 +19,7 @@
         <div class="form-field">
           <label style="font-size:12px;font-weight:600;color:#334155;display:block;margin-bottom:4px;">Loại Hợp Đồng <span style="color:#ef4444;">*</span></label>
           <select id="contract-type-select" class="filament-input-sm" onchange="handleContractTypeChange(this.value)">
-            <option value="DRAFT" selected>Dự thảo hợp đồng thuê (DRAFT)</option>
+            <option value="DRAFT" selected>Dự thảo hợp đồng thuê</option>
             <option value="BOOKING">Hợp đồng đặt cọc giữ chỗ (BOOKING)</option>
           </select>
           <div class="field-error-slot" id="err-contract-type"></div>
@@ -206,7 +206,7 @@
       </span>
       <div style="display:flex;gap:10px;">
         <button type="button" class="btn-mo-outline" style="padding:7px 16px;font-size:13px;" onclick="closeCreateContractModal()">Hủy</button>
-        <button type="button" id="btn-submit-create-contract" class="btn-mo-orange" style="padding:7px 18px;font-size:13px;font-weight:700;" onclick="submitCreateContract(event)"><i class="fa-solid fa-file-circle-plus"></i> Khởi Tạo Bản Nháp</button>
+        <button type="button" id="btn-submit-create-contract" class="btn-mo-orange" style="padding:7px 18px;font-size:13px;font-weight:700;" onclick="submitCreateContract(event)"><i class="fa-solid fa-file-circle-plus"></i> Khởi Tạo Hợp Đồng Dự Thảo</button>
       </div>
     </div>
   </div>

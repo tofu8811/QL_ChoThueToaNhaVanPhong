@@ -40,6 +40,9 @@
         <i class="fa-solid fa-file-contract"></i>
         <span>Hợp đồng & Bàn giao</span>
       </div>
+      @if(($stats['pending_contracts'] ?? 0) > 0)
+        <span class="filament-nav-badge" style="background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);font-weight:700;" title="{{ $stats['pending_contracts'] }} hợp đồng chờ duyệt / sắp hết hạn">{{ $stats['pending_contracts'] }}</span>
+      @endif
     </a>
 
     <a href="{{ route('admin.leads') }}" class="filament-link {{ request()->routeIs('admin.leads') ? 'active' : '' }}">
@@ -73,6 +76,9 @@
         <i class="fa-solid fa-file-invoice-dollar"></i>
         <span>Kế toán & Công nợ</span>
       </div>
+      @if(($stats['pending_debit_notes'] ?? 0) > 0)
+        <span class="filament-nav-badge" style="background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);font-weight:700;" title="{{ $stats['pending_debit_notes'] }} phiếu công nợ chờ thu / quá hạn">{{ $stats['pending_debit_notes'] }}</span>
+      @endif
     </a>
   </div>
 

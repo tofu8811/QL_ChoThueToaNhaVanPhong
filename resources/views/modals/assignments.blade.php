@@ -59,7 +59,7 @@
                 <th style="padding:10px 14px;">Họ Và Tên</th>
                 <th style="padding:10px 14px;">Email / Điện Thoại</th>
                 <th style="padding:10px 14px;">Hạn Mức Lead</th>
-                <th style="padding:10px 14px;">Trạng Thái Nhận Lead</th>
+                <th style="padding:10px 14px;">Trạng Thái</th>
                 <th style="padding:10px 14px;">Thời Điểm Gán</th>
                 <th style="text-align:right; padding:10px 14px;">Thao Tác</th>
               </tr>
@@ -91,7 +91,7 @@
                 <th style="padding:10px 14px;">Họ Và Tên</th>
                 <th style="padding:10px 14px;">Hotline Khẩn Cấp</th>
                 <th style="padding:10px 14px;">Bộ Phận</th>
-                <th style="padding:10px 14px;">Vai Trò Phụ Trách</th>
+                <th style="padding:10px 14px;">Trạng Thái</th>
                 <th style="padding:10px 14px;">Thời Điểm Gán</th>
                 <th id="mba-th-pm-action" style="text-align:right; padding:10px 14px;">Thao Tác</th>
               </tr>
@@ -168,20 +168,13 @@
           <form id="form-assign-sales" onsubmit="handleAssignSalesSubmit(event)">
             <input type="hidden" id="assign-sales-building-id" value="">
 
-            <div style="margin-bottom: 16px;">
+            <div style="margin-bottom: 20px;">
               <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">
                 Chọn nhân viên Sales để phân công <span style="color:#ef4444;">*</span>:
               </label>
               <div id="assign-sales-checkboxes-container" class="building-select-grid" style="max-height: 220px;">
                 <span style="color:#94a3b8; font-size:12px;"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải danh sách Sales...</span>
               </div>
-            </div>
-
-            <div style="margin-bottom: 20px; background:#f0f9ff; padding:12px; border-radius:8px; border:1px solid #bae6fd;">
-              <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; cursor:pointer; color:#0369a1;">
-                <input type="checkbox" id="assign-sales-is-active" checked style="accent-color:#0284c7; width:16px; height:16px;">
-                <span>Kích hoạt nhận Lead ngay tại tòa nhà này (is_active)</span>
-              </label>
             </div>
 
             <div style="display:flex; justify-content:flex-end; gap:10px;">
@@ -211,20 +204,13 @@
           <form id="form-assign-pm" onsubmit="handleAssignPmSubmit(event)">
             <input type="hidden" id="assign-pm-building-id" value="">
 
-            <div style="margin-bottom: 16px;">
+            <div style="margin-bottom: 20px;">
               <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">
                 Chọn nhân sự Ban Quản Lý <span style="color:#ef4444;">*</span>:
               </label>
               <select id="assign-pm-select" required class="form-control" style="width:100%; height:42px; border-radius:6px; border:1px solid #cbd5e1; padding:0 12px; font-size:13.5px;">
                 <option value="">-- Đang tải danh sách PM... --</option>
               </select>
-            </div>
-
-            <div style="margin-bottom: 20px; background:#fffbeb; padding:12px; border-radius:8px; border:1px solid #fde68a;">
-              <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; cursor:pointer; color:#92400e;">
-                <input type="checkbox" id="assign-pm-is-head" style="accent-color:#d97706; width:16px; height:16px;">
-                <span>Bổ nhiệm làm Trưởng Ban Quản Lý tòa nhà (Head Manager / is_primary)</span>
-              </label>
             </div>
 
             <div style="display:flex; justify-content:flex-end; gap:10px;">

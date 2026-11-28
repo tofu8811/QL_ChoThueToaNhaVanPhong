@@ -166,7 +166,7 @@
                         <h3 style="margin:0;font-size:15px;font-weight:700;color:var(--mo-primary);">
                             <i class="fa-solid fa-file-contract"></i> Thông Tin Hợp Đồng Hiện Tại
                         </h3>
-                        <button class="btn-mo-outline" style="font-size:12px;padding:4px 10px;" onclick="alert('Đang tải file PDF Hợp đồng thuê đầy đủ...')">
+                        <button type="button" class="btn-mo-outline" style="font-size:12px;padding:4px 10px;" onclick="moNotify.info('Đang chuẩn bị bản in / PDF Hợp đồng thuê đầy đủ...', 'Tải hồ sơ hợp đồng')">
                             <i class="fa-solid fa-download"></i> Tải File HĐ
                         </button>
                     </div>

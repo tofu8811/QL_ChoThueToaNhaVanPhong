@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Enums\LeadStatus;
 use App\Exceptions\BusinessException;
+use App\Livewire\Concerns\HasUnifiedNotifications;
 use App\Models\Building;
 use App\Models\Lead;
 use App\Models\Sale;
@@ -20,7 +21,7 @@ use Livewire\WithPagination;
  */
 class CrmLeadPipeline extends Component
 {
-    use WithPagination;
+    use WithPagination, HasUnifiedNotifications;
 
     public string $viewMode = 'kanban'; // 'kanban' hoặc 'table'
     public string $searchKeyword = '';
@@ -134,12 +135,12 @@ class CrmLeadPipeline extends Component
 
         try {
             $leadService->updateLeadStatus($lead, $status);
-            $this->flashSuccess = "Đã cập nhật trạng thái của khách [{$lead->contact_full_name}] thành công.";
+            $this->setUnifiedFlash("Đã cập nhật trạng thái của khách [{$lead->contact_full_name}] thành công.", 'success', 'Cập nhật Lead');
             if ($this->selectedLeadId === $leadId) {
                 $this->selectedLead = $lead->fresh(['building', 'unit', 'assignedSales', 'convertedTenant']);
             }
         } catch (BusinessException $e) {
-            $this->flashError = $e->getMessage();
+            $this->setUnifiedFlash($e->getMessage(), 'error', 'Không thể cập nhật');
         }
     }
 
@@ -163,14 +164,14 @@ class CrmLeadPipeline extends Component
 
         try {
             $leadService->updateLeadStatus($lead, LeadStatus::LOST, $this->lostCategory, $this->lostDetail);
-            $this->flashSuccess = "Đã đóng trạng thái Thất bại cho khách [{$lead->contact_full_name}].";
+            $this->setUnifiedFlash("Đã đóng trạng thái Thất bại cho khách [{$lead->contact_full_name}].", 'success', 'Cập nhật Lead');
             $this->showLostModal = false;
             $this->lostLeadId = null;
             if ($this->selectedLeadId === $lead->id) {
                 $this->selectedLead = $lead->fresh(['building', 'unit', 'assignedSales', 'convertedTenant']);
             }
         } catch (BusinessException $e) {
-            $this->flashError = $e->getMessage();
+            $this->setUnifiedFlash($e->getMessage(), 'error', 'Lỗi cập nhật Lead');
         }
     }
 
@@ -227,12 +228,12 @@ class CrmLeadPipeline extends Component
                 'event_at' => $this->newActivityEventAt ?: now(),
             ], $this->selectedLead->assigned_sales_id);
 
-            $this->flashSuccess = 'Đã lưu nhật ký tương tác mới vào Timeline.';
+            $this->setUnifiedFlash('Đã lưu nhật ký tương tác mới vào Timeline.', 'success', 'Nhật ký chăm sóc');
             $this->newActivityTitle = '';
             $this->newActivityContent = '';
             $this->selectedLead = $this->selectedLead->fresh(['building', 'unit', 'assignedSales', 'convertedTenant', 'activities.sales']);
         } catch (BusinessException $e) {
-            $this->flashError = $e->getMessage();
+            $this->setUnifiedFlash($e->getMessage(), 'error', 'Lỗi ghi nhật ký');
         }
     }
 
@@ -268,14 +269,14 @@ class CrmLeadPipeline extends Component
 
         try {
             $leadService->assignSales($lead, $this->targetSalesId, $this->assignNote);
-            $this->flashSuccess = "Đã bàn giao Lead [{$lead->contact_full_name}] cho nhân viên Sales thành công.";
+            $this->setUnifiedFlash("Đã bàn giao Lead [{$lead->contact_full_name}] cho nhân viên Sales thành công.", 'success', 'Điều phối Lead');
             $this->showAssignModal = false;
             $this->assignLeadId = null;
             if ($this->selectedLeadId === $lead->id) {
                 $this->selectedLead = $lead->fresh(['building', 'unit', 'assignedSales', 'convertedTenant']);
             }
         } catch (BusinessException $e) {
-            $this->flashError = $e->getMessage();
+            $this->setUnifiedFlash($e->getMessage(), 'error', 'Lỗi điều phối');
         }
     }
 
@@ -337,7 +338,7 @@ class CrmLeadPipeline extends Component
                 'contact_phone' => $this->tenantPhone,
             ]);
 
-            $this->flashSuccess = "Chuyển đổi thành công! Đã tạo hồ sơ Khách thuê chính thức [{$tenant->tenant_code}]. Tài khoản Tenant Portal sẽ được tự động kích hoạt và cấp phát khi Hợp đồng thuê được ký duyệt.";
+            $this->setUnifiedFlash("Chuyển đổi thành công! Đã tạo hồ sơ Khách thuê chính thức [{$tenant->tenant_code}]. Tài khoản Tenant Portal sẽ được tự động kích hoạt và cấp phát khi Hợp đồng thuê được ký duyệt.", 'success', 'Chuyển đổi Khách thuê');
             $this->showConvertModal = false;
             $this->convertLeadId = null;
 
@@ -355,7 +356,7 @@ class CrmLeadPipeline extends Component
                 $this->selectedLead = $lead->fresh(['building', 'unit', 'assignedSales', 'convertedTenant']);
             }
         } catch (BusinessException $e) {
-            $this->flashError = $e->getMessage();
+            $this->setUnifiedFlash($e->getMessage(), 'error', 'Lỗi chuyển đổi');
         }
     }
 
@@ -413,10 +414,10 @@ class CrmLeadPipeline extends Component
                 'customer_note' => $this->manualNote ?: null,
             ]);
 
-            $this->flashSuccess = "Đã tiếp nhận hồ sơ Lead mới [{$lead->contact_full_name}] thành công.";
+            $this->setUnifiedFlash("Đã tiếp nhận hồ sơ Lead mới [{$lead->contact_full_name}] thành công.", 'success', 'Tạo Lead CRM');
             $this->showCreateModal = false;
         } catch (BusinessException $e) {
-            $this->flashError = $e->getMessage();
+            $this->setUnifiedFlash($e->getMessage(), 'error', 'Lỗi tạo Lead');
         }
     }
 

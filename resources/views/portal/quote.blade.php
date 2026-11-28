@@ -33,10 +33,10 @@
     <!-- Header & Topbar -->
     @include('components.header')
 
-    <main id="page-quote-standalone" class="page-section active">
+    <main class="page-section active">
       <div class="container" style="padding-top: 35px; padding-bottom: 60px;">
         <!-- Breadcrumb chuẩn SEO -->
-        <div class="mo-breadcrumbs" style="margin-bottom: 24px;">
+        <div class="mo-breadcrumbs">
           <a href="{{ route('home') }}">Trang chủ</a>
           <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
           <span>Đăng ký nhận báo giá văn phòng</span>

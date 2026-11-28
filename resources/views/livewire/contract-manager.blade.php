@@ -82,7 +82,7 @@
                 <label style="display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:6px;">Trạng thái:</label>
                 <select wire:model.live="selectedStatus" style="width:100%;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;">
                     <option value="all">Tất cả trạng thái</option>
-                    <option value="DRAFT">DRAFT (Bản nháp)</option>
+                    <option value="DRAFT">Dự thảo</option>
                     <option value="RESERVED">RESERVED (Giữ chỗ)</option>
                     <option value="ACTIVE">ACTIVE (Đang hiệu lực)</option>
                     <option value="EXPIRING_SOON">EXPIRING_SOON (Sắp hết hạn)</option>
@@ -114,6 +114,7 @@
                     @forelse($contracts as $c)
                         @php
                             $stVal = is_object($c->status) ? ($c->status->value ?? 'DRAFT') : $c->status;
+                            $stLabel = \App\Enums\ContractStatus::tryFrom((string) $stVal)?->label() ?? $stVal;
                             $badgeClass = match($stVal) {
                                 'ACTIVE' => 'success',
                                 'RESERVED' => 'info',
@@ -157,7 +158,7 @@
                             </td>
                             <td style="padding:14px 16px;">
                                 <span class="badge-filament {{ $badgeClass }}" style="display:inline-block;padding:4px 8px;border-radius:4px;font-size:11.5px;font-weight:600;">
-                                    {{ $stVal }}
+                                    {{ $stLabel }}
                                 </span>
                             </td>
                             <td style="padding:14px 16px;text-align:right;">
@@ -249,7 +250,7 @@
                         <div>
                             <label style="display:block;font-size:12.5px;font-weight:600;color:#334155;margin-bottom:4px;">Loại Hợp Đồng:</label>
                             <select wire:model.live="createType" style="width:100%;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;font-size:13.5px;">
-                                <option value="DRAFT">Hợp Đồng Thuê Chính Thức (DRAFT)</option>
+                                <option value="DRAFT">Hợp đồng dự thảo</option>
                                 <option value="BOOKING">Hợp Đồng Đặt Cọc Giữ Chỗ (BOOKING / RESERVED)</option>
                             </select>
                         </div>

@@ -24,50 +24,8 @@
       <div id="bms-topbar-search-results" style="display:none;position:absolute;top:calc(100% + 6px);left:0;width:360px;max-height:380px;overflow-y:auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 12px 30px rgba(15,23,42,0.14);z-index:999;padding:8px;"></div>
     </div>
 
-    <!-- Nút chuông & Trung tâm Thông báo Vận hành (Lấy dữ liệu thật từ Backend Service) -->
-    <div style="position:relative;" id="bms-notif-wrapper">
-      <button type="button" class="bms-notif-btn" onclick="toggleBmsNotificationDropdown(event)" title="Xem thông báo & việc cần xử lý">
-        <i class="fa-regular fa-bell"></i>
-        @if(count($notifications ?? []) > 0)
-          <span class="bms-notif-dot" id="bms-notif-dot"></span>
-        @endif
-      </button>
-
-      <!-- Dropdown danh sách thông báo thật từ CSDL -->
-      <div id="bms-notif-dropdown" style="display:none;position:absolute;top:calc(100% + 8px);right:0;width:360px;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 14px 34px rgba(15,23,42,0.15);z-index:1000;overflow:hidden;">
-        <div style="padding:12px 16px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;background:#f8fafc;">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <strong style="font-size:13.5px;color:#0f172a;" id="bms-notif-title">Thông báo vận hành</strong>
-            <span id="bms-notif-count-badge" style="background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;">{{ count($notifications ?? []) }} việc cần chú ý</span>
-          </div>
-          <button type="button" onclick="markAllBmsNotificationsRead()" style="border:none;background:transparent;color:#2563eb;font-size:11.5px;font-weight:600;cursor:pointer;padding:0;">Đã xem</button>
-        </div>
-
-        <div id="bms-notif-list-container" style="max-height:340px;overflow-y:auto;">
-          @forelse($notifications ?? [] as $notif)
-            <div onclick="handleBmsNotificationClick('{{ $notif['target_tab'] ?? '' }}', '{{ $notif['nav_id'] ?? '' }}')"
-              style="padding:12px 16px;border-bottom:1px solid #f8fafc;display:flex;gap:12px;align-items:flex-start;cursor:pointer;transition:background 0.15s;"
-              onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='#ffffff'">
-              <div style="width:34px;height:34px;border-radius:9px;background:{{ $notif['icon_bg'] ?? '#e2e8f0' }};color:{{ $notif['icon_color'] ?? '#334155' }};display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-top:2px;">
-                <i class="{{ $notif['icon'] ?? 'fa-solid fa-bell' }}"></i>
-              </div>
-              <div style="flex:1;min-width:0;">
-                <div style="margin-bottom:3px;">
-                  <span style="font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;{{ $notif['badge_style'] ?? '' }}">{{ $notif['badge_text'] ?? 'THÔNG BÁO' }}</span>
-                </div>
-                <div style="font-size:13px;font-weight:700;color:#0f172a;line-height:1.35;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $notif['title'] ?? '' }}</div>
-                <div style="font-size:11.5px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $notif['subtitle'] ?? '' }}</div>
-              </div>
-            </div>
-          @empty
-            <div style="padding:28px 16px;text-align:center;color:#94a3b8;font-size:13px;">
-              <i class="fa-regular fa-circle-check" style="font-size:22px;color:#10b981;display:block;margin-bottom:6px;"></i>
-              Không có cảnh báo hoặc công việc tồn đọng.
-            </div>
-          @endforelse
-        </div>
-      </div>
-    </div>
+    <!-- Nút chuông & Trung tâm Thông báo Vận hành (Shared Bell Component) -->
+    @include('components.notification-bell')
 
     <!-- Thông tin tài khoản đang đăng nhập & Dropdown Menu -->
     <div id="admin-user-box" style="position: relative; display: inline-flex; align-items: center;">

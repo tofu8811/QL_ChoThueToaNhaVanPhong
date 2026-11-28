@@ -252,8 +252,9 @@ class BuildingService
     }
 
     /**
-     * Tự động sinh mã tòa nhà văn phòng theo cấu trúc: BLD-{YYYY}-{SEQ_4_DIGITS}.
+     * [HÀM CON] Tự động sinh mã tòa nhà văn phòng theo cấu trúc: BLD-{YYYY}-{SEQ_4_DIGITS}.
      * Quét toàn bộ CSDL kể cả các bản ghi đã xóa mềm (withTrashed) để triệt tiêu nguy cơ trùng lặp.
+     * Được gọi bởi hàm cha storeBuilding() khi người dùng không nhập tay mã tòa nhà.
      *
      * @return string
      */
@@ -287,7 +288,8 @@ class BuildingService
     }
 
     /**
-     * Khởi tạo mới tòa nhà văn phòng.
+     * [HÀM CHA] Khởi tạo mới tòa nhà văn phòng trong DB::transaction.
+     * Gọi hàm con $this->generateBuildingCode() nếu building_code trống, đồng thời tự sinh slug duy nhất theo tên tòa nhà.
      *
      * @param array<string, mixed> $data
      * @param string|null $adminId
@@ -332,7 +334,20 @@ class BuildingService
                 $data['max_rent_price_per_sqm'] = 0.00;
             }
 
-            return Building::create($data);
+            $building = Building::create($data);
+
+            app(NotificationService::class)->notifyRole(
+                \App\Enums\UserRole::ADMIN->value,
+                'building',
+                'success',
+                'Tòa nhà mới',
+                "Tòa nhà mới: {$building->name}",
+                "Mã: {$building->building_code} • {$building->address}",
+                (string) $building->id,
+                '/admin/buildings'
+            );
+
+            return $building;
         });
     }
 
@@ -368,6 +383,14 @@ class BuildingService
             }
 
             $building->update($data);
+
+            $notif = app(NotificationService::class);
+            $sub = "Mã: {$building->building_code} • {$building->address}";
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'building', 'info', 'Cập nhật tòa nhà', "Tòa nhà {$building->name} vừa được cập nhật", $sub, (string) $building->id, '/admin/buildings');
+            $notif->notifyBuildingManagers((string) $building->id, 'building', 'info', 'Cập nhật tòa nhà', "Tòa nhà {$building->name} vừa được cập nhật", $sub, '/pm/buildings');
+            $notif->notifyBuildingSales((string) $building->id, 'building', 'info', 'Cập nhật tòa nhà', "Thông tin chào thuê {$building->name} vừa cập nhật", $sub, '/sales/available-units');
+            $notif->notifyBuildingAccountants((string) $building->id, 'building', 'info', 'Cập nhật tòa nhà', "Thông tin tòa nhà {$building->name} vừa cập nhật", $sub, '/accountant/billing');
+
             return $building->fresh(['provinceRelation', 'images', 'primaryImage']);
         });
     }
@@ -421,7 +444,21 @@ class BuildingService
             );
         }
 
-        return (bool) $building->delete();
+        $deleted = (bool) $building->delete();
+        if ($deleted) {
+            app(NotificationService::class)->notifyRole(
+                \App\Enums\UserRole::ADMIN->value,
+                'building',
+                'warning',
+                'Xóa tòa nhà',
+                "Đã lưu trữ tòa nhà: {$building->name}",
+                "Mã: {$building->building_code}",
+                null,
+                '/admin/buildings'
+            );
+        }
+
+        return $deleted;
     }
 
     /**

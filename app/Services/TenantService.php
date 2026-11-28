@@ -72,7 +72,8 @@ class TenantService
     }
 
     /**
-     * Khởi tạo mới hồ sơ khách thuê doanh nghiệp.
+     * [HÀM CHA] Khởi tạo mới hồ sơ khách thuê doanh nghiệp.
+     * Gọi hàm con $this->generateTenantCode() để cấp mã định danh duy nhất TNT-YYYY-XXXX.
      */
     public function createTenant(array $data, ?string $salesId = null): Tenant
     {
@@ -82,7 +83,7 @@ class TenantService
                 ? trim((string) $data['password'])
                 : PasswordHelper::DEFAULT_PASSWORD;
 
-            return Tenant::create([
+            $tenant = Tenant::create([
                 'tenant_code' => $tenantCode,
                 'company_name' => $data['company_name'],
                 'tax_code' => $data['tax_code'],
@@ -98,6 +99,13 @@ class TenantService
                 'created_by_sales_id' => $salesId ?? $data['created_by_sales_id'] ?? null,
                 'converted_from_lead_id' => $data['converted_from_lead_id'] ?? null,
             ]);
+
+            $notif = app(NotificationService::class);
+            $sub = "Mã KH: {$tenant->tenant_code} • MST: {$tenant->tax_code}";
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'tenant', 'success', 'Khách thuê mới', "Thêm hồ sơ doanh nghiệp: {$tenant->company_name}", $sub, null, '/admin/tenants');
+            $notif->notifyRole(\App\Enums\UserRole::ACCOUNTANT->value, 'tenant', 'info', 'Khách thuê mới', "Khách thuê mới: {$tenant->company_name}", $sub, null, '/accountant/tenants');
+
+            return $tenant;
         });
     }
 
@@ -107,6 +115,11 @@ class TenantService
     public function updateTenant(Tenant $tenant, array $data): Tenant
     {
         $tenant->update($data);
+
+        $notif = app(NotificationService::class);
+        $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'tenant', 'info', 'Cập nhật hồ sơ', "Hồ sơ {$tenant->company_name} vừa được cập nhật", "Mã KH: {$tenant->tenant_code}", null, '/admin/tenants');
+        $notif->notifyUser(\App\Enums\UserRole::TENANT->value, (string) $tenant->id, 'tenant', 'info', 'Hồ sơ doanh nghiệp', 'Thông tin doanh nghiệp của bạn vừa được cập nhật', "Mã KH: {$tenant->tenant_code}", null, '/tenant/portal?tab=workspace');
+
         return $tenant->fresh(['createdBySales']);
     }
 
@@ -134,6 +147,11 @@ class TenantService
         }
 
         $tenant->update(['status' => 'LOCKED']);
+
+        $notif = app(NotificationService::class);
+        $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'tenant', 'warning', 'Khóa khách thuê', "Đã tạm khóa tài khoản: {$tenant->company_name}", "Mã KH: {$tenant->tenant_code}", null, '/admin/tenants');
+        $notif->notifyRole(\App\Enums\UserRole::ACCOUNTANT->value, 'tenant', 'warning', 'Khóa khách thuê', "Tài khoản {$tenant->company_name} đã tạm khóa", "Mã KH: {$tenant->tenant_code}", null, '/accountant/tenants');
+        $notif->notifyUser(\App\Enums\UserRole::TENANT->value, (string) $tenant->id, 'tenant', 'warning', 'Trạng thái tài khoản', 'Tài khoản doanh nghiệp đã được chuyển sang tạm khóa', 'Liên hệ Ban Quản Lý nếu cần hỗ trợ', null, '/tenant/portal');
     }
 
     /**
@@ -163,6 +181,10 @@ class TenantService
         $tenant->update([
             'business_license_private_path' => $path,
         ]);
+
+        $notif = app(NotificationService::class);
+        $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'tenant', 'info', 'Giấy phép ĐKKD', "Đã tải lên GPKD mới: {$tenant->company_name}", "Mã KH: {$tenant->tenant_code}", null, '/admin/tenants');
+        $notif->notifyUser(\App\Enums\UserRole::TENANT->value, (string) $tenant->id, 'tenant', 'success', 'Hồ sơ pháp lý', 'Giấy chứng nhận ĐKKD đã được cập nhật vào hệ thống', "Mã KH: {$tenant->tenant_code}", null, '/tenant/portal?tab=workspace');
 
         return $path;
     }
@@ -207,8 +229,11 @@ class TenantService
     }
 
     /**
-     * Tự động sinh mã định danh khách thuê theo chuẩn TNT-YYYY-XXXX (hoặc TN-YYYY-XXXX).
+     * [HÀM CON] Tự động sinh mã định danh khách thuê theo chuẩn TNT-YYYY-XXXX (hoặc TN-YYYY-XXXX).
      * Quét toàn bộ CSDL kể cả các bản ghi đã xóa mềm (withTrashed) để triệt tiêu hoàn toàn nguy cơ trùng lặp.
+     * Được gọi bởi hàm cha createTenant() và LeadService::convertToTenant().
+     * [LÝ DO & SO SÁNH]: Dùng withTrashed() + vòng lặp while(exists) an toàn hơn SELECT MAX(id)+1 hoặc count()+1
+     * (vốn rất dễ trùng mã khi xóa mềm hoặc có nhiều bản ghi tạo sát nhau).
      */
     public function generateTenantCode(string $prefix = 'TNT'): string
     {
@@ -271,6 +296,10 @@ class TenantService
                     (new \App\Notifications\Tenant\TenantCredentialNotification($latestContract, $newPassword))->afterCommit()
                 );
             }
+
+            $notif = app(NotificationService::class);
+            $notif->notifyUser(\App\Enums\UserRole::TENANT->value, (string) $tenant->id, 'tenant', 'warning', 'Bảo mật tài khoản', 'Mật khẩu đăng nhập Tenant Portal vừa được cấp lại', 'Vui lòng đổi lại mật khẩu mới sau khi đăng nhập', null, '/tenant/portal');
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'tenant', 'info', 'Cấp lại mật khẩu', "Đã cấp lại mật khẩu cho {$tenant->company_name}", "Mã KH: {$tenant->tenant_code}", null, '/admin/tenants');
 
             return $newPassword;
         });

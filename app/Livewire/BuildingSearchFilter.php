@@ -258,18 +258,44 @@ class BuildingSearchFilter extends Component
 
         $buildings = $buildingService->getPublicBuildings($filterParams, $this->perPage);
 
-        // 4. Thống kê phụ trợ (Market stats & Sidebar counts) - Caching 1 giờ để tối ưu 0ms khi lọc
-        $stats = Cache::remember('portal_market_stats_summary', 3600, function () {
+        // 4. Thống kê phụ trợ (Market stats & Sidebar counts) - Caching ngắn 60s để luôn bám sát DB thực tế
+        $stats = Cache::remember('portal_market_stats_summary', 60, function () {
             $totalArea = (float) Building::published()->sum('total_leasable_area_sqm');
             $totalBuildings = Building::published()->count();
-            $totalTenants = \Illuminate\Support\Facades\Schema::hasTable('tenants') ? \App\Models\Tenant::count() : 10;
+            $totalTenants = \Illuminate\Support\Facades\Schema::hasTable('tenants') ? \App\Models\Tenant::count() : 0;
             $totalProvinces = Building::published()->distinct()->count('province_code');
 
+            $topDistricts = Building::published()
+                ->select('district', 'province', DB::raw('count(*) as count'))
+                ->whereNotNull('district')
+                ->where('district', '!=', '')
+                ->groupBy('district', 'province')
+                ->orderByDesc('count')
+                ->limit(6)
+                ->get()
+                ->map(function ($d) {
+                    $prov = trim((string) $d->province);
+                    $shortProv = match (true) {
+                        str_contains($prov, 'Hồ Chí Minh') => 'TP.HCM',
+                        str_contains($prov, 'Hà Nội') => 'Hà Nội',
+                        str_contains($prov, 'Đà Nẵng') => 'Đà Nẵng',
+                        str_contains($prov, 'Đồng Nai') => 'Đồng Nai',
+                        default => trim((string) preg_replace('/^(Thành phố|Tỉnh)\s+/u', '', $prov)),
+                    };
+
+                    return [
+                        'name' => $d->district,
+                        'short_province' => $shortProv,
+                        'count' => (int) $d->count,
+                    ];
+                })
+                ->all();
+
             return [
-                'total_buildings' => $totalBuildings > 0 ? $totalBuildings : 39,
-                'total_area' => $totalArea > 0 ? $totalArea : 1050000,
-                'total_tenants' => $totalTenants > 0 ? $totalTenants : 10,
-                'total_provinces' => $totalProvinces > 0 ? $totalProvinces : 4,
+                'total_buildings' => $totalBuildings,
+                'total_area' => $totalArea,
+                'total_tenants' => $totalTenants,
+                'total_provinces' => $totalProvinces,
                 'count_grade_a' => Building::published()->where('grade', 'A')->count(),
                 'count_grade_b' => Building::published()->where('grade', 'B')->count(),
                 'count_grade_c' => Building::published()->where('grade', 'C')->count(),
@@ -278,17 +304,8 @@ class BuildingSearchFilter extends Component
                 'count_hcm'     => Building::published()->where('province_code', 79)->count(),
                 'count_dongnai' => Building::published()->where('province_code', 75)->count(),
                 'count_danang'  => Building::published()->where('province_code', 48)->count(),
-                // Thống kê theo Quận / Khu vực trọng điểm
-                'count_q1'      => Building::published()->where('district', 'like', '%Quận 1%')->count(),
-                'count_q3'      => Building::published()->where('district', 'like', '%Quận 3%')->count(),
-                'count_bt'      => Building::published()->where('district', 'like', '%Bình Thạnh%')->count(),
-                'count_q7'      => Building::published()->where('district', 'like', '%Quận 7%')->count(),
-                'count_td'      => Building::published()->where('district', 'like', '%Thủ Đức%')->count(),
-                'count_badinh'  => Building::published()->where('district', 'like', '%Ba Đình%')->count(),
-                'count_caugiay' => Building::published()->where('district', 'like', '%Cầu Giấy%')->count(),
-                'count_hoankiem'=> Building::published()->where('district', 'like', '%Hoàn Kiếm%')->count(),
-                'count_bienhoa' => Building::published()->where('district', 'like', '%Biên Hòa%')->count(),
-                'count_haichau' => Building::published()->where('district', 'like', '%Hải Châu%')->count(),
+                // Top Quận / Khu vực có nhiều tòa nhà thực tế nhất trong DB
+                'top_districts' => $topDistricts,
             ];
         });
 

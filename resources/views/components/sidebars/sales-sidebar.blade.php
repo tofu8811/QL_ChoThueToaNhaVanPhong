@@ -45,8 +45,11 @@
     <a href="{{ route('sales.contracts') }}" class="filament-link {{ request()->routeIs('sales.contracts') || request()->routeIs('admin.contracts') ? 'active' : '' }}">
       <div class="filament-link-content">
         <i class="fa-solid fa-file-signature"></i>
-        <span>Hợp đồng & Lập HĐ nháp</span>
+        <span>Hợp đồng & Lập HĐ dự thảo</span>
       </div>
+      @if(($stats['pending_contracts'] ?? 0) > 0)
+        <span class="filament-nav-badge" style="background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);font-weight:700;" title="{{ $stats['pending_contracts'] }} hợp đồng đang theo dõi">{{ $stats['pending_contracts'] }}</span>
+      @endif
     </a>
 
     <a href="{{ route('sales.available-units') }}" class="filament-link {{ request()->routeIs('sales.available-units') ? 'active' : '' }}">
@@ -54,6 +57,9 @@
         <i class="fa-solid fa-city"></i>
         <span>Mặt bằng trống chào thuê</span>
       </div>
+      @if(($stats['available_units'] ?? 0) > 0)
+        <span class="filament-nav-badge" style="background:rgba(148,163,184,0.14);color:#cbd5e1;border:1px solid rgba(148,163,184,0.22);">{{ $stats['available_units'] }}</span>
+      @endif
     </a>
   </div>
 

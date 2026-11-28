@@ -72,6 +72,27 @@ class AccountantWebController extends Controller
         $viewData['activeTab'] = $activeTab;
         $viewData['breadcrumb'] = $breadcrumb;
 
+        if ($user) {
+            $feed = app(\App\Services\NotificationService::class)->getFeedForUser($user);
+            $viewData['notifications'] = $feed['items'];
+            $viewData['notificationUnreadCount'] = $feed['unread_count'];
+
+            if ($user instanceof \App\Models\Accountant) {
+                $assignedBuildingIds = $user->buildings()->pluck('buildings.id')->all();
+                $viewData['stats']['pending_debit_notes'] = \App\Models\DebitNote::whereIn('building_id', $assignedBuildingIds ?: ['__none__'])
+                    ->whereIn('status', [
+                        \App\Enums\DebitNoteStatus::ISSUED,
+                        \App\Enums\DebitNoteStatus::PARTIALLY_PAID,
+                        \App\Enums\DebitNoteStatus::OVERDUE,
+                    ])->count();
+                $viewData['stats']['pending_contracts'] = \App\Models\Contract::whereIn('building_id', $assignedBuildingIds ?: ['__none__'])
+                    ->whereIn('status', [
+                        \App\Enums\ContractStatus::EXPIRING_SOON,
+                        \App\Enums\ContractStatus::RESERVED,
+                    ])->count();
+            }
+        }
+
         return $viewData;
     }
 }

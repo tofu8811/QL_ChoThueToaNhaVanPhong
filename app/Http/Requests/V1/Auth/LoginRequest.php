@@ -19,7 +19,7 @@ class LoginRequest extends BaseApiRequest
     public function rules(): array
     {
         return [
-            'email'    => ['required', 'string', 'email'],
+            'email'    => ['required', 'string', 'max:255'],
             'password' => ['required', 'string'],
             'role'     => ['nullable', 'string', Rule::in(UserRole::values())],
         ];
@@ -33,8 +33,7 @@ class LoginRequest extends BaseApiRequest
     public function messages(): array
     {
         return [
-            'email.required'    => 'Vui lòng nhập địa chỉ email.',
-            'email.email'       => 'Địa chỉ email không đúng định dạng.',
+            'email.required'    => 'Vui lòng nhập email hoặc mã khách thuê.',
             'password.required' => 'Vui lòng nhập mật khẩu.',
             'role.in'           => 'Vai trò đăng nhập không hợp lệ.',
         ];

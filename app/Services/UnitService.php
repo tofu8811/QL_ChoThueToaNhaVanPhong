@@ -179,6 +179,10 @@ class UnitService
     /**
      * Kiểm tra vị trí tầng có phù hợp với quy mô số tầng và tầng hầm của tòa nhà hay không.
      *
+    /**
+     * [HÀM CON] Kiểm tra tính hợp lệ của vị trí tầng so với quy mô tầng nổi & tầng hầm của tòa nhà.
+     * Được gọi bởi hàm cha storeUnit(), updateUnit() và hàm generateUnitCode() (chặn tầng 0 hoặc vượt quá total_floors / total_basements).
+     *
      * @param Building $building
      * @param int $floorNumber
      * @return void
@@ -220,8 +224,9 @@ class UnitService
     }
 
     /**
-     * Tự động sinh mã sàn (unit_code) duy nhất theo vị trí tầng và tòa nhà.
+     * [HÀM CON / HÀM CHA TRUNG GIAN] Tự động sinh mã sàn (unit_code) duy nhất theo vị trí tầng và tòa nhà.
      * Quét cả bản ghi đã xóa mềm (withTrashed) để triệt tiêu nguy cơ trùng lặp.
+     * Được gọi bởi hàm cha storeUnit(); bên trong nó tự gọi hàm con $this->validateFloorNumber().
      *
      * @param string $buildingId
      * @param int $floorNumber
@@ -288,7 +293,8 @@ class UnitService
     }
 
     /**
-     * Thêm mới mặt bằng văn phòng vào tòa nhà.
+     * [HÀM CHA] Thêm mới mặt bằng văn phòng vào tòa nhà.
+     * Trình tự gọi hàm con: validateFloorNumber() kiểm tra tầng -> generateUnitCode() sinh mã sàn nếu trống -> đồng bộ khoảng giá thuê tòa nhà.
      *
      * @param array<string, mixed> $data
      * @param string|null $pmId
@@ -337,6 +343,12 @@ class UnitService
 
         $unit = Unit::create($data);
         $this->buildingService->syncRentPriceRange($unit->building_id);
+
+        $notif = app(NotificationService::class);
+        $sub = "{$building->name} • Diện tích {$unit->area_sqm} m²";
+        $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'unit', 'success', 'Mặt bằng mới', "Thêm mặt bằng {$unit->unit_code}", $sub, (string) $unit->building_id, '/admin/buildings');
+        $notif->notifyBuildingManagers((string) $unit->building_id, 'unit', 'info', 'Mặt bằng mới', "Thêm mặt bằng {$unit->unit_code}", $sub, '/pm/buildings');
+        $notif->notifyBuildingSales((string) $unit->building_id, 'unit', 'info', 'Mặt bằng mới', "Mặt bằng mới sẵn sàng chào thuê: {$unit->unit_code}", $sub, '/sales/available-units');
 
         return $unit;
     }
@@ -393,6 +405,13 @@ class UnitService
         $unit->update($data);
         $this->buildingService->syncRentPriceRange($unit->building_id);
 
+        $notif = app(NotificationService::class);
+        $bName = $unit->building?->name ?? 'Tòa nhà';
+        $sub = "{$bName} • Diện tích {$unit->area_sqm} m²";
+        $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'unit', 'info', 'Cập nhật sàn', "Mặt bằng {$unit->unit_code} vừa được cập nhật", $sub, (string) $unit->building_id, '/admin/buildings');
+        $notif->notifyBuildingManagers((string) $unit->building_id, 'unit', 'info', 'Cập nhật sàn', "Mặt bằng {$unit->unit_code} vừa được cập nhật", $sub, '/pm/buildings');
+        $notif->notifyBuildingSales((string) $unit->building_id, 'unit', 'info', 'Cập nhật sàn', "Giá / thông số sàn {$unit->unit_code} vừa cập nhật", $sub, '/sales/available-units');
+
         return $unit->fresh(['building.provinceRelation', 'images', 'primaryImage']);
     }
 
@@ -420,9 +439,13 @@ class UnitService
         }
 
         $buildingId = $unit->building_id;
+        $unitCode = $unit->unit_code;
         $deleted = (bool) $unit->delete();
         if ($deleted) {
             $this->buildingService->syncRentPriceRange($buildingId);
+            $notif = app(NotificationService::class);
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'unit', 'warning', 'Xóa mặt bằng', "Đã xóa mặt bằng {$unitCode}", 'Danh mục sàn đã được cập nhật', (string) $buildingId, '/admin/buildings');
+            $notif->notifyBuildingManagers((string) $buildingId, 'unit', 'warning', 'Xóa mặt bằng', "Đã xóa mặt bằng {$unitCode}", 'Danh mục sàn đã được cập nhật', '/pm/buildings');
         }
 
         return $deleted;
@@ -463,6 +486,12 @@ class UnitService
             'last_status_changed_at' => now(),
             'updated_by_pm_id' => $pmId ?? $unit->updated_by_pm_id,
         ]);
+
+        $notif = app(NotificationService::class);
+        $bName = $unit->building?->name ?? 'Tòa nhà';
+        $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'unit', 'info', 'Trạng thái sàn', "Sàn {$unit->unit_code} chuyển sang {$statusEnum->value}", $bName, (string) $unit->building_id, '/admin/buildings');
+        $notif->notifyBuildingManagers((string) $unit->building_id, 'unit', 'info', 'Trạng thái sàn', "Sàn {$unit->unit_code} chuyển sang {$statusEnum->value}", $bName, '/pm/buildings');
+        $notif->notifyBuildingSales((string) $unit->building_id, 'unit', 'info', 'Trạng thái sàn', "Sàn {$unit->unit_code} chuyển sang {$statusEnum->value}", $bName, '/sales/available-units');
 
         return $unit->fresh();
     }

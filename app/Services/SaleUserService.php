@@ -138,6 +138,14 @@ class SaleUserService
 
             $sale->plain_password = $plainPassword;
 
+            $notif = app(NotificationService::class);
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'success', 'Nhân sự Sales', "Tạo tài khoản Chuyên viên Sales: {$sale->full_name}", "{$sale->employee_code} • {$sale->email}", null, '/admin/staff');
+            $notif->notifyUser(\App\Enums\UserRole::SALES->value, (string) $sale->id, 'staff', 'success', 'Chào mừng Sales', 'Tài khoản Chuyên viên Sales của bạn đã được kích hoạt', $sale->email, null, '/sales/dashboard');
+
+            $notif = app(NotificationService::class);
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'info', 'Cập nhật Sales', "Cập nhật nhân viên Sales: {$sale->full_name}", "Trạng thái: {$sale->status}", null, '/admin/staff');
+            $notif->notifyUser(\App\Enums\UserRole::SALES->value, (string) $sale->id, 'staff', 'info', 'Hồ sơ Sales', 'Thông tin & tòa nhà phụ trách của bạn vừa được cập nhật', "Trạng thái: {$sale->status}", null, '/sales/dashboard');
+
             return $sale->load(['buildings']);
         });
     }
@@ -260,6 +268,10 @@ class SaleUserService
                 }
             }
 
+            $notif = app(NotificationService::class);
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'info', 'Cập nhật Sales', "Cập nhật nhân viên Sales: {$sale->full_name}", "Trạng thái: {$sale->status}", null, '/admin/staff');
+            $notif->notifyUser(\App\Enums\UserRole::SALES->value, (string) $sale->id, 'staff', 'info', 'Hồ sơ Sales', 'Thông tin & tòa nhà phụ trách của bạn vừa được cập nhật', "Trạng thái: {$sale->status}", null, '/sales/dashboard');
+
             return $sale->load(['buildings']);
         });
     }
@@ -313,7 +325,14 @@ class SaleUserService
             }
         }
 
-        return (bool) $sale->delete();
+        $name = $sale->full_name;
+        $email = $sale->email;
+        $deleted = (bool) $sale->delete();
+        if ($deleted) {
+            app(NotificationService::class)->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'warning', 'Xóa Sales', "Đã xóa tài khoản nhân viên Sales: {$name}", $email, null, '/admin/staff');
+        }
+
+        return $deleted;
     }
 
     /**
@@ -349,6 +368,10 @@ class SaleUserService
                     isReset: true
                 ))->afterCommit()
             );
+
+            $notif = app(NotificationService::class);
+            $notif->notifyUser(\App\Enums\UserRole::SALES->value, (string) $sale->id, 'staff', 'warning', 'Cấp lại mật khẩu', 'Mật khẩu tài khoản Sales của bạn vừa được cấp lại', 'Vui lòng đổi lại mật khẩu sau khi đăng nhập', null, '/sales/dashboard');
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'info', 'Bảo mật nhân sự', "Đã cấp lại mật khẩu cho Sales: {$sale->full_name}", $sale->email, null, '/admin/staff');
 
             return $newPassword;
         });

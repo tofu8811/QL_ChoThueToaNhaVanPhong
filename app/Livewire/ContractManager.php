@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Enums\ContractStatus;
 use App\Exceptions\BusinessException;
 use App\Exceptions\LeaseOverlapException;
+use App\Livewire\Concerns\HasUnifiedNotifications;
 use App\Models\Admin;
 use App\Models\Building;
 use App\Models\Contract;
@@ -27,7 +28,7 @@ use Livewire\WithPagination;
  */
 class ContractManager extends Component
 {
-    use WithPagination, WithFileUploads;
+    use WithPagination, WithFileUploads, HasUnifiedNotifications;
 
     // Upload tài liệu / bản scan hợp đồng (Supabase Private Storage)
     public $newContractFiles = [];
@@ -314,10 +315,10 @@ class ContractManager extends Component
 
             if ($this->createType === 'BOOKING') {
                 $newContract = $contractService->createBookingContract($payload, $this->created_by_sales_id);
-                $this->flashMessage = "Đã khởi tạo Hợp đồng Giữ chỗ thành công: {$newContract->contract_number}!";
+                $msg = "Đã khởi tạo Hợp đồng Giữ chỗ thành công: {$newContract->contract_number}!";
             } else {
                 $newContract = $contractService->createDraftContract($payload, $this->created_by_sales_id);
-                $this->flashMessage = "Đã tạo bản nháp Hợp đồng thuê thành công: {$newContract->contract_number}!";
+                $msg = "Đã tạo Hợp đồng thuê dự thảo thành công: {$newContract->contract_number}!";
             }
 
             // Nếu người dùng có chọn tệp scan / ảnh hợp đồng khi tạo mới
@@ -327,10 +328,11 @@ class ContractManager extends Component
                 $this->newContractFiles = [];
             }
 
-            $this->flashType = 'success';
+            $this->setUnifiedFlash($msg, 'success', 'Quản lý hợp đồng');
             $this->closeCreateModal();
         } catch (\Throwable $e) {
             $this->overlapWarning = $e->getMessage();
+            $this->notifyToast($e->getMessage(), 'error', 'Không thể tạo hợp đồng');
         }
     }
 
@@ -338,8 +340,7 @@ class ContractManager extends Component
     public function uploadScans(ContractService $contractService): void
     {
         if (empty($this->uploadContractScans) || empty($this->selectedContractId)) {
-            $this->flashMessage = 'Vui lòng chọn ít nhất 1 tệp tin scan/ảnh để tải lên.';
-            $this->flashType = 'warning';
+            $this->setUnifiedFlash('Vui lòng chọn ít nhất 1 tệp tin scan/ảnh để tải lên.', 'warning', 'Thiếu tệp tải lên');
             return;
         }
 
@@ -349,11 +350,9 @@ class ContractManager extends Component
             $contractService->uploadContractFiles($contract, $files, $this->documentType);
             $this->uploadContractScans = [];
             $this->contractDetail = $contractService->getContractDetail($this->selectedContractId);
-            $this->flashMessage = 'Đã tải lên tài liệu hợp đồng vào Supabase Private Storage thành công!';
-            $this->flashType = 'success';
+            $this->setUnifiedFlash('Đã tải lên tài liệu hợp đồng vào Supabase Private Storage thành công!', 'success', 'Tài liệu hợp đồng');
         } catch (\Throwable $e) {
-            $this->flashMessage = 'Lỗi tải tệp: ' . $e->getMessage();
-            $this->flashType = 'danger';
+            $this->setUnifiedFlash('Lỗi tải tệp: ' . $e->getMessage(), 'danger', 'Lỗi tải tài liệu');
         }
     }
 
@@ -411,8 +410,7 @@ class ContractManager extends Component
 
             $signedContract = $contractService->signContract($contract, $user);
 
-            $this->flashMessage = "Hợp đồng {$contract->contract_number} đã được Ký duyệt & Kích hoạt chính thức (ACTIVE)!";
-            $this->flashType = 'success';
+            $this->setUnifiedFlash("Hợp đồng {$contract->contract_number} đã được Ký duyệt & Kích hoạt chính thức (ACTIVE)!", 'success', 'Ký duyệt hợp đồng');
 
             // Nếu hệ thống vừa tự động cấp tài khoản & mật khẩu khởi tạo lần đầu cho Tenant
             if (!empty($signedContract->tenant_credential_issued)) {
@@ -424,8 +422,7 @@ class ContractManager extends Component
                 $this->contractDetail = $contractService->getContractDetail($contractId);
             }
         } catch (\Throwable $e) {
-            $this->flashMessage = 'Lỗi ký hợp đồng: ' . $e->getMessage();
-            $this->flashType = 'danger';
+            $this->setUnifiedFlash('Lỗi ký hợp đồng: ' . $e->getMessage(), 'danger', 'Lỗi ký hợp đồng');
         }
     }
 
@@ -478,12 +475,10 @@ class ContractManager extends Component
                 'deposit_amount' => $this->renew_deposit_amount,
             ], $user);
 
-            $this->flashMessage = "Gia hạn hợp đồng thành công! Hợp đồng chu kỳ mới: {$newContract->contract_number}";
-            $this->flashType = 'success';
+            $this->setUnifiedFlash("Gia hạn hợp đồng thành công! Hợp đồng chu kỳ mới: {$newContract->contract_number}", 'success', 'Gia hạn hợp đồng');
             $this->closeRenewModal();
         } catch (\Throwable $e) {
-            $this->flashMessage = 'Lỗi gia hạn hợp đồng: ' . $e->getMessage();
-            $this->flashType = 'danger';
+            $this->setUnifiedFlash('Lỗi gia hạn hợp đồng: ' . $e->getMessage(), 'danger', 'Lỗi gia hạn');
         }
     }
 
@@ -532,12 +527,10 @@ class ContractManager extends Component
                 'penalty_deposit_amount' => $this->penalty_deposit_amount,
             ], $user);
 
-            $this->flashMessage = "Hợp đồng {$contract->contract_number} đã được thanh lý thành công! Các mặt bằng đã được tự động giải phóng về trạng thái TRỐNG (AVAILABLE).";
-            $this->flashType = 'success';
+            $this->setUnifiedFlash("Hợp đồng {$contract->contract_number} đã được thanh lý thành công! Các mặt bằng đã được tự động giải phóng về trạng thái TRỐNG (AVAILABLE).", 'success', 'Thanh lý hợp đồng');
             $this->closeTerminateModal();
         } catch (\Throwable $e) {
-            $this->flashMessage = 'Lỗi thanh lý hợp đồng: ' . $e->getMessage();
-            $this->flashType = 'danger';
+            $this->setUnifiedFlash('Lỗi thanh lý hợp đồng: ' . $e->getMessage(), 'danger', 'Lỗi thanh lý');
         }
     }
 

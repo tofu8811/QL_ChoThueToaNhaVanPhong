@@ -42,7 +42,7 @@
       <div id="admin-user-dropdown-menu" class="user-nav-dropdown" style="top: calc(100% + 8px); right: 0; width: 260px;">
         <div class="user-dropdown-header">
           <div style="font-weight:700; color:#0f3361; font-size:13.5px;" id="admin-dropdown-full-name">{{ $currentUserName ?? 'Người Dùng' }}</div>
-          <div style="font-size:11.5px; color:#64748b;" id="admin-dropdown-email">{{ $currentUserEmail ?? 'user@officeleasing.vn' }}</div>
+          <div style="display:none; font-size:11.5px; color:#64748b;" id="admin-dropdown-email"></div>
           <div style="margin-top:6px;"><span class="badge-role-pill" id="admin-dropdown-role-badge">{{ strtoupper($currentUserRoleLabel ?? 'USER') }}</span></div>
         </div>
         <div class="user-dropdown-divider"></div>

@@ -190,13 +190,22 @@ class NotificationSystemComprehensiveTest extends TestCase
         // A. Phân công Sales vào tòa B -> chỉ Sales nhận thông báo phân công
         app(BuildingAssignmentService::class)->assignSales($this->buildingB->id, [$this->saleA->id], true, $this->admin);
 
-        // B. Khách gửi Lead ở Tòa A -> LeadService dispatch Event -> Sales nhận thông báo Lead mới
+        // B. Khách gửi Lead ở Tòa A -> LeadService dispatch Event -> Sales nhận thông báo Lead mới;
+        //    Khách gửi Lead chưa có Sales phụ trách (PENDING_ASSIGN) -> Admin nhận thông báo Lead chờ phân bổ
         app(LeadService::class)->storePortalLead([
             'contact_full_name' => 'Ông Trần Minh Lead',
             'phone' => '0912345001',
             'email' => 'lead@notif.vn',
             'company_name' => 'Lead Corp',
             'building_id' => $this->buildingA->id,
+        ]);
+        \App\Models\Lead::create([
+            'contact_full_name' => 'Bà Phạm Chờ Phân Bổ',
+            'phone' => '0912345999',
+            'email' => 'pending.lead@notif.vn',
+            'company_name' => 'Pending Lead Corp',
+            'building_id' => $this->buildingB->id,
+            'status' => \App\Enums\LeadStatus::PENDING_ASSIGN,
         ]);
 
         // C. Lập Draft Hợp đồng & Ký duyệt Hợp đồng -> Admin, PM A, Sales A, Accountant A & Tenant nhận thông báo
@@ -259,17 +268,22 @@ class NotificationSystemComprehensiveTest extends TestCase
         $accToken = $this->accA->createToken('acc', ['accountant'])->plainTextToken;
         $tenToken = $this->tenant->createToken('ten', ['tenant'])->plainTextToken;
 
-        // 1. Admin nhận thông báo hợp đồng, ticket & công nợ (không bị nhân đôi sự kiện)
+        // 1. Admin chỉ nhận thông báo đúng thẩm quyền (Lead chờ phân bổ, Tòa nhà, Khách thuê, Nhân sự) — KHÔNG nhận hợp đồng, ticket hay nhắc nợ
         $admFeed = $this->asToken($adminToken)->getJson('/api/v1/notifications')->assertStatus(200)->json('data');
         $this->assertEquals('admin', $admFeed['role']);
         $this->assertGreaterThan(0, $admFeed['unread_count']);
         $this->assertNotEmpty($admFeed['latest_id']);
         $this->assertIsArray($admFeed['sidebar_counts']);
-        $this->assertArrayHasKey('pending_contracts', $admFeed['sidebar_counts']);
-        $this->assertArrayHasKey('open_tickets', $admFeed['sidebar_counts']);
+        $this->assertArrayHasKey('pending_leads', $admFeed['sidebar_counts']);
+        $this->assertArrayNotHasKey('pending_contracts', $admFeed['sidebar_counts']);
+        $this->assertArrayNotHasKey('open_tickets', $admFeed['sidebar_counts']);
+        $this->assertArrayNotHasKey('pending_debit_notes', $admFeed['sidebar_counts']);
         $admJson = json_encode($admFeed['items'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        $this->assertStringContainsString('/admin/', $admJson);
-        $this->assertEquals(1, substr_count($admJson, 'đã được kích hoạt (ACTIVE)'));
+        $this->assertStringContainsString('/admin/leads', $admJson);
+        $this->assertStringNotContainsString('/admin/contracts', $admJson);
+        $this->assertStringNotContainsString('/admin/tickets', $admJson);
+        $this->assertStringNotContainsString('Công nợ •', $admJson);
+        $this->assertEquals(0, substr_count($admJson, 'Hợp đồng dự thảo'));
 
         // 2. PM A nhận thông báo Tòa A; PM B KHÔNG thấy thông báo hợp đồng/ticket của Tòa A!
         $pmAFeed = $this->asToken($pmAToken)->getJson('/api/v1/notifications')->assertStatus(200)->json('data');

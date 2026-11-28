@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\ContractStatus;
 use App\Enums\DebitNoteStatus;
 use App\Enums\LeadStatus;
 use App\Enums\TicketPriority;
@@ -43,7 +44,10 @@ class PortalDashboardService
         $buildings = collect();
         $provinces = collect();
         $recentContracts = collect();
+        $activeFinancialContracts = collect();
         $recentDebitNotes = collect();
+        $adminDebitNotes = collect();
+        $buildingRevenueSummary = [];
         $recentTickets = collect();
         $leads = collect();
         $sampleTenant = null;
@@ -78,11 +82,15 @@ class PortalDashboardService
             'billing_paid' => 0.0,
             'billing_pending' => 0.0,
             'billing_overdue' => 0.0,
+            'billing_total_count' => 0,
             'billing_paid_count' => 0,
             'billing_overdue_count' => 0,
             'billing_paid_pct' => 0.0,
             'billing_pending_pct' => 0.0,
             'billing_overdue_pct' => 0.0,
+            'active_mrr' => 0.0,
+            'active_deposit_total' => 0.0,
+            'active_contracts_count' => 0,
             'open_tickets' => 0,
             'total_leads' => 0,
             'pending_leads' => 0,
@@ -206,36 +214,102 @@ class PortalDashboardService
             if (Schema::hasTable('contracts')) {
                 $recentContracts = Contract::with(['tenant', 'building', 'units'])->latest()->take(10)->get();
                 $stats['pending_contracts'] = Contract::whereIn('status', [
-                    \App\Enums\ContractStatus::DRAFT,
-                    \App\Enums\ContractStatus::RESERVED,
+                    ContractStatus::DRAFT,
+                    ContractStatus::RESERVED,
                 ])->count();
+
+                $activeFinancialContracts = Contract::with(['tenant', 'building', 'units'])
+                    ->whereIn('status', [
+                        ContractStatus::ACTIVE,
+                        ContractStatus::EXPIRING_SOON,
+                    ])
+                    ->latest()
+                    ->get();
+
+                $stats['active_contracts_count'] = $activeFinancialContracts->count();
+                $stats['active_mrr'] = (float) $activeFinancialContracts->sum(fn (Contract $c) => $c->rent_amount);
+                $stats['active_deposit_total'] = (float) $activeFinancialContracts->sum(fn (Contract $c) => (float) ($c->deposit_amount ?? 0));
             }
 
             if (Schema::hasTable('debitnotes')) {
-                $recentDebitNotes = DebitNote::with(['tenant', 'building'])->latest()->take(10)->get();
-                $totalBilling = (float) DebitNote::sum('total_amount');
-                $paidBilling = (float) DebitNote::where('status', DebitNoteStatus::PAID)->sum('total_amount');
-                $pendingBilling = (float) DebitNote::whereIn('status', [
+                $allDebitNotesForSummary = DebitNote::with(['tenant', 'building', 'contract', 'details', 'payments'])
+                    ->latest()
+                    ->get();
+                $recentDebitNotes = $allDebitNotesForSummary->take(10)->values();
+                $adminDebitNotes = $allDebitNotesForSummary->take(50)->values();
+
+                $totalBilling = (float) $allDebitNotesForSummary->sum('total_amount');
+                $paidBilling = (float) $allDebitNotesForSummary->where('status', DebitNoteStatus::PAID)->sum('total_amount');
+                $pendingBilling = (float) $allDebitNotesForSummary->filter(fn (DebitNote $dn) => in_array($dn->status, [
                     DebitNoteStatus::ISSUED,
                     DebitNoteStatus::PARTIALLY_PAID,
                     DebitNoteStatus::DRAFT,
-                ])->sum('total_amount');
-                $overdueBilling = (float) DebitNote::where('status', DebitNoteStatus::OVERDUE)->sum('total_amount');
+                ], true))->sum('total_amount');
+                $overdueBilling = (float) $allDebitNotesForSummary->where('status', DebitNoteStatus::OVERDUE)->sum('total_amount');
 
                 $stats['billing_total'] = $totalBilling;
                 $stats['billing_paid'] = $paidBilling;
                 $stats['billing_pending'] = $pendingBilling;
                 $stats['billing_overdue'] = $overdueBilling;
-                $stats['billing_paid_count'] = DebitNote::where('status', DebitNoteStatus::PAID)->count();
-                $stats['billing_overdue_count'] = DebitNote::where('status', DebitNoteStatus::OVERDUE)->count();
-                $stats['pending_debit_notes'] = DebitNote::whereIn('status', [
+                $stats['billing_total_count'] = $allDebitNotesForSummary->count();
+                $stats['billing_paid_count'] = $allDebitNotesForSummary->where('status', DebitNoteStatus::PAID)->count();
+                $stats['billing_overdue_count'] = $allDebitNotesForSummary->where('status', DebitNoteStatus::OVERDUE)->count();
+                $stats['pending_debit_notes'] = $allDebitNotesForSummary->filter(fn (DebitNote $dn) => in_array($dn->status, [
                     DebitNoteStatus::ISSUED,
                     DebitNoteStatus::PARTIALLY_PAID,
                     DebitNoteStatus::OVERDUE,
-                ])->count();
+                ], true))->count();
                 $stats['billing_paid_pct'] = $totalBilling > 0 ? round(($paidBilling / $totalBilling) * 100, 1) : 0.0;
                 $stats['billing_pending_pct'] = $totalBilling > 0 ? round(($pendingBilling / $totalBilling) * 100, 1) : 0.0;
                 $stats['billing_overdue_pct'] = $totalBilling > 0 ? round(($overdueBilling / $totalBilling) * 100, 1) : 0.0;
+            }
+
+            if (Schema::hasTable('buildings')) {
+                $contractsByBuilding = $activeFinancialContracts->groupBy('building_id');
+                $debitsByBuilding = ($allDebitNotesForSummary ?? collect())->groupBy('building_id');
+
+                $buildingIdsWithData = $contractsByBuilding->keys()
+                    ->merge($debitsByBuilding->keys())
+                    ->filter()
+                    ->unique()
+                    ->values();
+
+                if ($buildingIdsWithData->isNotEmpty()) {
+                    $buildingModels = Building::whereIn('id', $buildingIdsWithData)->get()->keyBy('id');
+                    $buildingRevenueSummary = $buildingIdsWithData->map(function ($bId) use ($buildingModels, $contractsByBuilding, $debitsByBuilding) {
+                        $b = $buildingModels->get($bId);
+                        $bContracts = $contractsByBuilding->get($bId, collect());
+                        $bDebits = $debitsByBuilding->get($bId, collect());
+
+                        $monthlyRent = (float) $bContracts->sum(fn (Contract $c) => $c->rent_amount);
+                        $depositHeld = (float) $bContracts->sum(fn (Contract $c) => (float) ($c->deposit_amount ?? 0));
+                        $billedTotal = (float) $bDebits->sum('total_amount');
+                        $paidTotal = (float) $bDebits->where('status', DebitNoteStatus::PAID)->sum('total_amount');
+                        $remainingTotal = (float) $bDebits->filter(fn (DebitNote $dn) => !in_array($dn->status, [
+                            DebitNoteStatus::PAID,
+                            DebitNoteStatus::CANCELLED,
+                        ], true))->sum(fn (DebitNote $dn) => $dn->remaining_debt_amount);
+                        $overdueCount = $bDebits->where('status', DebitNoteStatus::OVERDUE)->count();
+
+                        return [
+                            'building_id' => (string) $bId,
+                            'building_name' => $b?->name ?? 'Tòa nhà chưa phân loại',
+                            'district' => $b?->district ?? '',
+                            'active_contracts_count' => $bContracts->count(),
+                            'monthly_rent_total' => $monthlyRent,
+                            'deposit_held_total' => $depositHeld,
+                            'billed_total' => $billedTotal,
+                            'paid_total' => $paidTotal,
+                            'remaining_total' => $remainingTotal,
+                            'debit_notes_count' => $bDebits->count(),
+                            'overdue_count' => $overdueCount,
+                            'collection_pct' => $billedTotal > 0 ? round(($paidTotal / $billedTotal) * 100, 1) : 0.0,
+                        ];
+                    })
+                        ->sortByDesc(fn (array $row) => $row['monthly_rent_total'] + $row['billed_total'])
+                        ->values()
+                        ->toArray();
+                }
             }
 
             if (Schema::hasTable('leads')) {
@@ -370,7 +444,10 @@ class PortalDashboardService
             'serverBuildings' => $buildings,
             'provinces' => $provinces,
             'recentContracts' => $recentContracts,
+            'activeFinancialContracts' => $activeFinancialContracts,
             'recentDebitNotes' => $recentDebitNotes,
+            'adminDebitNotes' => $adminDebitNotes,
+            'buildingRevenueSummary' => $buildingRevenueSummary,
             'recentTickets' => $recentTickets,
             'leads' => $leads,
             'notifications' => $notifications,

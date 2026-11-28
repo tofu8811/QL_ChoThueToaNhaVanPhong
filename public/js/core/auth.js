@@ -424,7 +424,7 @@
 
       if (user && role) {
         window.currentUiRole = String(role).toLowerCase();
-        const rawName = user.company_name || user.full_name || user.name || 'Người dùng';
+        const rawName = String(user.company_name || user.full_name || user.name || 'Người dùng').replace(/Super Admin/gi, 'Admin');
         let initials = 'US';
         if (user.company_name) {
           const words = user.company_name.replace(/^(CÔNG TY|TNHH|CP|CỔ PHẦN)\s+/gi, '').trim().split(' ');
@@ -435,24 +435,37 @@
         }
 
         const roleLabels = {
-          'ADMIN': 'Super Admin',
-          'SUPER_ADMIN': 'Super Admin',
+          'ADMIN': 'Admin',
+          'SUPER_ADMIN': 'Admin',
           'PM': 'Ban Quản Lý',
           'PROPERTY_MANAGER': 'Ban Quản Lý',
           'SALES': 'Chuyên Viên Sales',
           'TENANT': 'Khách Thuê',
           'ACCOUNTANT': 'Kế Toán'
         };
+        const roleSubtitles = {
+          'ADMIN': 'Quản lý hệ thống',
+          'SUPER_ADMIN': 'Quản lý hệ thống',
+          'PM': 'Ban Quản Lý • Vận hành & Kỹ thuật',
+          'PROPERTY_MANAGER': 'Ban Quản Lý • Vận hành & Kỹ thuật',
+          'SALES': 'Chuyên viên Leasing & Báo giá',
+          'TENANT': 'Khách thuê doanh nghiệp',
+          'ACCOUNTANT': 'Kế toán công nợ & Đối soát'
+        };
         const prettyRole = roleLabels[String(role).toUpperCase()] || role;
+        const prettySub = roleSubtitles[String(role).toUpperCase()] || prettyRole;
 
         if (btnLogin) btnLogin.style.display = "none";
         if (loggedBox) loggedBox.style.display = "inline-flex";
         if (nameEl) nameEl.innerText = rawName;
-        if (roleEl) roleEl.innerText = prettyRole;
+        if (roleEl) roleEl.innerText = (String(role).toUpperCase() === 'ADMIN' || String(role).toUpperCase() === 'SUPER_ADMIN') ? 'Quản lý hệ thống' : prettyRole;
         if (avatarEl) avatarEl.innerText = initials;
 
         if (dropFullName) dropFullName.innerText = rawName;
-        if (dropEmail) dropEmail.innerText = user.login_email || user.email || user.billing_email || '';
+        if (dropEmail) {
+          dropEmail.innerText = '';
+          dropEmail.style.display = 'none';
+        }
         if (dropRoleBadge) dropRoleBadge.innerText = prettyRole;
 
         if (dropFilamentLink) {
@@ -483,7 +496,7 @@
         const sideSub = document.getElementById("filament-user-sub");
         const sideAvatar = document.getElementById("filament-user-avatar");
         if (sideName) sideName.innerText = rawName;
-        if (sideSub) sideSub.innerText = `${prettyRole} • ${user.login_email || user.email || ''}`;
+        if (sideSub) sideSub.innerText = prettySub;
         if (sideAvatar) sideAvatar.innerText = initials;
 
         // Cập nhật dropdown Admin
@@ -493,7 +506,10 @@
         const adminDropSessionLink = document.getElementById("admin-dropdown-session-link");
 
         if (adminDropFullName) adminDropFullName.innerText = rawName;
-        if (adminDropEmail) adminDropEmail.innerText = user.login_email || user.email || user.billing_email || '';
+        if (adminDropEmail) {
+          adminDropEmail.innerText = '';
+          adminDropEmail.style.display = 'none';
+        }
         if (adminDropRoleBadge) adminDropRoleBadge.innerText = prettyRole.toUpperCase();
         if (adminDropSessionLink) adminDropSessionLink.style.display = "none";
 
@@ -625,7 +641,7 @@
           updateAuthUI(user, role);
 
           // Cập nhật thông tin trên modal
-          const rawName = user.company_name || user.full_name || user.name || 'Người dùng';
+          const rawName = String(user.company_name || user.full_name || user.name || 'Người dùng').replace(/Super Admin/gi, 'Admin');
           let initials = 'US';
           if (user.company_name) {
             const words = user.company_name.replace(/^(CÔNG TY|TNHH|CP|CỔ PHẦN)\s+/gi, '').trim().split(' ');
@@ -635,8 +651,8 @@
           }
 
           const roleLabels = {
-            'ADMIN': 'Super Admin',
-            'SUPER_ADMIN': 'Super Admin',
+            'ADMIN': 'Admin',
+            'SUPER_ADMIN': 'Admin',
             'PM': 'Ban Quản Lý',
             'PROPERTY_MANAGER': 'Ban Quản Lý',
             'SALES': 'Chuyên Viên Sales',

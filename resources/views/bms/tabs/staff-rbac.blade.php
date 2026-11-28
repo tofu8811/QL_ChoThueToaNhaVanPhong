@@ -101,10 +101,10 @@
                           <td>
                             <div style="display:flex; align-items:center; gap:9px;">
                               <div style="width:32px; height:32px; border-radius:50%; background:{{ $isSuper ? '#ef4444' : '#0f3361' }}; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px;">
-                                {{ $isSuper ? 'SA' : 'AD' }}
+                                AD
                               </div>
                               <div>
-                                <strong style="color:#0f172a; font-size:13.5px;">{{ $a->full_name ?? $a->name ?? '---' }}</strong>
+                                <strong style="color:#0f172a; font-size:13.5px;">{{ str_ireplace('Super Admin', 'Admin', $a->full_name ?? $a->name ?? '---') }}</strong>
                               </div>
                             </div>
                           </td>
@@ -112,7 +112,7 @@
                           <td>{{ $a->phone ?? '---' }}</td>
                           <td>
                             @if($isSuper)
-                              <span class="staff-badge-super"><i class="fa-solid fa-crown"></i> Super Admin</span>
+                              <span class="staff-badge-super"><i class="fa-solid fa-crown"></i> Admin</span>
                             @else
                               <span class="staff-badge-admin">Admin Thường</span>
                             @endif

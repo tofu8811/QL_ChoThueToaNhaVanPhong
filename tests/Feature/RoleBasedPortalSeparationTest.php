@@ -43,7 +43,8 @@ class RoleBasedPortalSeparationTest extends TestCase
     }
 
     /**
-     * 2. Super Admin có quyền truy cập vào tất cả các phân hệ để kiểm tra, không bị lỗi crash.
+     * 2. Admin chỉ vào đúng các route được phân quyền và bị chặn khỏi 2 route đã ẩn (/admin/contracts, /admin/tickets)
+     *    cũng như các phân hệ của role khác (/pm, /sales, /accountant, /tenant/portal).
      */
     public function test_super_admin_can_access_all_portals_without_crashing(): void
     {
@@ -52,25 +53,17 @@ class RoleBasedPortalSeparationTest extends TestCase
 
         $token = $superAdmin->createToken('test-token')->plainTextToken;
 
-        // Admin Portal
-        $respAdmin = $this->withCookie('auth_token', $token)->get('/admin/dashboard');
-        $respAdmin->assertStatus(200);
-        $respAdmin->assertSee('Tổng quan vận hành toàn hệ thống');
+        // Các route hợp lệ của Admin
+        foreach (['/admin/dashboard', '/admin/buildings', '/admin/leads', '/admin/tenants', '/admin/billing', '/admin/staff', '/admin/mail-settings'] as $allowedUrl) {
+            $this->withCookie('auth_token', $token)->get($allowedUrl)->assertStatus(200);
+        }
 
-        // PM Portal (Super Admin inspection)
-        $respPm = $this->withCookie('auth_token', $token)->get('/pm/dashboard');
-        $respPm->assertStatus(200);
-        $respPm->assertSee('Ban Quản Lý');
-
-        // Sales Portal (Super Admin inspection)
-        $respSales = $this->withCookie('auth_token', $token)->get('/sales/dashboard');
-        $respSales->assertStatus(200);
-        $respSales->assertSee('Báo cáo hiệu suất kinh doanh cá nhân');
-
-        // Accountant Portal (Super Admin inspection)
-        $respAcc = $this->withCookie('auth_token', $token)->get('/accountant/dashboard');
-        $respAcc->assertStatus(200);
-        $respAcc->assertSee('Kế Toán');
+        // Các route bị chặn đối với Admin (kể cả 2 route đã ẩn & phân hệ của role khác)
+        foreach (['/admin/contracts', '/admin/tickets', '/pm/dashboard', '/sales/dashboard', '/accountant/dashboard', '/tenant/portal'] as $blockedUrl) {
+            $respBlocked = $this->withCookie('auth_token', $token)->get($blockedUrl);
+            $respBlocked->assertRedirect(route('admin.dashboard'));
+            $respBlocked->assertSessionHas('warning');
+        }
     }
 
     /**

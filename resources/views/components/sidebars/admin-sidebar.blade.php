@@ -1,4 +1,4 @@
-<!-- VIETOFFICE BMS - SIDEBAR SUPER ADMIN / ADMIN -->
+<!-- VIETOFFICE BMS - SIDEBAR ADMIN -->
 <aside class="filament-sidebar" id="bms-main-sidebar">
   <!-- Brand Header -->
   <div class="bms-brand-header" style="border-bottom:1px solid #1e293b;padding-bottom:16px;">
@@ -35,14 +35,6 @@
       <span id="sidebar-badge-buildings" class="filament-nav-badge" style="background:rgba(148,163,184,0.14);color:#cbd5e1;border:1px solid rgba(148,163,184,0.22);">{{ $stats['total_buildings'] ?? 22 }}</span>
     </a>
 
-    <a href="{{ route('admin.contracts') }}" class="filament-link {{ request()->routeIs('admin.contracts') ? 'active' : '' }}">
-      <div class="filament-link-content">
-        <i class="fa-solid fa-file-contract"></i>
-        <span>Hợp đồng & Bàn giao</span>
-      </div>
-      <span id="sidebar-badge-contracts" data-hide-zero="1" class="filament-nav-badge" style="background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);font-weight:700;{{ ($stats['pending_contracts'] ?? 0) > 0 ? '' : 'display:none;' }}" title="{{ $stats['pending_contracts'] ?? 0 }} hợp đồng mới chờ xử lý">{{ $stats['pending_contracts'] ?? 0 }}</span>
-    </a>
-
     <a href="{{ route('admin.leads') }}" class="filament-link {{ request()->routeIs('admin.leads') ? 'active' : '' }}">
       <div class="filament-link-content">
         <i class="fa-solid fa-filter-circle-dollar"></i>
@@ -59,20 +51,11 @@
       <span id="sidebar-badge-tenants" class="filament-nav-badge" style="background:rgba(56,189,248,0.14);color:#38bdf8;border:1px solid rgba(56,189,248,0.25);">{{ $stats['total_tenants'] ?? 10 }}</span>
     </a>
 
-    <a href="{{ route('admin.tickets') }}" class="filament-link {{ request()->routeIs('admin.tickets') ? 'active' : '' }}">
-      <div class="filament-link-content">
-        <i class="fa-solid fa-screwdriver-wrench"></i>
-        <span>Xử lý Ticket sự cố</span>
-      </div>
-      <span id="sidebar-badge-tickets" class="filament-nav-badge" style="background:rgba(239,68,68,0.18);color:#f87171;border:1px solid rgba(239,68,68,0.3);">{{ $stats['open_tickets'] ?? 1 }}</span>
-    </a>
-
     <a href="{{ route('admin.billing') }}" class="filament-link {{ request()->routeIs('admin.billing') ? 'active' : '' }}">
       <div class="filament-link-content">
         <i class="fa-solid fa-file-invoice-dollar"></i>
-        <span>Kế toán & Công nợ</span>
+        <span>Doanh thu & Công nợ</span>
       </div>
-      <span id="sidebar-badge-billing" data-hide-zero="1" class="filament-nav-badge" style="background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);font-weight:700;{{ ($stats['pending_debit_notes'] ?? 0) > 0 ? '' : 'display:none;' }}" title="{{ $stats['pending_debit_notes'] ?? 0 }} phiếu công nợ chờ thu / quá hạn">{{ $stats['pending_debit_notes'] ?? 0 }}</span>
     </a>
   </div>
 

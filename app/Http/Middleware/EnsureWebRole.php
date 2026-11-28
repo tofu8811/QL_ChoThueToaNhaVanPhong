@@ -43,13 +43,6 @@ class EnsureWebRole
             return redirect('/?auth=required');
         }
 
-        // Super Admin có toàn quyền truy cập trên mọi phân hệ để kiểm tra
-        if ($user instanceof Admin && $user->is_super_admin) {
-            $request->attributes->set('current_web_user', $user);
-            $request->attributes->set('current_web_role', 'admin');
-            return $next($request);
-        }
-
         $userRole = $this->resolveRoleFromModel($user);
 
         // Chuẩn hóa danh sách vai trò cho phép
@@ -82,16 +75,7 @@ class EnsureWebRole
      */
     protected function resolveWebUser(Request $request): mixed
     {
-        // 1. Kiểm tra các Session Guard
-        foreach (['web', 'admin', 'property_manager', 'pm', 'sales', 'accountant', 'tenant'] as $guard) {
-            if (Auth::guard($guard)->check()) {
-                $user = Auth::guard($guard)->user();
-                Auth::setUser($user);
-                return $user;
-            }
-        }
-
-        // 2. Kiểm tra Sanctum Bearer Token hoặc Cookie auth_token (hỗ trợ cả Cookie giải mã, thô & đã mã hóa)
+        // 1. Ưu tiên Sanctum Bearer Token hoặc Cookie auth_token (đảm bảo đổi tài khoản / 1-click cookie luôn chính xác)
         $rawToken = $request->bearerToken() ?? $request->cookie('auth_token') ?? $_COOKIE['auth_token'] ?? null;
         if ($rawToken) {
             $token = $rawToken;
@@ -115,15 +99,28 @@ class EnsureWebRole
                     default => 'web',
                 };
                 Auth::guard($guard)->setUser($user);
-                Auth::setUser($user);
+                Auth::shouldUse($guard);
 
-                // Đồng bộ đăng nhập vào Session nếu có Session để tối ưu truy vấn kế tiếp
                 if ($request->hasSession()) {
                     try {
                         Auth::guard($guard)->login($user);
                     } catch (\Throwable $e) {}
                 }
 
+                return $user;
+            }
+        }
+
+        // 2. Kiểm tra guard mặc định hiện tại (hỗ trợ Auth::shouldUse / actingAs trong Laravel test)
+        if (Auth::guard()->check()) {
+            return Auth::guard()->user();
+        }
+
+        // 3. Fallback quét qua các Session Guard đã đăng nhập
+        foreach (['web', 'admin', 'property_manager', 'pm', 'sales', 'accountant', 'tenant'] as $guard) {
+            if (Auth::guard($guard)->check()) {
+                $user = Auth::guard($guard)->user();
+                Auth::setUser($user);
                 return $user;
             }
         }

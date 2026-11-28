@@ -94,9 +94,7 @@ class RolePortalUiAndResponsiveWiringTest extends TestCase
                 'urls' => [
                     '/admin/dashboard',
                     '/admin/buildings',
-                    '/admin/contracts',
                     '/admin/tenants',
-                    '/admin/tickets',
                     '/admin/billing',
                     '/admin/staff',
                     '/admin/mail-settings',
@@ -143,13 +141,18 @@ class RolePortalUiAndResponsiveWiringTest extends TestCase
         $tenantResp->assertSee('id="bms-notif-wrapper"', false);
         $tenantResp->assertSee('css/portal.css', false);
 
-        // Trang In Hợp đồng
+        // Trang In Hợp đồng (thuộc thẩm quyền PM / Sales / Kế toán; Admin bị chặn)
         $contract = Contract::firstOrFail();
-        $printResp = $this->withCookie('auth_token', $adminToken)->get(route('contracts.print', $contract->id));
+        $printResp = $this->withCookie('auth_token', $pmToken)->get(route('contracts.print', $contract->id));
         $printResp->assertStatus(200);
         $printResp->assertSee('css/contracts-print.css', false);
         $printResp->assertSee('js/contracts/print.js', false);
         $printResp->assertSee($contract->contract_number, false);
+
+        // Admin truy cập các route đã ẩn bị chuyển hướng về Admin Dashboard
+        $this->withCookie('auth_token', $adminToken)->get('/admin/contracts')->assertRedirect(route('admin.dashboard'));
+        $this->withCookie('auth_token', $adminToken)->get('/admin/tickets')->assertRedirect(route('admin.dashboard'));
+        $this->withCookie('auth_token', $adminToken)->get(route('contracts.print', $contract->id))->assertRedirect(route('admin.dashboard'));
     }
 
     /**
@@ -252,5 +255,71 @@ class RolePortalUiAndResponsiveWiringTest extends TestCase
                 ->call('closeDebitModal')
                 ->assertSet('showDebitModal', false);
         }
+    }
+
+    /**
+     * 5. Trang /admin/billing hiển thị Báo Cáo Doanh Thu & Công Nợ Tổng Quan từ dữ liệu thật,
+     * không chứa form nhập chỉ số giả, không đối soát UNC giả và không có nút xuất PDF.
+     */
+    public function test_admin_billing_renders_real_financial_overview_without_mock_forms_or_pdf(): void
+    {
+        $adminToken = $this->superAdmin->createToken('ui-admin-billing', ['admin'])->plainTextToken;
+        $resp = $this->withCookie('auth_token', $adminToken)->get('/admin/billing');
+
+        $resp->assertStatus(200);
+        $resp->assertSee('Báo cáo Doanh thu &amp; Công nợ', false);
+        $resp->assertSee('Báo Cáo Doanh Thu &amp; Công Nợ Tổng Quan', false);
+        $resp->assertSee('Tổng Hợp Doanh Thu &amp; Công Nợ Theo Tòa Nhà', false);
+        $resp->assertSee('Giám Sát Phiếu Báo Cước (Debit Notes)', false);
+        $resp->assertSee('Hợp Đồng Đang Khai Thác &amp; Chu Kỳ Thanh Toán', false);
+        $resp->assertSee('id="billing-building-summary-search"', false);
+        $resp->assertSee('doAdminBuildingSummarySearch()', false);
+        $resp->assertSee('id="admin-bld-summary-pagination"', false);
+        $resp->assertSee('id="admin-dn-pagination"', false);
+        $resp->assertSee('id="admin-ct-pagination"', false);
+        $resp->assertDontSee('nhập chỉ số', false);
+        $resp->assertDontSee('sidebar-badge-billing', false);
+        $resp->assertDontSeeText('Super Admin');
+        $resp->assertDontSee('Hợp đồng &amp; Bàn giao', false);
+        $resp->assertDontSee('Xử lý Ticket sự cố', false);
+
+        // Kiểm tra thêm Dashboard & Staff Admin cũng không hiển thị chữ Super Admin hay 2 menu đã ẩn
+        $dashResp = $this->withCookie('auth_token', $adminToken)->get('/admin/dashboard');
+        $dashResp->assertStatus(200);
+        $dashResp->assertSee('Quản lý hệ thống', false);
+        $dashResp->assertDontSeeText('Super Admin');
+        $dashResp->assertDontSee('Hợp đồng &amp; Bàn giao', false);
+        $dashResp->assertDontSee('Xử lý Ticket sự cố', false);
+        $dashResp->assertDontSee('admin.demo@officeleasing.vn', false);
+
+        $pmDashResp = $this->withCookie('auth_token', $this->pm->createToken('ui-pm-header', ['pm'])->plainTextToken)->get('/pm/dashboard');
+        $pmDashResp->assertStatus(200);
+        $pmDashResp->assertDontSee('pm.demo@officeleasing.vn', false);
+
+        $staffResp = $this->withCookie('auth_token', $adminToken)->get('/admin/staff');
+        $staffResp->assertStatus(200);
+        $staffResp->assertDontSeeText('Super Admin');
+
+        // Không còn các thao tác mock, nút Quản lý hợp đồng hoặc nút xuất PDF trong tab Báo cáo doanh thu & công nợ Admin
+        $html = $resp->getContent();
+        $tabStart = strpos($html, 'id="tab-admin-billing"');
+        $modalEnd = strpos($html, 'id="modal-admin-debit-detail"');
+        $this->assertNotFalse($tabStart);
+        $this->assertNotFalse($modalEnd);
+        $billingTabHtml = substr($html, $tabStart, $modalEnd - $tabStart);
+
+        $this->assertStringNotContainsString('openRecordUtilitiesModal', $billingTabHtml);
+        $this->assertStringNotContainsString('openReconcileUncModal', $billingTabHtml);
+        $this->assertStringNotContainsString('Quản lý hợp đồng', $billingTabHtml);
+        $this->assertStringNotContainsString('Xuất PDF', $billingTabHtml);
+        $this->assertStringNotContainsString('contracts/print', $billingTabHtml);
+        $this->assertStringNotContainsString('Vietcombank • Mã FT261117894562', $billingTabHtml);
+
+        // Vẫn giữ nguyên view vận hành cho Kế toán & Ban Quản Lý
+        $accToken = $this->accountant->createToken('ui-acc-billing', ['accountant'])->plainTextToken;
+        $this->withCookie('auth_token', $accToken)
+            ->get('/accountant/billing')
+            ->assertStatus(200)
+            ->assertSee('Danh Sách Thông Báo Phí Hàng Tháng', false);
     }
 }

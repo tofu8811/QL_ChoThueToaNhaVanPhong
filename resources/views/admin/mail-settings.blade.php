@@ -1,6 +1,6 @@
 @extends('layouts.bms-master')
 
-@section('title', 'Cấu Hình Email SMTP Hệ Thống | Super Admin Portal')
+@section('title', 'Cấu Hình Email SMTP Hệ Thống | Admin Portal')
 @section('bms_tab', 'tab-admin-mail-settings')
 @section('bms_role', 'admin')
 @section('breadcrumb', 'Thiết lập Email hệ thống')

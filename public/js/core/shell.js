@@ -54,7 +54,7 @@
       'tab-admin-buildings': 'Quản lý tài nguyên mặt bằng tòa nhà',
       'tab-admin-tenants': 'Quản lý khách hàng thuê',
       'tab-admin-contracts': 'Hợp đồng thuê & Biên bản bàn giao',
-      'tab-admin-billing': 'Kế toán, nhập chỉ số & công nợ tòa nhà',
+      'tab-admin-billing': 'Báo cáo Doanh thu & Công nợ',
       'tab-admin-tickets': 'Tiếp nhận & Xử lý Ticket sự cố, thi công',
       'tab-admin-staff': 'Quản trị nhân sự & phân quyền RBAC',
       'tab-admin-mail-settings': 'Thiết lập email',
@@ -529,10 +529,10 @@
         if (roleSwitcherContainer) roleSwitcherContainer.style.display = isAdmin ? 'inline-flex' : 'none';
         if (sidebarFilamentBtn) sidebarFilamentBtn.style.display = isAdmin ? 'inline-flex' : 'none';
 
-        if (sidebarRoleBadge) sidebarRoleBadge.innerText = isSuper ? 'Super Admin' : 'Admin';
-        if (userName) userName.innerText = rawName || (isSuper ? 'Nguyễn Quản Trị Hệ Thống' : 'Phạm Quản Trị');
-        if (userSub) userSub.innerText = isSuper ? 'Super Admin • Toàn hệ thống' : 'Quản trị viên • Vận hành';
-        if (userAvatar) userAvatar.innerText = isSuper ? 'SA' : 'AD';
+        if (sidebarRoleBadge) sidebarRoleBadge.innerText = 'Admin';
+        if (userName) userName.innerText = String(rawName || (isSuper ? 'Nguyễn Quản Trị Hệ Thống' : 'Phạm Quản Trị')).replace(/Super Admin/gi, 'Admin');
+        if (userSub) userSub.innerText = 'Quản lý hệ thống';
+        if (userAvatar) userAvatar.innerText = 'AD';
         if (groupAdmin) groupAdmin.style.display = 'block';
         if (navDashboard) navDashboard.style.display = 'flex';
         if (navBuildings) navBuildings.style.display = 'flex';
@@ -570,7 +570,7 @@
 
         if (sidebarRoleBadge) sidebarRoleBadge.innerText = 'Ban Quản Lý';
         if (userName) userName.innerText = rawName || authedUser?.full_name || 'Ban Quản Lý';
-        if (userSub) userSub.innerText = authedUser?.email || 'Vận hành & Kỹ thuật tòa nhà';
+        if (userSub) userSub.innerText = 'Ban Quản Lý • Vận hành & Kỹ thuật';
         if (userAvatar) userAvatar.innerText = (rawName || authedUser?.full_name || 'PM').substring(0, 2).toUpperCase();
         if (groupAdmin) groupAdmin.style.display = 'block';
         if (navDashboard) navDashboard.style.display = 'flex';
@@ -594,7 +594,7 @@
 
         if (sidebarRoleBadge) sidebarRoleBadge.innerText = 'Chuyên Viên Sales';
         if (userName) userName.innerText = rawName || authedUser?.full_name || 'Chuyên Viên Sales';
-        if (userSub) userSub.innerText = authedUser?.email || 'Chuyên viên Leasing & Báo giá';
+        if (userSub) userSub.innerText = 'Chuyên viên Leasing & Báo giá';
         if (userAvatar) userAvatar.innerText = (rawName || authedUser?.full_name || 'SL').substring(0, 2).toUpperCase();
         // Sales chỉ thấy phân hệ Kinh doanh (Báo cáo cá nhân, Leads, Báo giá & LOI, Mặt bằng chào thuê)
         if (groupAdmin) groupAdmin.style.display = 'none';
@@ -620,7 +620,7 @@
 
         if (sidebarRoleBadge) sidebarRoleBadge.innerText = 'Kế Toán';
         if (userName) userName.innerText = rawName || authedUser?.full_name || 'Kế Toán Tòa Nhà';
-        if (userSub) userSub.innerText = authedUser?.email || 'Kế toán công nợ & Đối soát';
+        if (userSub) userSub.innerText = 'Kế toán công nợ & Đối soát';
         if (userAvatar) userAvatar.innerText = (rawName || authedUser?.full_name || 'KT').substring(0, 2).toUpperCase();
         // Kế toán xem Công nợ & Thanh toán, Hợp đồng, Khách hàng, Tòa nhà
         if (groupAdmin) groupAdmin.style.display = 'block';
@@ -643,7 +643,7 @@
         const tenantDisplayName = rawName || realUser?.company_name || 'Doanh Nghiệp Khách Thuê';
         if (sidebarRoleBadge) sidebarRoleBadge.innerText = 'Khách Thuê';
         if (userName) userName.innerText = tenantDisplayName;
-        if (userSub) userSub.innerText = realUser?.login_email || realUser?.billing_email || realUser?.email || 'Khách thuê';
+        if (userSub) userSub.innerText = 'Khách thuê doanh nghiệp';
         if (userAvatar) userAvatar.innerText = tenantDisplayName.substring(0, 2).toUpperCase();
         if (groupAdmin) groupAdmin.style.display = 'none';
         if (groupSales) groupSales.style.display = 'none';
@@ -676,10 +676,9 @@
       const adminDropRoleBadge = document.getElementById("admin-dropdown-role-badge");
       const adminDropSessionLink = document.getElementById("admin-dropdown-session-link");
       if (adminDropFullName && userName) adminDropFullName.innerText = userName.innerText;
-      if (adminDropEmail && userSub) {
-        const subParts = userSub.innerText.split('•');
-        const emailPart = subParts.length > 1 ? subParts[1].trim() : (subParts[0].includes('@') ? subParts[0].trim() : '');
-        if (emailPart) adminDropEmail.innerText = emailPart;
+      if (adminDropEmail) {
+        adminDropEmail.innerText = '';
+        adminDropEmail.style.display = 'none';
       }
       if (adminDropRoleBadge && sidebarRoleBadge) {
         adminDropRoleBadge.innerText = sidebarRoleBadge.innerText.toUpperCase();
@@ -772,7 +771,13 @@
       // Cập nhật Breadcrumb động trên Topbar chuẩn Hình 2
       const bcEl = document.getElementById('topbar-current-breadcrumb');
       if (bcEl) {
-        bcEl.innerText = el?.getAttribute('data-breadcrumb') || TAB_BREADCRUMB_MAP[tabId] || 'Quản lý trạng thái mặt bằng';
+        let mappedBc = TAB_BREADCRUMB_MAP[tabId];
+        if (tabId === 'tab-admin-billing') {
+          if (currentRole === 'pm') mappedBc = 'Chỉ số điện, nước & Công nợ';
+          else if (currentRole === 'accountant') mappedBc = 'Thông báo phí & Đối soát UNC';
+          else mappedBc = 'Báo cáo Doanh thu & Công nợ';
+        }
+        bcEl.innerText = el?.getAttribute('data-breadcrumb') || mappedBc || 'Quản lý trạng thái mặt bằng';
       }
 
       // Tự động kiểm tra và ẩn thanh tìm kiếm tổng nếu trang/tab này đã có ô tìm kiếm riêng
@@ -1014,24 +1019,25 @@
       }
 
       // Lối tắt tìm kiếm trực tiếp trong Khách thuê, Hợp đồng, Bảo trì
+      const isAdminQuickUi = (window.currentUiRole === 'admin' || window.currentUiRole === 'super_admin');
       htmlItems.push(`<div style="font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase;padding:8px 10px 4px;border-top:1px solid #f1f5f9;margin-top:4px;">Tra cứu nhanh trong phân hệ</div>`);
       htmlItems.push(`
         <div onclick="jumpFromTopbarSearch('tab-admin-tenants', '${escapeHtml(kw)}')" style="padding:7px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:9px;font-size:12.5px;color:#334155;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='transparent'">
           <i class="fa-solid fa-building-user" style="color:#0284c7;width:16px;text-align:center;"></i>
           <span>Tìm khách thuê: <strong>"${escapeHtml(kw)}"</strong></span>
         </div>
-        <div onclick="jumpFromTopbarSearch('tab-admin-contracts', '${escapeHtml(kw)}')" style="padding:7px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:9px;font-size:12.5px;color:#334155;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='transparent'">
+        ${isAdminQuickUi ? '' : `<div onclick="jumpFromTopbarSearch('tab-admin-contracts', '${escapeHtml(kw)}')" style="padding:7px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:9px;font-size:12.5px;color:#334155;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='transparent'">
           <i class="fa-solid fa-file-contract" style="color:#2563eb;width:16px;text-align:center;"></i>
           <span>Tìm hợp đồng: <strong>"${escapeHtml(kw)}"</strong></span>
-        </div>
+        </div>`}
         <div onclick="jumpFromTopbarSearch('tab-admin-billing', '${escapeHtml(kw)}')" style="padding:7px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:9px;font-size:12.5px;color:#334155;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='transparent'">
           <i class="fa-solid fa-file-invoice-dollar" style="color:#10b981;width:16px;text-align:center;"></i>
           <span>Tìm hóa đơn công nợ: <strong>"${escapeHtml(kw)}"</strong></span>
         </div>
-        <div onclick="jumpFromTopbarSearch('tab-admin-tickets', '${escapeHtml(kw)}')" style="padding:7px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:9px;font-size:12.5px;color:#334155;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='transparent'">
+        ${isAdminQuickUi ? '' : `<div onclick="jumpFromTopbarSearch('tab-admin-tickets', '${escapeHtml(kw)}')" style="padding:7px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:9px;font-size:12.5px;color:#334155;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='transparent'">
           <i class="fa-solid fa-screwdriver-wrench" style="color:#ef4444;width:16px;text-align:center;"></i>
           <span>Tìm phiếu bảo trì: <strong>"${escapeHtml(kw)}"</strong></span>
-        </div>
+        </div>`}
         <div onclick="jumpFromTopbarSearch('tab-sales-leads', '${escapeHtml(kw)}')" style="padding:7px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:9px;font-size:12.5px;color:#334155;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='transparent'">
           <i class="fa-solid fa-filter-circle-dollar" style="color:#d97706;width:16px;text-align:center;"></i>
           <span>Tìm Lead CRM: <strong>"${escapeHtml(kw)}"</strong></span>
@@ -1156,59 +1162,6 @@
     /* ==========================================================================
        9. FORMS & MODALS HANDLERS (REAL API SYNC)
        ========================================================================== */
-    function openQuoteModal() {
-      document.getElementById("quote-modal").classList.add("show");
-    }
-    function closeQuoteModal() {
-      document.getElementById("quote-modal").classList.remove("show");
-    }
-    function openQuoteForBuilding(bName) {
-      document.getElementById("modal-target").value = bName;
-      openQuoteModal();
-    }
-
-    async function handleQuickQuoteModal(e) {
-      e.preventDefault();
-      const name = document.getElementById("modal-name").value;
-      const phone = document.getElementById("modal-phone").value;
-      const target = document.getElementById("modal-target").value;
-      const area = document.getElementById("modal-area").value;
-
-      const matchedB = BUILDINGS_DATA.find(b => b.name === target) || BUILDINGS_DATA[0];
-      const buildingId = (matchedB && typeof matchedB.id === 'string' && matchedB.id.length > 20) ? matchedB.id : null;
-
-      if (buildingId) {
-        try {
-          const cleanPhone = phone.replace(/[^0-9]/g, '');
-          const payload = {
-            contact_full_name: name,
-            phone: phone,
-            email: `lead_${cleanPhone}@officeleasing.vn`,
-            building_id: buildingId,
-            desired_area_sqm: parseFloat(area) || 100,
-            customer_note: `[Quick Quote Modal] Yêu cầu báo giá nhanh tòa nhà: ${target}`
-          };
-
-          const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-          fetch('/api/v1/portal/leads', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-              'X-CSRF-TOKEN': token || ''
-            },
-            body: JSON.stringify(payload)
-          }).catch(err => console.log('Lead API Sync Note:', err));
-        } catch (e) {
-          console.error(e);
-        }
-      }
-
-      closeQuoteModal();
-      moNotify.fromAlert(`Cảm ơn bạn ${name}! Chuyên viên tư vấn Office đã tiếp nhận yêu cầu và sẽ liên hệ qua SĐT ${phone} trong vòng 30 phút.`);
-      renderAdminTables();
-    }
-
     function openTenantTicketModal() {
       document.getElementById("ticket-modal").classList.add("show");
     }

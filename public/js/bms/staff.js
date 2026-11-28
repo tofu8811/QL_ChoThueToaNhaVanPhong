@@ -21,10 +21,10 @@
             <td>
               <div style="display:flex; align-items:center; gap:9px;">
                 <div style="width:32px; height:32px; border-radius:50%; background:${isSuper ? '#ef4444' : '#0f3361'}; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px;">
-                  ${isSuper ? 'SA' : 'AD'}
+                  AD
                 </div>
                 <div>
-                  <strong style="color:#0f172a; font-size:13.5px;">${escapeHtml(a.full_name || a.name || '---')}</strong>
+                  <strong style="color:#0f172a; font-size:13.5px;">${escapeHtml(String(a.full_name || a.name || '---').replace(/Super Admin/gi, 'Admin'))}</strong>
                 </div>
               </div>
             </td>
@@ -32,7 +32,7 @@
             <td>${escapeHtml(a.phone || '---')}</td>
             <td>
               ${isSuper 
-                ? '<span class="staff-badge-super"><i class="fa-solid fa-crown"></i> Super Admin</span>' 
+                ? '<span class="staff-badge-super"><i class="fa-solid fa-crown"></i> Admin</span>' 
                 : '<span class="staff-badge-admin">Admin Thường</span>'}
             </td>
             <td><span class="badge-filament ${statusClass}">${statusText}</span></td>
@@ -329,7 +329,7 @@
     function switchStaffSubTab(tabName, btn, updateRoute = true) {
       // RBAC Super Admin: Chặn Admin thường vào xem sub-tab Admins (API 72-76)
       if (tabName === 'admins' && !isSuperAdminUser()) {
-        moNotify.fromAlert('Chỉ Quản trị viên cấp cao (Super Admin) mới có quyền truy cập danh mục Quản Trị Viên.');
+        moNotify.fromAlert('Chỉ Quản trị viên cấp cao (Admin) mới có quyền truy cập danh mục Quản Trị Viên.');
         return switchStaffSubTab('sales', document.getElementById('btn-subtab-sales'), updateRoute);
       }
 
@@ -422,7 +422,7 @@
           admins = SERVER_STAFF.admins;
           meta = { total: admins.length, current_page: 1, last_page: 1 };
         } else {
-          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 25px; color:#ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(json.message || 'Yêu cầu quyền Super Admin để truy cập danh sách Admin.')}</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 25px; color:#ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(json.message || 'Yêu cầu quyền Admin để truy cập danh sách Admin.')}</td></tr>`;
           return;
         }
 
@@ -458,10 +458,10 @@
               <td>
                 <div style="display:flex; align-items:center; gap:9px;">
                   <div style="width:32px; height:32px; border-radius:50%; background:${isSuper ? '#ef4444' : '#0f3361'}; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px;">
-                    ${isSuper ? 'SA' : 'AD'}
+                    AD
                   </div>
                   <div>
-                    <strong style="color:#0f172a; font-size:13.5px;">${escapeHtml(a.full_name || a.name || '---')}</strong>
+                    <strong style="color:#0f172a; font-size:13.5px;">${escapeHtml(String(a.full_name || a.name || '---').replace(/Super Admin/gi, 'Admin'))}</strong>
                     ${isSelf ? '<span style="background:#dbeafe; color:#1d4ed8; font-size:10.5px; font-weight:700; padding:1px 6px; border-radius:4px; margin-left:6px;"><i class="fa-solid fa-user-check"></i> Bạn</span>' : ''}
                   </div>
                 </div>
@@ -470,7 +470,7 @@
               <td>${escapeHtml(a.phone || '---')}</td>
               <td>
                 ${isSuper 
-                  ? '<span class="staff-badge-super"><i class="fa-solid fa-crown"></i> Super Admin</span>' 
+                  ? '<span class="staff-badge-super"><i class="fa-solid fa-crown"></i> Admin</span>' 
                   : '<span class="staff-badge-admin">Admin Thường</span>'}
               </td>
               <td><span class="badge-filament ${statusClass}">${statusText}</span></td>
@@ -507,14 +507,14 @@
                 <td>
                   <div style="display:flex; align-items:center; gap:9px;">
                     <div style="width:32px; height:32px; border-radius:50%; background:${isSuper ? '#ef4444' : '#0f3361'}; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px;">
-                      ${isSuper ? 'SA' : 'AD'}
+                      AD
                     </div>
-                    <div><strong style="color:#0f172a; font-size:13.5px;">${escapeHtml(a.full_name || a.name || '---')}</strong></div>
+                    <div><strong style="color:#0f172a; font-size:13.5px;">${escapeHtml(String(a.full_name || a.name || '---').replace(/Super Admin/gi, 'Admin'))}</strong></div>
                   </div>
                 </td>
                 <td><span style="font-family:monospace; color:#2563eb;">${escapeHtml(a.email)}</span></td>
                 <td>${escapeHtml(a.phone || '---')}</td>
-                <td>${isSuper ? '<span class="staff-badge-super"><i class="fa-solid fa-crown"></i> Super Admin</span>' : '<span class="staff-badge-admin">Admin Thường</span>'}</td>
+                <td>${isSuper ? '<span class="staff-badge-super"><i class="fa-solid fa-crown"></i> Admin</span>' : '<span class="staff-badge-admin">Admin Thường</span>'}</td>
                 <td><span class="badge-filament ${statusClass}">${statusText}</span></td>
                 <td><span style="color:#64748b; font-size:12px;">${createdDate}</span></td>
                 <td style="text-align: right; white-space: nowrap;">
@@ -848,7 +848,7 @@
             </div>
             <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
               <span style="color:#64748b; font-size:12.5px;">Cấp bậc quyền hạn:</span>
-              <span>${a.is_super_admin ? '<span class="staff-badge-super"><i class="fa-solid fa-crown"></i> Super Admin</span>' : '<span class="staff-badge-admin">Admin Thường</span>'}</span>
+              <span>${a.is_super_admin ? '<span class="staff-badge-super"><i class="fa-solid fa-crown"></i> Admin</span>' : '<span class="staff-badge-admin">Admin Thường</span>'}</span>
             </div>
             <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
               <span style="color:#64748b; font-size:12.5px;">Trạng thái tài khoản:</span>

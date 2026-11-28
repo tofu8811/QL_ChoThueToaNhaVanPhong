@@ -349,9 +349,9 @@
           <i class="fa-solid fa-headset" style="font-size:36px;color:#fdba74;margin-bottom:12px;"></i>
           <h4>Bạn cần báo giá toàn bộ tòa nhà phù hợp?</h4>
           <p>Chuyên viên sẽ gửi bảng so sánh chi tiết mặt bằng trống, giá thuê và phí quản lý trong vòng 30 phút.</p>
-          <button class="btn-mo-orange" style="width:100%;justify-content:center;" type="button" onclick="openQuoteModal()">
+          <a href="{{ route('quote.page') }}" class="btn-mo-orange" style="width:100%;justify-content:center;text-decoration:none;box-sizing:border-box;">
             Gửi Yêu Cầu Báo Giá
-          </button>
+          </a>
         </div>
       </aside>
 
@@ -439,49 +439,23 @@
                 $currentRegionName = 'từ khóa "' . $keyword . '"';
               }
             @endphp
-            <div class="mo-empty-lead-card">
-              <span class="mo-empty-lead-badge">
-                <i class="fa-solid fa-bell"></i> Kế hoạch thẩm định nguồn cung 2026
-              </span>
-              <h3 class="mo-empty-lead-title">
-                Văn phòng cho thuê tại {{ $currentRegionName }} đang được thẩm định nguồn cung mới
-              </h3>
-              <p class="mo-empty-lead-desc">
-                Hiện tại các diện tích văn phòng tại <strong>{{ $currentRegionName }}</strong> đã được các doanh nghiệp lấp đầy hoặc đội ngũ chuyên viên đang hoàn tất thẩm định pháp lý và biểu phí quản lý của các tòa nhà mới. Quý khách vui lòng để lại thông tin nhu cầu để được chuyên viên phụ trách khu vực ưu tiên gửi thông tin giữ chỗ ngay khi có mặt bằng trống phù hợp.
-              </p>
-
-              <div class="mo-empty-lead-form">
-                <form id="lead-capture-form" onsubmit="handleEmptyLeadSubmit(event, '{{ addslashes($currentRegionName) }}')">
-                  <div class="mo-empty-lead-grid">
-                    <div class="mo-empty-input-group">
-                      <label><i class="fa-solid fa-user"></i> Họ và tên của bạn</label>
-                      <input type="text" id="empty-lead-name" class="mo-empty-input" placeholder="Ví dụ: Nguyễn Văn A" required>
-                    </div>
-                    <div class="mo-empty-input-group">
-                      <label><i class="fa-solid fa-phone"></i> Số điện thoại nhận tin</label>
-                      <input type="tel" id="empty-lead-phone" class="mo-empty-input" placeholder="0901 xxx xxx" required>
-                    </div>
-                    <div class="mo-empty-input-group">
-                      <label><i class="fa-solid fa-expand"></i> Diện tích cần (m²)</label>
-                      <input type="number" id="empty-lead-area" class="mo-empty-input" placeholder="Ví dụ: 150" min="20">
-                    </div>
-                    <div>
-                      <button type="submit" class="btn-mo-orange" style="height:40px;width:100%;justify-content:center;">
-                        <i class="fa-solid fa-paper-plane"></i> Đăng Ký Giữ Chỗ
-                      </button>
-                    </div>
-                  </div>
-                </form>
+            <div class="mo-empty-lead-card" style="text-align:center;padding:36px 24px;">
+              <div style="width:56px;height:56px;border-radius:14px;background:#eff6ff;color:#2563eb;display:inline-flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">
+                <i class="fa-solid fa-building-circle-xmark"></i>
               </div>
-
-              <div class="mo-empty-lead-footer">
-                <button class="btn-mo-orange" type="button" wire:click="resetFilters" style="background:#f1f5f9;color:#334155;box-shadow:none;border:1px solid #cbd5e1;">
+              <h3 class="mo-empty-lead-title" style="margin-bottom:8px;">
+                Không tìm thấy tòa nhà phù hợp tại {{ $currentRegionName }}
+              </h3>
+              <p class="mo-empty-lead-desc" style="max-width:560px;margin:0 auto 20px;">
+                Hiện hệ thống chưa ghi nhận tòa nhà cho thuê nào khớp với bộ lọc <strong>{{ $currentRegionName }}</strong>. Quý khách có thể xem lại toàn bộ danh sách tòa nhà hoặc gửi yêu cầu tìm mặt bằng theo nhu cầu.
+              </p>
+              <div style="display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;">
+                <button class="btn-mo-outline" type="button" wire:click="resetFilters" style="background:#fff;padding:10px 18px;font-weight:700;">
                   <i class="fa-solid fa-rotate-left"></i> Xem tất cả tòa nhà ({{ $stats['total_buildings'] ?? 0 }} tòa)
                 </button>
-                <div style="font-size:13.5px;color:#64748b;display:flex;align-items:center;gap:8px;">
-                  <i class="fa-solid fa-headset" style="color:#ea580c;font-size:16px;"></i>
-                  <span>Hotline ưu tiên 24/7: <strong style="color:var(--mo-primary);font-size:15px;">0901.888.789</strong> (Khảo sát miễn phí)</span>
-                </div>
+                <a href="{{ route('quote.page') }}" class="btn-mo-orange" style="padding:10px 20px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+                  <i class="fa-solid fa-file-invoice-dollar"></i> Gửi Yêu Cầu Báo Giá
+                </a>
               </div>
             </div>
           @endforelse

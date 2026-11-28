@@ -47,6 +47,19 @@ class NotificationService
     ];
 
     /**
+     * Ma trận danh mục thông báo được phép hiển thị trên chuông theo đúng thẩm quyền từng Role.
+     *
+     * @var array<string, list<string>>
+     */
+    private const ALLOWED_CATEGORIES_BY_ROLE = [
+        UserRole::ADMIN->value            => ['lead', 'building', 'unit', 'tenant', 'staff', 'assignment', 'mail', 'system'],
+        UserRole::PROPERTY_MANAGER->value => ['contract', 'ticket', 'unit', 'building', 'assignment', 'system'],
+        UserRole::SALES->value            => ['lead', 'contract', 'unit', 'building', 'assignment', 'tenant', 'system'],
+        UserRole::ACCOUNTANT->value       => ['billing', 'contract', 'tenant', 'assignment', 'system'],
+        UserRole::TENANT->value           => ['billing', 'ticket', 'contract', 'system'],
+    ];
+
+    /**
      * Ghi nhận một thông báo mới vào CSDL (bọc try-catch an toàn để không làm gián đoạn nghiệp vụ chính).
      */
     public function push(array $payload): ?SystemNotification
@@ -167,13 +180,24 @@ class NotificationService
 
         $items = [];
 
-        // 1. Thông báo sự kiện lưu bền vững trong DB (system_notifications)
+        // 1. Thông báo sự kiện lưu bền vững trong DB (system_notifications), lọc chặt theo category & route từng Role
+        $allowedCategories = self::ALLOWED_CATEGORIES_BY_ROLE[$role] ?? ['system'];
         if (Schema::hasTable('system_notifications')) {
             $dbNotifs = SystemNotification::query()
                 ->whereIn('target_role', [$role, 'all'])
+                ->whereIn('category', $allowedCategories)
                 ->where(function ($q) use ($user) {
                     $q->whereNull('target_user_id')
                       ->orWhere('target_user_id', (string) $user->id);
+                })
+                ->when($role === UserRole::ADMIN->value, function ($q) {
+                    $q->where(function ($sub) {
+                        $sub->whereNull('action_url')
+                            ->orWhere(function ($u) {
+                                $u->where('action_url', 'not like', '%/contracts%')
+                                  ->where('action_url', 'not like', '%/tickets%');
+                            });
+                    });
                 })
                 ->when(
                     in_array($role, [UserRole::PROPERTY_MANAGER->value, UserRole::SALES->value, UserRole::ACCOUNTANT->value], true),
@@ -240,20 +264,11 @@ class NotificationService
         try {
             if ($role === UserRole::ADMIN->value) {
                 return [
-                    'total_buildings'     => Schema::hasTable('buildings') ? Building::count() : 0,
-                    'pending_contracts'   => Schema::hasTable('contracts')
-                        ? Contract::whereIn('status', [ContractStatus::DRAFT, ContractStatus::RESERVED])->count()
-                        : 0,
-                    'pending_leads'       => Schema::hasTable('leads')
+                    'total_buildings' => Schema::hasTable('buildings') ? Building::count() : 0,
+                    'pending_leads'   => Schema::hasTable('leads')
                         ? Lead::where(fn ($q) => $q->whereNull('assigned_sales_id')->orWhere('status', LeadStatus::PENDING_ASSIGN))->count()
                         : 0,
-                    'total_tenants'       => Schema::hasTable('tenants') ? Tenant::count() : 0,
-                    'open_tickets'        => Schema::hasTable('tickets')
-                        ? Ticket::whereIn('status', [TicketStatus::NEW, TicketStatus::IN_PROGRESS, TicketStatus::ON_HOLD])->count()
-                        : 0,
-                    'pending_debit_notes' => Schema::hasTable('debitnotes')
-                        ? DebitNote::whereIn('status', [DebitNoteStatus::ISSUED, DebitNoteStatus::PARTIALLY_PAID, DebitNoteStatus::OVERDUE])->count()
-                        : 0,
+                    'total_tenants'   => Schema::hasTable('tenants') ? Tenant::count() : 0,
                 ];
             }
 
@@ -495,7 +510,7 @@ class NotificationService
         }
 
         // Các role nội bộ BMS:
-        if (in_array($role, [UserRole::ADMIN->value, UserRole::PROPERTY_MANAGER->value], true) && Schema::hasTable('tickets')) {
+        if ($role === UserRole::PROPERTY_MANAGER->value && Schema::hasTable('tickets')) {
             $tickets = Ticket::with('building')
                 ->when($role === UserRole::PROPERTY_MANAGER->value, fn ($q) => $q->whereIn('building_id', $buildingIds ?: ['__none__']))
                 ->whereIn('status', [TicketStatus::NEW, TicketStatus::IN_PROGRESS, TicketStatus::ON_HOLD])
@@ -521,7 +536,7 @@ class NotificationService
             }
         }
 
-        if (in_array($role, [UserRole::ADMIN->value, UserRole::ACCOUNTANT->value], true) && Schema::hasTable('debitnotes')) {
+        if ($role === UserRole::ACCOUNTANT->value && Schema::hasTable('debitnotes')) {
             $notes = DebitNote::with('tenant')
                 ->when($role === UserRole::ACCOUNTANT->value, fn ($q) => $q->whereIn('building_id', $buildingIds ?: ['__none__']))
                 ->whereIn('status', [DebitNoteStatus::OVERDUE, DebitNoteStatus::ISSUED, DebitNoteStatus::PARTIALLY_PAID])
@@ -549,8 +564,10 @@ class NotificationService
 
         if (in_array($role, [UserRole::ADMIN->value, UserRole::SALES->value], true) && Schema::hasTable('leads')) {
             $leads = Lead::with('building')
-                ->when($role === UserRole::SALES->value, fn ($q) => $q->where('assigned_sales_id', $user->id))
-                ->whereIn('status', [LeadStatus::PENDING_ASSIGN, LeadStatus::NEW, LeadStatus::NEGOTIATING])
+                ->when($role === UserRole::ADMIN->value, function ($q) {
+                    $q->where(fn ($sub) => $sub->whereNull('assigned_sales_id')->orWhere('status', LeadStatus::PENDING_ASSIGN));
+                })
+                ->when($role === UserRole::SALES->value, fn ($q) => $q->where('assigned_sales_id', $user->id)->whereIn('status', [LeadStatus::NEW, LeadStatus::NEGOTIATING]))
                 ->latest()
                 ->take(3)
                 ->get();
@@ -573,7 +590,7 @@ class NotificationService
             }
         }
 
-        if (in_array($role, [UserRole::ADMIN->value, UserRole::PROPERTY_MANAGER->value, UserRole::SALES->value], true) && Schema::hasTable('contracts')) {
+        if (in_array($role, [UserRole::PROPERTY_MANAGER->value, UserRole::SALES->value], true) && Schema::hasTable('contracts')) {
             $alertContracts = Contract::with(['building', 'tenant'])
                 ->when($role === UserRole::PROPERTY_MANAGER->value, fn ($q) => $q->whereIn('building_id', $buildingIds ?: ['__none__']))
                 ->when($role === UserRole::SALES->value, fn ($q) => $q->where('created_by_sales_id', $user->id))
@@ -692,8 +709,14 @@ class NotificationService
             'tenant'           => $role === UserRole::ACCOUNTANT->value ? '/accountant/tenants' : '/admin/tenants',
             'ticket'           => $role === UserRole::PROPERTY_MANAGER->value ? '/pm/tickets' : '/admin/tickets',
             'billing'          => $role === UserRole::ACCOUNTANT->value ? '/accountant/billing' : ($role === UserRole::PROPERTY_MANAGER->value ? '/pm/utilities' : '/admin/billing'),
-            'staff', 'assignment' => '/admin/staff',
-            'mail'             => '/admin/mail-settings',
+            'staff'               => '/admin/staff',
+            'assignment'          => match ($role) {
+                UserRole::PROPERTY_MANAGER->value => '/pm/buildings',
+                UserRole::SALES->value            => '/sales/available-units',
+                UserRole::ACCOUNTANT->value       => '/accountant/billing',
+                default                           => '/admin/staff',
+            },
+            'mail'                => '/admin/mail-settings',
             default            => "{$prefix}/dashboard",
         };
     }

@@ -162,7 +162,22 @@ class ContractPrintAndDraftingTest extends TestCase
      */
     public function test_print_contract_page_renders_successfully(): void
     {
-        $response = $this->actingAs($this->admin, 'admin')->get("/admin/contracts/{$this->contract->id}/print");
+        $pm = \App\Models\PropertyManager::create([
+            'employee_code' => 'PM-PRINT-01',
+            'full_name' => 'Đỗ Minh Quản Lý',
+            'email' => 'pm.print@office.vn',
+            'phone' => '0912345679',
+            'password' => 'secret123',
+            'status' => 'ACTIVE',
+        ]);
+
+        // Admin bị chặn truy cập route In hợp đồng
+        $this->actingAs($this->admin, 'admin')
+            ->get("/admin/contracts/{$this->contract->id}/print")
+            ->assertRedirect(route('admin.dashboard'));
+
+        // Ban Quản Lý (PM) truy cập thành công
+        $response = $this->actingAs($pm, 'property_manager')->get("/admin/contracts/{$this->contract->id}/print");
 
         $response->assertStatus(200);
         $response->assertSee('HỢP ĐỒNG THUÊ VĂN PHÒNG');

@@ -14,35 +14,41 @@
             <p><i class="fa-solid fa-location-dot" style="color:#ea580c;"></i> Văn phòng TP.HCM: 65 Huỳnh Thúc Kháng, Bến Nghé, Quận 1, TP.HCM</p>
           </div>
 
+          @php
+            $footerLocations = $headerLocations ?? [];
+            $footerTopDistricts = $footerLocations['top_districts'] ?? [];
+          @endphp
           <div class="mo-footer-col">
-            <h4>Khu Vực & Tỉnh Thành</h4>
+            <h4>Khu Vực Nổi Bật</h4>
             <ul>
-              <li><a href="{{ route('home', ['province' => '1']) }}" onclick="return handleHeaderFilter(event, 'province', '1', '{{ route('home', ['province' => '1']) }}')">Văn phòng Hà Nội (Ba Đình, Cầu Giấy)</a></li>
-              <li><a href="{{ route('home', ['province' => '79']) }}" onclick="return handleHeaderFilter(event, 'province', '79', '{{ route('home', ['province' => '79']) }}')">Văn phòng TP.HCM (Quận 1, Quận 3)</a></li>
-              <li><a href="{{ route('home', ['province' => '75']) }}" onclick="return handleHeaderFilter(event, 'province', '75', '{{ route('home', ['province' => '75']) }}')">Văn phòng Đồng Nai (Biên Hòa)</a></li>
-              <li><a href="{{ route('home', ['province' => '48']) }}" onclick="return handleHeaderFilter(event, 'province', '48', '{{ route('home', ['province' => '48']) }}')">Văn phòng Đà Nẵng (Hải Châu)</a></li>
-              <li><a href="{{ route('home', ['district' => 'Bình Thạnh']) }}" onclick="return handleHeaderFilter(event, 'district', 'Bình Thạnh', '{{ route('home', ['district' => 'Bình Thạnh']) }}')">Cho thuê văn phòng Bình Thạnh</a></li>
+              @forelse($footerTopDistricts as $td)
+                <li>
+                  <a href="{{ route('home', ['district' => $td['name']]) }}" onclick="return handleHeaderFilter(event, 'district', '{{ addslashes($td['name']) }}', '{{ route('home', ['district' => $td['name']]) }}')">
+                    Văn phòng {{ $td['name'] }}
+                  </a>
+                </li>
+              @empty
+                <li><a href="{{ route('home') }}" onclick="return handleHeaderFilter(event, 'reset', null, '{{ route('home') }}')">Tất cả tòa nhà văn phòng</a></li>
+              @endforelse
             </ul>
           </div>
 
           <div class="mo-footer-col">
-            <h4>Phân Loại Hạng & Giá</h4>
+            <h4>Phân Loại Hạng &amp; Giá</h4>
             <ul>
-              <li><a href="{{ route('home', ['grade' => 'A']) }}" onclick="return handleHeaderFilter(event, 'grade', 'A', '{{ route('home', ['grade' => 'A']) }}')">Tòa nhà văn phòng Hạng A (21 tòa)</a></li>
-              <li><a href="{{ route('home', ['grade' => 'B']) }}" onclick="return handleHeaderFilter(event, 'grade', 'B', '{{ route('home', ['grade' => 'B']) }}')">Tòa nhà văn phòng Hạng B (14 tòa)</a></li>
-              <li><a href="{{ route('home', ['grade' => 'C']) }}" onclick="return handleHeaderFilter(event, 'grade', 'C', '{{ route('home', ['grade' => 'C']) }}')">Văn phòng Hạng C & Tiêu chuẩn</a></li>
-              <li><a href="{{ route('home') }}" onclick="return handleHeaderFilter(event, 'reset', null, '{{ route('home') }}')">Tất cả tòa nhà toàn quốc</a></li>
-              <li><a href="{{ route('quote.page') }}">Bảng giá thuê văn phòng 2026</a></li>
+              <li><a href="{{ route('home', ['grade' => 'A']) }}" onclick="return handleHeaderFilter(event, 'grade', 'A', '{{ route('home', ['grade' => 'A']) }}')">Văn phòng Hạng A</a></li>
+              <li><a href="{{ route('home', ['grade' => 'B']) }}" onclick="return handleHeaderFilter(event, 'grade', 'B', '{{ route('home', ['grade' => 'B']) }}')">Văn phòng Hạng B</a></li>
+              <li><a href="{{ route('home', ['grade' => 'C']) }}" onclick="return handleHeaderFilter(event, 'grade', 'C', '{{ route('home', ['grade' => 'C']) }}')">Văn phòng Hạng C</a></li>
+              <li><a href="{{ route('home', ['price' => 'under500k']) }}" onclick="return handleHeaderFilter(event, 'price', 'under500k', '{{ route('home', ['price' => 'under500k']) }}')">Văn phòng giá dưới 500k/m²</a></li>
+              <li><a href="{{ route('home') }}" onclick="return handleHeaderFilter(event, 'reset', null, '{{ route('home') }}')">Tất cả tòa nhà</a></li>
             </ul>
           </div>
 
           <div class="mo-footer-col">
-            <h4>Hỗ Trợ & Dịch Vụ</h4>
+            <h4>Hỗ Trợ &amp; Dịch Vụ</h4>
             <ul>
-              <li><a href="#" onclick="openQuoteModal()">Tư vấn tìm văn phòng miễn phí</a></li>
-              <li><a href="#" onclick="openQuoteModal()">Đặt lịch khảo sát thực tế</a></li>
-              <li><a href="#" onclick="showPublicPage('page-home')">Bảng giá thuê văn phòng 2026</a></li>
-              <li><a href="#" onclick="openQuoteModal()">Quy trình thuê & Hợp đồng pháp lý</a></li>
+              <li><a href="{{ route('quote.page') }}">Đặt lịch khảo sát thực tế</a></li>
+              <li><a href="{{ route('home') }}">Tìm kiếm tòa nhà văn phòng</a></li>
             </ul>
           </div>
         </div>

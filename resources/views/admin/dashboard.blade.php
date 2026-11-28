@@ -1,6 +1,6 @@
 @extends('layouts.bms-master')
 
-@section('title', 'Tổng Quan Vận Hành Toàn Hệ Thống | Super Admin Portal')
+@section('title', 'Tổng Quan Vận Hành Toàn Hệ Thống | Admin Portal')
 @section('bms_tab', 'tab-admin-dashboard')
 @section('bms_role', 'admin')
 @section('breadcrumb', 'Tổng quan vận hành toàn hệ thống')

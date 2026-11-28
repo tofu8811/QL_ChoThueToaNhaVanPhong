@@ -81,7 +81,7 @@
 
   <!-- Bảng tóm tắt các Deal đang ở giai đoạn nước rút (Thương lượng & Chốt) -->
   <div class="filament-card" style="margin-top:20px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <div class="bms-card-head">
       <div>
         <h3 style="font-size:16px;font-weight:700;color:#0f172a;margin:0;display:flex;align-items:center;gap:8px;">
           <i class="fa-solid fa-trophy" style="color:#f59e0b;"></i> Deal Nước Rút Cần Đẩy Nhanh Trong Tháng (Đàm Phán & Chốt)
@@ -264,7 +264,7 @@
 
   <!-- Bảng Kanban Pipeline CRM (Chế độ xem Kanban) -->
   <div id="crm-kanban-view" style="display:none;margin-top:10px;">
-    <div style="display:grid;grid-template-columns:repeat(4, minmax(240px, 1fr));gap:14px;align-items:start;overflow-x:auto;padding-bottom:12px;">
+    <div class="bms-kanban-grid" style="overflow-x:auto;padding-bottom:12px;">
       <!-- 1. Mới (NEW) -->
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid #3b82f6;">
@@ -317,7 +317,7 @@
     <h3 style="font-size:16.5px;font-weight:800;margin:0 0 16px 0;color:#0f172a;">
       <i class="fa-solid fa-calculator" style="color:#2563eb;margin-right:6px;"></i> Thiết Lập Thông Số Thư Ngỏ LOI & Báo Giá (100% VNĐ)
     </h3>
-    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:20px;">
+    <div class="bms-quotes-grid">
       <div class="form-field">
         <label style="font-size:12px;font-weight:700;color:#334155;">Chọn Tòa Nhà Văn Phòng</label>
         <select id="calc-building" onchange="calculateQuickQuoteDetail()" class="filament-input" style="width:100%;">

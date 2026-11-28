@@ -264,27 +264,23 @@
 
   <!-- Main Content Area -->
   <div class="container">
-    <!-- Market Stats Strip (5 Cards from Real DB Data on 1 Row) -->
+    <!-- Market Highlights Strip (4 Value Proposition Cards on 1 Row) -->
     <div class="mo-stats-strip">
       <div class="mo-stat-item">
-        <span class="mo-stat-num">{{ number_format($stats['total_buildings'] ?: 39) }}+</span>
-        <span class="mo-stat-label">Tòa nhà văn phòng toàn quốc</span>
+        <span class="mo-stat-num">100% Miễn phí</span>
+        <span class="mo-stat-label">Tư vấn, khảo sát thực tế &amp; hỗ trợ đàm phán hợp đồng</span>
       </div>
       <div class="mo-stat-item">
-        <span class="mo-stat-num">{{ number_format($stats['total_area'] ?: 1068730, 0, ',', '.') }} m²</span>
-        <span class="mo-stat-label">Tổng diện tích khả dụng</span>
+        <span class="mo-stat-num">Báo giá nhanh chóng</span>
+        <span class="mo-stat-label">Nhận bảng so sánh chi tiết &amp; mặt bằng trống trong thời gian sớm nhất</span>
       </div>
       <div class="mo-stat-item">
-        <span class="mo-stat-num">{{ $stats['count_grade_a'] ?: 18 }} tòa</span>
-        <span class="mo-stat-label">Chuẩn Hạng A & Chứng chỉ Xanh</span>
+        <span class="mo-stat-num">Đa dạng phân khúc</span>
+        <span class="mo-stat-label">Văn phòng Hạng A, B, C</span>
       </div>
       <div class="mo-stat-item">
-        <span class="mo-stat-num">{{ $stats['total_provinces'] ?? 4 }} Khu vực</span>
-        <span class="mo-stat-label">Hà Nội, TP.HCM, Đồng Nai, Đà Nẵng</span>
-      </div>
-      <div class="mo-stat-item">
-        <span class="mo-stat-num">100%</span>
-        <span class="mo-stat-label">Miễn phí dịch vụ tư vấn khách thuê</span>
+        <span class="mo-stat-num">Khảo sát linh hoạt</span>
+        <span class="mo-stat-label">Chủ động đặt lịch xem văn phòng thực tế theo khung giờ doanh nghiệp.</span>
       </div>
     </div>
 
@@ -297,19 +293,19 @@
           <div class="mo-filter-list">
             <div class="mo-filter-item {{ $province === '1' ? 'active' : '' }}" style="cursor:pointer;" wire:click="setProvince('1')">
               <span><i class="fa-solid fa-city" style="color:#2563eb;"></i> Thủ Đô Hà Nội</span>
-              <span class="mo-filter-count">{{ $stats['count_hanoi'] ?: 10 }} tòa</span>
+              <span class="mo-filter-count">{{ $stats['count_hanoi'] ?? 0 }} tòa</span>
             </div>
             <div class="mo-filter-item {{ $province === '79' ? 'active' : '' }}" style="cursor:pointer;" wire:click="setProvince('79')">
               <span><i class="fa-solid fa-city" style="color:#ea580c;"></i> TP. Hồ Chí Minh</span>
-              <span class="mo-filter-count">{{ $stats['count_hcm'] ?: 22 }} tòa</span>
+              <span class="mo-filter-count">{{ $stats['count_hcm'] ?? 0 }} tòa</span>
             </div>
             <div class="mo-filter-item {{ $province === '75' ? 'active' : '' }}" style="cursor:pointer;" wire:click="setProvince('75')">
               <span><i class="fa-solid fa-industry" style="color:#10b981;"></i> Thành phố Đồng Nai</span>
-              <span class="mo-filter-count">{{ $stats['count_dongnai'] ?: 4 }} tòa</span>
+              <span class="mo-filter-count">{{ $stats['count_dongnai'] ?? 0 }} tòa</span>
             </div>
             <div class="mo-filter-item {{ $province === '48' ? 'active' : '' }}" style="cursor:pointer;" wire:click="setProvince('48')">
               <span><i class="fa-solid fa-water" style="color:#6366f1;"></i> Thành phố Đà Nẵng</span>
-              <span class="mo-filter-count">{{ $stats['count_danang'] ?: 3 }} tòa</span>
+              <span class="mo-filter-count">{{ $stats['count_danang'] ?? 0 }} tòa</span>
             </div>
           </div>
         </div>
@@ -320,47 +316,31 @@
           <div class="mo-filter-list">
             <div class="mo-filter-item {{ $grade === 'A' ? 'active' : '' }}" style="cursor:pointer;" wire:click="setGrade('A')">
               <span><i class="fa-solid fa-award" style="color:#f59e0b;"></i> Văn phòng Hạng A</span>
-              <span class="mo-filter-count">{{ $stats['count_grade_a'] ?: 21 }}</span>
+              <span class="mo-filter-count">{{ $stats['count_grade_a'] ?? 0 }}</span>
             </div>
             <div class="mo-filter-item {{ $grade === 'B' ? 'active' : '' }}" style="cursor:pointer;" wire:click="setGrade('B')">
               <span><i class="fa-solid fa-building" style="color:#3b82f6;"></i> Văn phòng Hạng B</span>
-              <span class="mo-filter-count">{{ $stats['count_grade_b'] ?: 14 }}</span>
+              <span class="mo-filter-count">{{ $stats['count_grade_b'] ?? 0 }}</span>
             </div>
             <div class="mo-filter-item {{ $grade === 'C' ? 'active' : '' }}" style="cursor:pointer;" wire:click="setGrade('C')">
               <span><i class="fa-regular fa-building" style="color:#10b981;"></i> Văn phòng Hạng C & Giá rẻ</span>
-              <span class="mo-filter-count">{{ $stats['count_grade_c'] ?: 4 }}</span>
+              <span class="mo-filter-count">{{ $stats['count_grade_c'] ?? 0 }}</span>
             </div>
           </div>
         </div>
 
-        <!-- Card 3: Quận / Khu vực nổi bật -->
+        <!-- Card 3: Quận / Khu vực nổi bật (Đếm động từ DB) -->
         <div class="mo-sidebar-card">
           <h3 class="mo-sidebar-title"><i class="fa-solid fa-location-crosshairs"></i> Quận & Địa Bàn Tiêu Biểu</h3>
           <div class="mo-filter-list">
-            <div class="mo-filter-item {{ $district === 'Quận 1' ? 'active' : '' }}" style="cursor:pointer;" wire:click="setDistrict('Quận 1')">
-              <span>Quận 1 (TP.HCM)</span>
-              <span class="mo-filter-count">{{ $stats['count_q1'] ?: 7 }} tòa</span>
-            </div>
-            <div class="mo-filter-item {{ $district === 'Quận Ba Đình' ? 'active' : '' }}" style="cursor:pointer;" wire:click="setDistrict('Quận Ba Đình')">
-              <span>Quận Ba Đình (Hà Nội)</span>
-              <span class="mo-filter-count">{{ $stats['count_badinh'] ?: 3 }} tòa</span>
-            </div>
-            <div class="mo-filter-item {{ $district === 'Quận Cầu Giấy' ? 'active' : '' }}" style="cursor:pointer;" wire:click="setDistrict('Quận Cầu Giấy')">
-              <span>Quận Cầu Giấy (Hà Nội)</span>
-              <span class="mo-filter-count">{{ $stats['count_caugiay'] ?: 2 }} tòa</span>
-            </div>
-            <div class="mo-filter-item {{ $district === 'Quận 3' ? 'active' : '' }}" style="cursor:pointer;" wire:click="setDistrict('Quận 3')">
-              <span>Quận 3 (TP.HCM)</span>
-              <span class="mo-filter-count">{{ $stats['count_q3'] ?: 3 }} tòa</span>
-            </div>
-            <div class="mo-filter-item {{ $district === 'Thành phố Biên Hòa' ? 'active' : '' }}" style="cursor:pointer;" wire:click="setDistrict('Thành phố Biên Hòa')">
-              <span>TP. Biên Hòa (Đồng Nai)</span>
-              <span class="mo-filter-count">{{ $stats['count_bienhoa'] ?: 4 }} tòa</span>
-            </div>
-            <div class="mo-filter-item {{ $district === 'Quận Hải Châu' ? 'active' : '' }}" style="cursor:pointer;" wire:click="setDistrict('Quận Hải Châu')">
-              <span>Quận Hải Châu (Đà Nẵng)</span>
-              <span class="mo-filter-count">{{ $stats['count_haichau'] ?: 3 }} tòa</span>
-            </div>
+            @forelse($stats['top_districts'] ?? [] as $td)
+              <div class="mo-filter-item {{ $district === $td['name'] ? 'active' : '' }}" style="cursor:pointer;" wire:click="setDistrict('{{ $td['name'] }}')">
+                <span>{{ $td['name'] }}@if(!empty($td['short_province'])) ({{ $td['short_province'] }})@endif</span>
+                <span class="mo-filter-count">{{ $td['count'] }} tòa</span>
+              </div>
+            @empty
+              <div style="font-size:13px;color:#64748b;padding:8px 0;">Chưa có dữ liệu khu vực.</div>
+            @endforelse
           </div>
         </div>
 
@@ -496,7 +476,7 @@
 
               <div class="mo-empty-lead-footer">
                 <button class="btn-mo-orange" type="button" wire:click="resetFilters" style="background:#f1f5f9;color:#334155;box-shadow:none;border:1px solid #cbd5e1;">
-                  <i class="fa-solid fa-rotate-left"></i> Xem tất cả tòa nhà toàn quốc ({{ $stats['total_buildings'] ?? 39 }}+ tòa)
+                  <i class="fa-solid fa-rotate-left"></i> Xem tất cả tòa nhà ({{ $stats['total_buildings'] ?? 0 }} tòa)
                 </button>
                 <div style="font-size:13.5px;color:#64748b;display:flex;align-items:center;gap:8px;">
                   <i class="fa-solid fa-headset" style="color:#ea580c;font-size:16px;"></i>

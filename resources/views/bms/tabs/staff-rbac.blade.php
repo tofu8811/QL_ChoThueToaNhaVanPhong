@@ -506,19 +506,34 @@
 <!-- SUBPANEL 5: PHÂN CÔNG TÒA NHÀ -->
             <div id="subpanel-staff-assignments" class="staff-subpanel" style="display:none;">
               <!-- Card chọn tòa nhà -->
-              <div class="filament-card" style="margin-bottom: 20px; background: linear-gradient(135deg, #f8fafc, #eff6ff); border: 1px solid #bfdbfe;">
+              <div class="filament-card" style="margin-bottom: 20px; background: linear-gradient(135deg, #f8fafc, #eff6ff); border: 1px solid #bfdbfe; position: relative; z-index: 30; overflow: visible;">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
-                  <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-                    <div style="width:44px; height:44px; border-radius:10px; background:#2563eb; color:#fff; display:flex; align-items:center; justify-content:center; font-size:20px;">
+                  <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap; flex:1; min-width:280px;">
+                    <div style="width:44px; height:44px; border-radius:10px; background:#2563eb; color:#fff; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">
                       <i class="fa-solid fa-city"></i>
                     </div>
-                    <div>
+                    <div style="flex:1; min-width:260px; max-width:520px;">
                       <label style="display:block; font-size:12px; font-weight:700; color:#1e40af; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">
                         Chọn Tòa Nhà Để Phân Công Nhân Sự
                       </label>
-                      <select id="select-assignment-building" class="form-control" style="min-width:320px; height:42px; font-weight:700; font-size:14px; color:#0f3361; border:2px solid #93c5fd; border-radius:8px;" onchange="onBuildingAssignmentChange(this.value)">
-                        <option value="">-- Đang tải danh sách tòa nhà... --</option>
-                      </select>
+                      <div id="assignment-building-picker" style="position:relative; width:100%;">
+                        <select id="select-assignment-building" style="display:none;" onchange="onBuildingAssignmentChange(this.value)">
+                          <option value="">-- Đang tải danh sách tòa nhà... --</option>
+                        </select>
+                        <button type="button" id="assignment-building-trigger" onclick="toggleAssignmentBuildingDropdown(event)" style="width:100%; height:42px; padding:0 14px; background:#fff; border:2px solid #93c5fd; border-radius:8px; display:flex; align-items:center; justify-content:space-between; gap:10px; font-weight:700; font-size:14px; color:#0f3361; cursor:pointer; text-align:left;">
+                          <span id="assignment-building-trigger-label" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">-- Đang tải danh sách tòa nhà... --</span>
+                          <i id="assignment-building-chevron" class="fa-solid fa-chevron-down" style="font-size:12px; color:#2563eb; transition:transform 0.15s ease; flex-shrink:0;"></i>
+                        </button>
+                        <div id="assignment-building-dropdown" style="display:none; position:absolute; top:calc(100% + 6px); left:0; width:100%; background:#fff; border:1.5px solid #93c5fd; border-radius:10px; box-shadow:0 14px 30px -6px rgba(15,23,42,0.18); z-index:250; overflow:hidden;">
+                          <div style="padding:10px; border-bottom:1px solid #e2e8f0; background:#f8fafc;">
+                            <div style="position:relative; display:flex; align-items:center;">
+                              <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:11px; color:#64748b; font-size:13px; pointer-events:none;"></i>
+                              <input type="text" id="assignment-building-search" placeholder="Gõ tên, mã tòa nhà hoặc quận để tìm..." autocomplete="off" oninput="filterAssignmentBuildingOptions(this.value)" onclick="event.stopPropagation()" onkeydown="if(event.key==='Escape'){closeAssignmentBuildingDropdown();}" style="width:100%; height:36px; padding:0 12px 0 32px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; color:#0f172a; outline:none; background:#fff;">
+                            </div>
+                          </div>
+                          <div id="assignment-building-options" style="max-height:280px; overflow-y:auto; padding:6px;"></div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                   <div style="display:flex; gap:10px;">
@@ -561,7 +576,7 @@
                         <th>Họ Và Tên</th>
                         <th>Email / Điện Thoại</th>
                         <th>Hạn Mức Leads</th>
-                        <th>Trạng Thái Gán</th>
+                        <th>Trạng Thái</th>
                         <th>Thời Điểm Phân Công</th>
                         <th style="text-align: right;">Hành Động</th>
                       </tr>
@@ -597,7 +612,7 @@
                         <th>Họ Và Tên</th>
                         <th>Hotline Khẩn Cấp</th>
                         <th>Bộ Phận Chuyên Trách</th>
-                        <th>Vai Trò BQL</th>
+                        <th>Trạng Thái</th>
                         <th>Thời Điểm Phân Công</th>
                         <th style="text-align: right;">Hành Động</th>
                       </tr>

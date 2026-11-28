@@ -131,6 +131,14 @@ class PropertyManagerService
 
             $pm->plain_password = $plainPassword;
 
+            $notif = app(NotificationService::class);
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'success', 'Nhân sự BQL', "Tạo tài khoản Ban Quản Lý: {$pm->full_name}", "{$pm->employee_code} • {$pm->email}", null, '/admin/staff');
+            $notif->notifyUser(\App\Enums\UserRole::PROPERTY_MANAGER->value, (string) $pm->id, 'staff', 'success', 'Chào mừng BQL', 'Tài khoản Ban Quản Lý của bạn đã sẵn sàng', $pm->email, null, '/pm/dashboard');
+
+            $notif = app(NotificationService::class);
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'info', 'Cập nhật BQL', "Cập nhật Ban Quản Lý: {$pm->full_name}", "Trạng thái: {$pm->status}", null, '/admin/staff');
+            $notif->notifyUser(\App\Enums\UserRole::PROPERTY_MANAGER->value, (string) $pm->id, 'staff', 'info', 'Hồ sơ BQL', 'Thông tin & phạm vi phụ trách của bạn vừa được cập nhật', "Trạng thái: {$pm->status}", null, '/pm/dashboard');
+
             return $pm->load(['buildings']);
         });
     }
@@ -222,6 +230,10 @@ class PropertyManagerService
                 $pm->buildings()->sync($syncData);
             }
 
+            $notif = app(NotificationService::class);
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'info', 'Cập nhật BQL', "Cập nhật Ban Quản Lý: {$pm->full_name}", "Trạng thái: {$pm->status}", null, '/admin/staff');
+            $notif->notifyUser(\App\Enums\UserRole::PROPERTY_MANAGER->value, (string) $pm->id, 'staff', 'info', 'Hồ sơ BQL', 'Thông tin & phạm vi phụ trách của bạn vừa được cập nhật', "Trạng thái: {$pm->status}", null, '/pm/dashboard');
+
             return $pm->load(['buildings']);
         });
     }
@@ -235,8 +247,14 @@ class PropertyManagerService
     public function deletePropertyManager(string $id): bool
     {
         $pm = PropertyManager::findOrFail($id);
+        $name = $pm->full_name;
+        $email = $pm->email;
+        $deleted = (bool) $pm->delete();
+        if ($deleted) {
+            app(NotificationService::class)->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'warning', 'Xóa BQL', "Đã xóa tài khoản Ban Quản Lý: {$name}", $email, null, '/admin/staff');
+        }
 
-        return (bool) $pm->delete();
+        return $deleted;
     }
 
     /**
@@ -272,6 +290,10 @@ class PropertyManagerService
                     isReset: true
                 ))->afterCommit()
             );
+
+            $notif = app(NotificationService::class);
+            $notif->notifyUser(\App\Enums\UserRole::PROPERTY_MANAGER->value, (string) $pm->id, 'staff', 'warning', 'Cấp lại mật khẩu', 'Mật khẩu tài khoản BQL của bạn vừa được cấp lại', 'Vui lòng đổi lại mật khẩu sau khi đăng nhập', null, '/pm/dashboard');
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'info', 'Bảo mật nhân sự', "Đã cấp lại mật khẩu cho BQL: {$pm->full_name}", $pm->email, null, '/admin/staff');
 
             return $newPassword;
         });

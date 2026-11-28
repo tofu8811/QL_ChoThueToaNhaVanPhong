@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Exceptions\BusinessException;
 use App\Helpers\PasswordHelper;
+use App\Livewire\Concerns\HasUnifiedNotifications;
 use App\Models\Tenant;
 use App\Services\TenantService;
 use Illuminate\Support\Facades\Auth;
@@ -18,7 +19,7 @@ use Livewire\WithPagination;
  */
 class TenantManager extends Component
 {
-    use WithPagination, WithFileUploads;
+    use WithPagination, WithFileUploads, HasUnifiedNotifications;
 
     // Bộ lọc & Tìm kiếm
     public string $searchKeyword = '';
@@ -172,7 +173,7 @@ class TenantManager extends Component
                 if ($this->licenseFile) {
                     $tenantService->uploadBusinessLicense($tenant, $this->licenseFile);
                 }
-                $this->flashMessage = "Cập nhật hồ sơ doanh nghiệp {$tenant->company_name} thành công!";
+                $msg = "Cập nhật hồ sơ doanh nghiệp {$tenant->company_name} thành công!";
             } else {
                 $data['tenant_code'] = $this->tenant_code;
                 $data['password'] = !empty(trim($this->password)) ? trim($this->password) : PasswordHelper::DEFAULT_PASSWORD;
@@ -180,15 +181,14 @@ class TenantManager extends Component
                 if ($this->licenseFile) {
                     $tenantService->uploadBusinessLicense($tenant, $this->licenseFile);
                 }
-                $this->flashMessage = "Thêm mới khách thuê {$tenant->company_name} ({$tenant->tenant_code}) thành công!";
+                $msg = "Thêm mới khách thuê {$tenant->company_name} ({$tenant->tenant_code}) thành công!";
             }
 
             $this->licenseFile = null;
-            $this->flashType = 'success';
+            $this->setUnifiedFlash($msg, 'success', 'Hồ sơ khách thuê');
             $this->closeFormModal();
         } catch (\Throwable $e) {
-            $this->flashMessage = 'Lỗi lưu thông tin khách thuê: ' . $e->getMessage();
-            $this->flashType = 'danger';
+            $this->setUnifiedFlash('Lỗi lưu thông tin khách thuê: ' . $e->getMessage(), 'danger', 'Lỗi khách thuê');
         }
     }
 
@@ -238,11 +238,9 @@ class TenantManager extends Component
             $this->selectedTenant = $this->selectedTenant->fresh();
             $this->licenseDownloadUrl = $tenantService->getLicenseDownloadUrl($this->selectedTenant);
             $this->licenseFile = null;
-            $this->flashMessage = "Tải lên Giấy phép ĐKKD cho doanh nghiệp {$this->selectedTenant->company_name} thành công!";
-            $this->flashType = 'success';
+            $this->setUnifiedFlash("Tải lên Giấy phép ĐKKD cho doanh nghiệp {$this->selectedTenant->company_name} thành công!", 'success', 'Giấy phép ĐKKD');
         } catch (\Throwable $e) {
-            $this->flashMessage = 'Lỗi tải file ĐKKD: ' . $e->getMessage();
-            $this->flashType = 'danger';
+            $this->setUnifiedFlash('Lỗi tải file ĐKKD: ' . $e->getMessage(), 'danger', 'Lỗi tải file');
         }
     }
 
@@ -266,11 +264,9 @@ class TenantManager extends Component
             $tenant = Tenant::findOrFail($id);
             $tenantService->deactivateTenant($tenant);
 
-            $this->flashMessage = "Đã vô hiệu hóa tài khoản doanh nghiệp {$tenant->company_name}!";
-            $this->flashType = 'success';
+            $this->setUnifiedFlash("Đã vô hiệu hóa tài khoản doanh nghiệp {$tenant->company_name}!", 'success', 'Khóa khách thuê');
         } catch (\Throwable $e) {
-            $this->flashMessage = 'Không thể khóa khách thuê: ' . $e->getMessage();
-            $this->flashType = 'danger';
+            $this->setUnifiedFlash('Không thể khóa khách thuê: ' . $e->getMessage(), 'danger', 'Không thể khóa');
         }
     }
 
@@ -281,11 +277,9 @@ class TenantManager extends Component
             $tenant = Tenant::findOrFail($id);
             $tenant->update(['status' => 'ACTIVE']);
 
-            $this->flashMessage = "Đã kích hoạt lại tài khoản doanh nghiệp {$tenant->company_name}!";
-            $this->flashType = 'success';
+            $this->setUnifiedFlash("Đã kích hoạt lại tài khoản doanh nghiệp {$tenant->company_name}!", 'success', 'Mở khóa khách thuê');
         } catch (\Throwable $e) {
-            $this->flashMessage = 'Lỗi: ' . $e->getMessage();
-            $this->flashType = 'danger';
+            $this->setUnifiedFlash('Lỗi: ' . $e->getMessage(), 'danger', 'Lỗi hệ thống');
         }
     }
 
@@ -308,11 +302,9 @@ class TenantManager extends Component
         try {
             $user = Auth::user();
             $this->generatedNewPassword = $tenantService->adminResetPassword($this->resetTenant, $user);
-            $this->flashMessage = "Đã cấp lại mật khẩu tạm thời thành công cho khách thuê [{$this->resetTenant->company_name}]!";
-            $this->flashType = 'success';
+            $this->setUnifiedFlash("Đã cấp lại mật khẩu tạm thời thành công cho khách thuê [{$this->resetTenant->company_name}]!", 'success', 'Cấp lại mật khẩu');
         } catch (\Throwable $e) {
-            $this->flashMessage = 'Lỗi cấp lại mật khẩu: ' . $e->getMessage();
-            $this->flashType = 'danger';
+            $this->setUnifiedFlash('Lỗi cấp lại mật khẩu: ' . $e->getMessage(), 'danger', 'Lỗi cấp mật khẩu');
             $this->showResetModal = false;
         }
     }

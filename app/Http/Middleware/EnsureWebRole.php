@@ -20,6 +20,13 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsureWebRole
 {
     /**
+     * [HÀM CHA] Kiểm soát phân quyền trên các route Web SSR (/admin, /pm, /sales, /accountant, /tenant/portal).
+     * Trình tự gọi các hàm con bên trong:
+     *  1. $this->resolveWebUser($request): Tìm user từ Session Guard hoặc giải mã cookie auth_token.
+     *  2. Kiểm tra Super Admin bypass nếu $user instanceof Admin && $user->is_super_admin.
+     *  3. $this->resolveRoleFromModel($user): Ánh xạ instance Model về chuỗi vai trò chuẩn.
+     *  4. $this->redirectToAuthorizedPortal($userRole): Điều hướng về đúng portal nếu sai quyền.
+     *
      * @param Request $request
      * @param Closure $next
      * @param string ...$roles Danh sách các vai trò được phép (admin, pm, sales, accountant, tenant)
@@ -70,7 +77,8 @@ class EnsureWebRole
     }
 
     /**
-     * Phân giải người dùng từ session hoặc Cookie auth_token.
+     * [HÀM CON] Phân giải người dùng từ session hoặc Cookie auth_token (được gọi bởi hàm cha handle()).
+     * Quét 7 guard Session trước, nếu chưa có thì giải mã cookie auth_token qua Crypt + PersonalAccessToken::findToken().
      */
     protected function resolveWebUser(Request $request): mixed
     {
@@ -124,7 +132,7 @@ class EnsureWebRole
     }
 
     /**
-     * Xác định vai trò chuẩn dạng chuỗi từ Eloquent Model.
+     * [HÀM CON] Xác định vai trò chuẩn dạng chuỗi từ Eloquent Model (được gọi bởi hàm cha handle()).
      */
     protected function resolveRoleFromModel(mixed $user): ?string
     {
@@ -139,7 +147,7 @@ class EnsureWebRole
     }
 
     /**
-     * Chuyển hướng người dùng về đúng phân hệ được phép.
+     * [HÀM CON] Chuyển hướng người dùng về đúng phân hệ được phép khi truy cập nhầm URL vai trò khác (được gọi bởi handle()).
      */
     protected function redirectToAuthorizedPortal(string $role): Response
     {

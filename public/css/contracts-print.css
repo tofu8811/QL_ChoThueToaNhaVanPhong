@@ -1,0 +1,246 @@
+/* ==========================================================================
+           1. CẤU HÌNH KHỔ GIẤY IN A4 VECTOR TIÊU CHUẨN PHÁP LÝ VIỆT NAM
+           ========================================================================== */
+        @page {
+            size: A4 portrait;
+            margin: 20mm 15mm 20mm 20mm; /* Top Right Bottom Left theo Nghị định 30/2020/NĐ-CP */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 13.5pt;
+            line-height: 1.45;
+            color: #000000;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        /* Khung trang hiển thị preview trên màn hình */
+        .page-container {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 20px auto;
+            background: #ffffff;
+            padding: 20mm 15mm 20mm 20mm;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        /* ==========================================================================
+           2. THANH CÔNG CỤ XUẤT PDF / IN (ẨN KHI IN THỰC TẾ)
+           ========================================================================== */
+        .floating-action-bar {
+            position: fixed;
+            top: 16px;
+            right: 24px;
+            display: flex;
+            gap: 10px;
+            z-index: 99999;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            padding: 10px 16px;
+            border-radius: 50px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .btn-pdf {
+            background: #ea580c;
+            color: #ffffff;
+        }
+
+        .btn-pdf:hover {
+            background: #c2410c;
+            transform: translateY(-1px);
+        }
+
+        .btn-close {
+            background: #334155;
+            color: #f8fafc;
+        }
+
+        .btn-close:hover {
+            background: #475569;
+        }
+
+        /* ==========================================================================
+           3. NỘI DUNG VĂN BẢN HỢP ĐỒNG CHUẨN PHÁP LÝ
+           ========================================================================== */
+        .contract-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .republic-title {
+            font-size: 13pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .motto {
+            font-size: 13pt;
+            font-weight: bold;
+            margin-top: 3px;
+        }
+
+        .header-line {
+            width: 140px;
+            height: 1px;
+            background: #000000;
+            margin: 6px auto 18px auto;
+        }
+
+        .contract-title {
+            font-size: 17pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-top: 15px;
+            margin-bottom: 4px;
+        }
+
+        .contract-number {
+            font-size: 12pt;
+            font-style: italic;
+            margin-bottom: 15px;
+        }
+
+        .contract-intro {
+            font-style: italic;
+            text-align: justify;
+            margin-bottom: 16px;
+        }
+
+        .party-block {
+            margin-bottom: 16px;
+            text-align: justify;
+        }
+
+        .party-title {
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 13.5pt;
+            margin-bottom: 4px;
+            text-decoration: underline;
+        }
+
+        .party-row {
+            margin-bottom: 3px;
+        }
+
+        .section-title {
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-top: 16px;
+            margin-bottom: 6px;
+            font-size: 13.5pt;
+        }
+
+        .clause-p {
+            text-align: justify;
+            margin-bottom: 6px;
+            text-indent: 25px;
+        }
+
+        .clause-p-no-indent {
+            text-align: justify;
+            margin-bottom: 6px;
+        }
+
+        /* Bảng danh sách mặt bằng */
+        .contract-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0 14px 0;
+            font-size: 12.5pt;
+            page-break-inside: avoid;
+        }
+
+        .contract-table th,
+        .contract-table td {
+            border: 1px solid #000000;
+            padding: 6px 8px;
+            vertical-align: middle;
+        }
+
+        .contract-table th {
+            background-color: #f8fafc;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .font-bold { font-weight: bold; }
+
+        /* Chữ ký hai bên */
+        .signature-section {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            page-break-inside: avoid;
+        }
+
+        .sign-box {
+            width: 48%;
+            text-align: center;
+        }
+
+        .sign-role {
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 13pt;
+        }
+
+        .sign-note {
+            font-style: italic;
+            font-size: 11pt;
+            margin-top: 2px;
+            margin-bottom: 75px;
+        }
+
+        .sign-name {
+            font-weight: bold;
+            font-size: 13pt;
+        }
+
+        /* ==========================================================================
+           4. QUY TẮC KHI IN (MEDIA PRINT)
+           ========================================================================== */
+        @media print {
+            body {
+                background: #ffffff;
+            }
+
+            .floating-action-bar {
+                display: none !important;
+            }
+
+            .page-container {
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+        }

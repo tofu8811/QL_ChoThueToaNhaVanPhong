@@ -1,6 +1,8 @@
-﻿@extends('layouts.bms-master')
+@extends('layouts.bms-master')
 
 @section('title', 'Ký Duyệt Hợp Đồng & Bàn Giao Mặt Bằng | Ban Quản Lý (PM)')
+@section('bms_tab', 'tab-admin-contracts')
+@section('bms_role', 'pm')
 @section('breadcrumb', 'Ký duyệt hợp đồng & Bàn giao')
 
 @section('sidebar')
@@ -8,23 +10,5 @@
 @endsection
 
 @section('portal-content')
-  <style>
-    #tab-admin-contracts { display: block !important; }
-  </style>
-
   @include('bms.tabs.contracts')
 @endsection
-
-@push('scripts')
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    if (typeof switchFilamentTab === 'function') {
-      switchFilamentTab('tab-admin-contracts', null, false);
-    }
-    if (typeof handleRoleSwitch === 'function') {
-      window.currentUiRole = 'pm';
-    }
-  });
-</script>
-@endpush
-

@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Building;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -30,6 +31,9 @@ class AppServiceProvider extends ServiceProvider
         } catch (\Throwable $e) {
             // Fallback an toàn giữ nguyên cấu hình .env nếu có lỗi
         }
+
+        // Đăng ký Listener trung tâm để mọi Domain Event tự ghi vào bảng system_notifications theo đúng Role
+        Event::subscribe(\App\Listeners\RecordSystemNotificationSubscriber::class);
 
         // Share nationwide regional hubs data with portal views
         View::composer([

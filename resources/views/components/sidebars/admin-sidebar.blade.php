@@ -32,7 +32,7 @@
         <i class="fa-solid fa-building"></i>
         <span>Tài nguyên mặt bằng</span>
       </div>
-      <span class="filament-nav-badge" style="background:rgba(148,163,184,0.14);color:#cbd5e1;border:1px solid rgba(148,163,184,0.22);">{{ $stats['total_buildings'] ?? 22 }}</span>
+      <span id="sidebar-badge-buildings" class="filament-nav-badge" style="background:rgba(148,163,184,0.14);color:#cbd5e1;border:1px solid rgba(148,163,184,0.22);">{{ $stats['total_buildings'] ?? 22 }}</span>
     </a>
 
     <a href="{{ route('admin.contracts') }}" class="filament-link {{ request()->routeIs('admin.contracts') ? 'active' : '' }}">
@@ -40,6 +40,7 @@
         <i class="fa-solid fa-file-contract"></i>
         <span>Hợp đồng & Bàn giao</span>
       </div>
+      <span id="sidebar-badge-contracts" data-hide-zero="1" class="filament-nav-badge" style="background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);font-weight:700;{{ ($stats['pending_contracts'] ?? 0) > 0 ? '' : 'display:none;' }}" title="{{ $stats['pending_contracts'] ?? 0 }} hợp đồng mới chờ xử lý">{{ $stats['pending_contracts'] ?? 0 }}</span>
     </a>
 
     <a href="{{ route('admin.leads') }}" class="filament-link {{ request()->routeIs('admin.leads') ? 'active' : '' }}">
@@ -47,9 +48,7 @@
         <i class="fa-solid fa-filter-circle-dollar"></i>
         <span>Quản lý Leads CRM</span>
       </div>
-      @if(($stats['pending_leads'] ?? 0) > 0)
-        <span class="filament-nav-badge" style="background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);font-weight:700;" title="{{ $stats['pending_leads'] }} leads đang chờ phân bổ">{{ $stats['pending_leads'] }}</span>
-      @endif
+      <span id="sidebar-badge-leads" data-hide-zero="1" class="filament-nav-badge" style="background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);font-weight:700;{{ ($stats['pending_leads'] ?? 0) > 0 ? '' : 'display:none;' }}" title="{{ $stats['pending_leads'] ?? 0 }} leads đang chờ phân bổ">{{ $stats['pending_leads'] ?? 0 }}</span>
     </a>
 
     <a href="{{ route('admin.tenants') }}" class="filament-link {{ request()->routeIs('admin.tenants') ? 'active' : '' }}">
@@ -57,7 +56,7 @@
         <i class="fa-solid fa-building-user"></i>
         <span>Quản lý khách thuê</span>
       </div>
-      <span class="filament-nav-badge" style="background:rgba(56,189,248,0.14);color:#38bdf8;border:1px solid rgba(56,189,248,0.25);">{{ $stats['total_tenants'] ?? 10 }}</span>
+      <span id="sidebar-badge-tenants" class="filament-nav-badge" style="background:rgba(56,189,248,0.14);color:#38bdf8;border:1px solid rgba(56,189,248,0.25);">{{ $stats['total_tenants'] ?? 10 }}</span>
     </a>
 
     <a href="{{ route('admin.tickets') }}" class="filament-link {{ request()->routeIs('admin.tickets') ? 'active' : '' }}">
@@ -65,7 +64,7 @@
         <i class="fa-solid fa-screwdriver-wrench"></i>
         <span>Xử lý Ticket sự cố</span>
       </div>
-      <span class="filament-nav-badge" style="background:rgba(239,68,68,0.18);color:#f87171;border:1px solid rgba(239,68,68,0.3);">{{ $stats['open_tickets'] ?? 1 }}</span>
+      <span id="sidebar-badge-tickets" class="filament-nav-badge" style="background:rgba(239,68,68,0.18);color:#f87171;border:1px solid rgba(239,68,68,0.3);">{{ $stats['open_tickets'] ?? 1 }}</span>
     </a>
 
     <a href="{{ route('admin.billing') }}" class="filament-link {{ request()->routeIs('admin.billing') ? 'active' : '' }}">
@@ -73,6 +72,7 @@
         <i class="fa-solid fa-file-invoice-dollar"></i>
         <span>Kế toán & Công nợ</span>
       </div>
+      <span id="sidebar-badge-billing" data-hide-zero="1" class="filament-nav-badge" style="background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);font-weight:700;{{ ($stats['pending_debit_notes'] ?? 0) > 0 ? '' : 'display:none;' }}" title="{{ $stats['pending_debit_notes'] ?? 0 }} phiếu công nợ chờ thu / quá hạn">{{ $stats['pending_debit_notes'] ?? 0 }}</span>
     </a>
   </div>
 

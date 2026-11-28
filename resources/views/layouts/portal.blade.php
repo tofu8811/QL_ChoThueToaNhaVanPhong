@@ -18,20 +18,12 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
   <!-- Portal Stylesheet -->
-  @include('partials.styles')
+  <link rel="stylesheet" href="{{ asset('css/core.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/portal.css') }}">
   @livewireStyles
   @stack('styles')
   @vite('resources/js/app.js')
-  <script>
-    (function() {
-      try {
-        var t = localStorage.getItem('auth_token');
-        if (t && !document.cookie.includes('auth_token=')) {
-          document.cookie = 'auth_token=' + encodeURIComponent(t) + '; path=/; max-age=86400; SameSite=Lax';
-        }
-      } catch (e) {}
-    })();
-  </script>
+  <script src="{{ asset('js/guards/portal-cookie-sync.js') }}"></script>
 </head><body style="margin: 0 !important; padding: 0 !important;">
   @yield('content')
 

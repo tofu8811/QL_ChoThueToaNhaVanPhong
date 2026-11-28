@@ -87,6 +87,10 @@ class AdminUserService
 
             $admin->plain_password = $plainPassword;
 
+            $notif = app(NotificationService::class);
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'success', 'Nhân sự mới', "Tạo tài khoản Quản trị viên: {$admin->full_name}", $admin->email, null, '/admin/staff');
+            $notif->notifyUser(\App\Enums\UserRole::ADMIN->value, (string) $admin->id, 'staff', 'success', 'Chào mừng', 'Tài khoản Quản trị viên của bạn đã được kích hoạt', $admin->email, null, '/admin/dashboard');
+
             return $admin;
         });
     }
@@ -173,6 +177,10 @@ class AdminUserService
 
         $admin->update($updateData);
 
+        $notif = app(NotificationService::class);
+        $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'info', 'Cập nhật nhân sự', "Cập nhật Quản trị viên: {$admin->full_name}", "Trạng thái: {$admin->status}", null, '/admin/staff');
+        $notif->notifyUser(\App\Enums\UserRole::ADMIN->value, (string) $admin->id, 'staff', 'info', 'Hồ sơ cá nhân', 'Thông tin tài khoản Quản trị viên của bạn vừa được cập nhật', "Trạng thái: {$admin->status}", null, '/admin/dashboard');
+
         return $admin;
     }
 
@@ -205,7 +213,14 @@ class AdminUserService
             }
         }
 
-        return (bool) $admin->delete();
+        $adminName = $admin->full_name;
+        $adminEmail = $admin->email;
+        $deleted = (bool) $admin->delete();
+        if ($deleted) {
+            app(NotificationService::class)->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'warning', 'Xóa nhân sự', "Đã xóa tài khoản Quản trị viên: {$adminName}", $adminEmail, null, '/admin/staff');
+        }
+
+        return $deleted;
     }
 
     /**
@@ -237,6 +252,10 @@ class AdminUserService
                     isReset: true
                 ))->afterCommit()
             );
+
+            $notif = app(NotificationService::class);
+            $notif->notifyUser(\App\Enums\UserRole::ADMIN->value, (string) $admin->id, 'staff', 'warning', 'Cấp lại mật khẩu', 'Mật khẩu tài khoản Quản trị viên vừa được cấp lại', 'Vui lòng đổi lại mật khẩu sau khi đăng nhập', null, '/admin/dashboard');
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'info', 'Bảo mật nhân sự', "Đã cấp lại mật khẩu cho Admin: {$admin->full_name}", $admin->email, null, '/admin/staff');
 
             return $newPassword;
         });

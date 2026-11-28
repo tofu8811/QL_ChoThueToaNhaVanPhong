@@ -147,6 +147,11 @@ class PortalWebController extends Controller
             return redirect('/');
         }
 
+        $user = $request->attributes->get('current_web_user') ?? auth('sanctum')->user() ?? auth()->user();
+        if ($user instanceof \App\Models\Accountant) {
+            $contractService->getContractDetail($id, $user);
+        }
+
         $data = $contractService->getContractPrintData($id);
         return view('contracts.print-template', $data);
     }
@@ -194,7 +199,16 @@ class PortalWebController extends Controller
             $tenantId = $demoTenant?->id;
         }
 
-        return view('tenant.portal', ['tenantId' => $tenantId]);
+        $tenantModel = $tenantId ? \App\Models\Tenant::find($tenantId) : null;
+        $notifFeed = $tenantModel
+            ? app(\App\Services\NotificationService::class)->getFeedForUser($tenantModel)
+            : ['items' => [], 'unread_count' => 0];
+
+        return view('tenant.portal', [
+            'tenantId'                => $tenantId,
+            'notifications'           => $notifFeed['items'],
+            'notificationUnreadCount' => $notifFeed['unread_count'],
+        ]);
     }
 
     /**

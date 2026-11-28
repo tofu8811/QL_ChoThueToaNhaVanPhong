@@ -32,7 +32,7 @@
         <i class="fa-solid fa-filter-circle-dollar"></i>
         <span>Quản lý Leads Khách hàng</span>
       </div>
-      <span class="filament-nav-badge" style="background:rgba(245,158,11,0.16);color:#fbbf24;border:1px solid rgba(245,158,11,0.3);">{{ $activeLeadsCount ?? (count($leads ?? []) ?: 3) }}</span>
+      <span id="sidebar-badge-leads" class="filament-nav-badge" style="background:rgba(245,158,11,0.16);color:#fbbf24;border:1px solid rgba(245,158,11,0.3);">{{ $activeLeadsCount ?? (count($leads ?? []) ?: 3) }}</span>
     </a>
 
     <a href="{{ route('sales.quotes') }}" class="filament-link {{ request()->routeIs('sales.quotes') ? 'active' : '' }}">
@@ -47,6 +47,7 @@
         <i class="fa-solid fa-file-signature"></i>
         <span>Hợp đồng & Lập HĐ dự thảo</span>
       </div>
+      <span id="sidebar-badge-contracts" data-hide-zero="1" class="filament-nav-badge" style="background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);font-weight:700;{{ ($stats['pending_contracts'] ?? 0) > 0 ? '' : 'display:none;' }}" title="{{ $stats['pending_contracts'] ?? 0 }} hợp đồng mới chờ xử lý">{{ $stats['pending_contracts'] ?? 0 }}</span>
     </a>
 
     <a href="{{ route('sales.available-units') }}" class="filament-link {{ request()->routeIs('sales.available-units') ? 'active' : '' }}">
@@ -54,6 +55,7 @@
         <i class="fa-solid fa-city"></i>
         <span>Mặt bằng trống chào thuê</span>
       </div>
+      <span id="sidebar-badge-units" data-hide-zero="1" class="filament-nav-badge" style="background:rgba(148,163,184,0.14);color:#cbd5e1;border:1px solid rgba(148,163,184,0.22);{{ ($stats['available_units'] ?? 0) > 0 ? '' : 'display:none;' }}">{{ $stats['available_units'] ?? 0 }}</span>
     </a>
   </div>
 

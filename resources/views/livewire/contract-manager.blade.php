@@ -114,6 +114,7 @@
                     @forelse($contracts as $c)
                         @php
                             $stVal = is_object($c->status) ? ($c->status->value ?? 'DRAFT') : $c->status;
+                            $stLabel = \App\Enums\ContractStatus::tryFrom((string) $stVal)?->label() ?? $stVal;
                             $badgeClass = match($stVal) {
                                 'ACTIVE' => 'success',
                                 'RESERVED' => 'info',
@@ -157,7 +158,7 @@
                             </td>
                             <td style="padding:14px 16px;">
                                 <span class="badge-filament {{ $badgeClass }}" style="display:inline-block;padding:4px 8px;border-radius:4px;font-size:11.5px;font-weight:600;">
-                                    {{ $stVal }}
+                                    {{ $stLabel }}
                                 </span>
                             </td>
                             <td style="padding:14px 16px;text-align:right;">

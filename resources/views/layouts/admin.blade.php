@@ -18,56 +18,41 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
   <!-- BMS & Portal Stylesheet -->
-  @include('partials.styles')
+  <link rel="stylesheet" href="{{ asset('css/core.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/bms.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/bms-roles.css') }}">
   @livewireStyles
   @stack('styles')
   @vite('resources/js/app.js')
 
   <!-- Auth Guard Client-Side Sync -->
-  <script>
-    (function() {
-      try {
-        var t = localStorage.getItem('auth_token');
-        if (!t) {
-          // Chưa đăng nhập thì chuyển về trang chủ mở login modal
-          window.location.replace('/?auth=required');
-          return;
-        }
-        var role = String(localStorage.getItem('auth_role') || '').toUpperCase();
-        if (role === 'TENANT') {
-          var tid = localStorage.getItem('tenant_id') || '';
-          window.location.replace('/tenant/portal' + (tid ? '?tenant_id=' + tid : ''));
-          return;
-        }
-        if (t && !document.cookie.includes('auth_token=')) {
-          document.cookie = 'auth_token=' + t + '; path=/; max-age=86400; SameSite=Lax';
-        }
-      } catch (e) {}
-    })();
-  </script>
+  <script src="{{ asset('js/guards/admin-guard.js') }}"></script>
 </head>
-<body style="margin: 0 !important; padding: 0 !important; background: #0f172a; color: #f8fafc;">
+<body style="margin: 0 !important; padding: 0 !important; background: #0f172a; color: #1e293b;">
   @yield('content')
 
   <!-- Modals Quản trị BMS -->
   @include('partials.modals')
 
   <!-- Core JavaScript & API Modules -->
-  @include('partials.scripts.main')
-  @include('partials.scripts.validation')
-  @include('partials.scripts.auth')
-  @include('partials.scripts.shell')
-  @include('partials.scripts.tickets')
-  @include('partials.scripts.staff')
-  @include('partials.scripts.assignments')
-  @include('partials.scripts.admin-buildings')
-  @include('partials.scripts.crm-leads')
-  @include('partials.scripts.tenants')
-  @include('partials.scripts.contracts')
-  @include('partials.scripts.mail-settings')
-  @include('partials.scripts.role-operations')
-  @include('partials.scripts.realtime-notifications')
-  @include('partials.scripts.init')
+  @include('partials.scripts.bootstrap')
+  <script src="{{ asset('js/core/main.js') }}"></script>
+  <script src="{{ asset('js/core/validation.js') }}"></script>
+  <script src="{{ asset('js/core/notifications.js') }}"></script>
+  <script src="{{ asset('js/core/auth.js') }}"></script>
+  <script src="{{ asset('js/core/shell.js') }}"></script>
+  <script src="{{ asset('js/bms/tickets.js') }}"></script>
+  <script src="{{ asset('js/bms/staff.js') }}"></script>
+  <script src="{{ asset('js/bms/assignments.js') }}"></script>
+  <script src="{{ asset('js/bms/admin-buildings.js') }}"></script>
+  <script src="{{ asset('js/bms/crm-leads.js') }}"></script>
+  <script src="{{ asset('js/bms/tenants.js') }}"></script>
+  <script src="{{ asset('js/bms/contracts.js') }}"></script>
+  <script src="{{ asset('js/bms/mail-settings.js') }}"></script>
+  <script src="{{ asset('js/bms/role-operations.js') }}"></script>
+  <script src="{{ asset('js/core/realtime-notifications.js') }}"></script>
+  <script src="{{ asset('js/core/init.js') }}"></script>
+  <script src="{{ asset('js/bms/page-init.js') }}"></script>
 
   @livewireScripts
   @stack('scripts')

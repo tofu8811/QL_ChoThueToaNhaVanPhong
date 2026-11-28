@@ -115,7 +115,7 @@
 
   <!-- CHẾ ĐỘ 1: KANBAN PIPELINE -->
   @if($viewMode === 'kanban')
-    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+    <div class="bms-kanban-grid">
       @foreach($kanbanColumns as $colKey => $col)
         <div style="background: #f1f5f9; border-radius: 10px; padding: 14px; min-height: 480px; display: flex; flex-direction: column;">
           <!-- Cột Header -->

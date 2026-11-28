@@ -281,6 +281,12 @@ class AuthService
         Log::info('Đổi mật khẩu thành công', [
             'user_id' => $user->id,
         ]);
+
+        try {
+            $notif = app(NotificationService::class);
+            $role = $this->resolveRoleFromUser($user);
+            $notif->notifyUser($role, (string) $user->id, 'system', 'success', 'Bảo mật tài khoản', 'Mật khẩu đăng nhập vừa được thay đổi thành công', 'Nếu không phải bạn thực hiện, vui lòng liên hệ Quản trị viên ngay', null, null);
+        } catch (\Throwable $e) {}
     }
 
     /**

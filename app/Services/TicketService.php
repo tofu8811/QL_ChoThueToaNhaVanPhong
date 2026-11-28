@@ -6,6 +6,7 @@ use App\Enums\TicketCategory;
 use App\Enums\TicketPriority;
 use App\Enums\TicketProofType;
 use App\Enums\TicketStatus;
+use App\Enums\UserRole;
 use App\Events\TicketCreatedEvent;
 use App\Exceptions\BusinessException;
 use App\Helpers\StorageUploadHelper;
@@ -268,6 +269,10 @@ class TicketService
 
         $ticket->save();
 
+        $notif = app(NotificationService::class);
+        $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'ticket', 'info', 'Cập nhật Ticket', "Phiếu {$ticket->ticket_code}: {$ticket->title} vừa cập nhật", 'Khách thuê vừa bổ sung thông tin yêu cầu', (string) $ticket->building_id, '/admin/tickets');
+        $notif->notifyBuildingManagers((string) $ticket->building_id, 'ticket', 'info', 'Cập nhật Ticket', "Phiếu {$ticket->ticket_code} vừa được cập nhật nội dung", $ticket->title, '/pm/tickets');
+
         return $ticket;
     }
 
@@ -286,12 +291,25 @@ class TicketService
         }
 
         $ticket = Ticket::findOrFail($id);
-        return (bool) $ticket->delete();
+        $ticketCode = $ticket->ticket_code;
+        $buildingId = (string) $ticket->building_id;
+        $tenantId = $ticket->tenant_id ? (string) $ticket->tenant_id : null;
+        $deleted = (bool) $ticket->delete();
+
+        if ($deleted) {
+            $notif = app(NotificationService::class);
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'ticket', 'warning', 'Xóa Ticket', "Đã xóa phiếu {$ticketCode}", 'Phiếu hỗ trợ đã được lưu trữ', $buildingId, '/admin/tickets');
+            if ($tenantId) {
+                $notif->notifyUser(\App\Enums\UserRole::TENANT->value, $tenantId, 'ticket', 'warning', 'Hủy phiếu Ticket', "Phiếu hỗ trợ {$ticketCode} đã bị hủy bởi Quản trị viên", 'Liên hệ Ban Quản Lý nếu cần tạo lại yêu cầu', $buildingId, '/tenant/portal?tab=tickets');
+            }
+        }
+
+        return $deleted;
     }
 
     /**
-     * Ban quản lý tiếp nhận và phân công nhân viên kỹ thuật trực tiếp xử lý sự cố.
-     * Chuyển trạng thái sang IN_PROGRESS.
+     * [HÀM CHA] Ban quản lý tiếp nhận và phân công nhân viên kỹ thuật trực tiếp xử lý sự cố (NEW -> IN_PROGRESS).
+     * Gọi hàm con $this->authorizePmAccess() trong DB::transaction + lockForUpdate() để tránh 2 PM cùng tiếp nhận/sửa 1 ticket.
      *
      * @param string $id
      * @param array $data
@@ -329,6 +347,20 @@ class TicketService
                 'to_status'       => TicketStatus::IN_PROGRESS,
                 'message'         => $data['note'] ?? 'Ban quản lý đã tiếp nhận và phân công nhân viên kỹ thuật xử lý sự cố.',
             ]);
+
+            if ($ticket->tenant_id) {
+                app(NotificationService::class)->notifyUser(
+                    UserRole::TENANT->value,
+                    (string) $ticket->tenant_id,
+                    'ticket',
+                    'info',
+                    'Đã tiếp nhận Ticket',
+                    "Kỹ thuật viên đã tiếp nhận xử lý {$ticket->ticket_code}",
+                    $ticket->title,
+                    (string) $ticket->building_id,
+                    '/tenant/portal?tab=tickets'
+                );
+            }
 
             return $ticket->load(['assignedPm', 'histories']);
         });
@@ -390,12 +422,28 @@ class TicketService
                 'message'         => $message,
             ]);
 
+            if ($ticket->tenant_id) {
+                $isWaiting = ($toStatus === TicketStatus::WAITING_CONFIRMATION);
+                app(NotificationService::class)->notifyUser(
+                    UserRole::TENANT->value,
+                    (string) $ticket->tenant_id,
+                    'ticket',
+                    $isWaiting ? 'success' : 'warning',
+                    $isWaiting ? 'Chờ nghiệm thu' : 'Cập nhật Ticket',
+                    $isWaiting ? "Ticket {$ticket->ticket_code} đã xử lý xong — Mời nghiệm thu" : "Ticket {$ticket->ticket_code} tạm hoãn / cập nhật",
+                    $message,
+                    (string) $ticket->building_id,
+                    '/tenant/portal?tab=tickets'
+                );
+            }
+
             return $ticket->load(['assignedPm', 'histories']);
         });
     }
 
     /**
-     * Tải lên hình ảnh bằng chứng nghiệm thu sự cố (Before / After).
+     * [HÀM CHA] Tải lên hình ảnh bằng chứng nghiệm thu sự cố (Before / After).
+     * Gọi 2 hàm con: $this->authorizePmAccess() (kiểm tra PM quản lý tòa nhà) và $this->storeProofImageFile() (lưu Supabase hoặc Local fallback).
      *
      * @param string $id
      * @param array $data
@@ -434,6 +482,16 @@ class TicketService
                 'caption'                => $caption,
                 'uploaded_by_actor_type' => $actorType,
             ]);
+        }
+
+        if (!empty($uploaded)) {
+            $notif = app(NotificationService::class);
+            if ($user instanceof Tenant) {
+                $notif->notifyBuildingManagers((string) $ticket->building_id, 'ticket', 'info', 'Ảnh từ Khách thuê', "Ticket {$ticket->ticket_code} có thêm ảnh hiện trường", $ticket->title, '/pm/tickets');
+            } elseif ($ticket->tenant_id) {
+                $proofLabel = $proofType instanceof \BackedEnum ? $proofType->value : (string) $proofType;
+                $notif->notifyUser(\App\Enums\UserRole::TENANT->value, (string) $ticket->tenant_id, 'ticket', 'info', 'Ảnh xử lý sự cố', "Kỹ thuật viên đã tải ảnh ({$proofLabel}) cho {$ticket->ticket_code}", $ticket->title, (string) $ticket->building_id, '/tenant/portal?tab=tickets');
+            }
         }
 
         return $uploaded;
@@ -483,6 +541,13 @@ class TicketService
                 'message'         => $message,
             ]);
 
+            $notif = app(NotificationService::class);
+            $badge = $confirmed ? 'Đã nghiệm thu' : 'Từ chối nghiệm thu';
+            $notifType = $confirmed ? 'success' : 'warning';
+            $notifTitle = $confirmed ? "{$ticket->ticket_code}: Khách đã nghiệm thu hoàn tất" : "{$ticket->ticket_code}: Khách yêu cầu khắc phục lại";
+            $notif->notifyRole(UserRole::ADMIN->value, 'ticket', $notifType, $badge, $notifTitle, $message, (string) $ticket->building_id, '/admin/tickets');
+            $notif->notifyBuildingManagers((string) $ticket->building_id, 'ticket', $notifType, $badge, $notifTitle, $message, '/pm/tickets');
+
             return $ticket->load(['histories']);
         });
     }
@@ -504,9 +569,18 @@ class TicketService
             throw new BusinessException('Bạn không có quyền đánh giá phiếu yêu cầu này.', 403);
         }
 
+        if ($ticket->status !== TicketStatus::COMPLETED) {
+            throw new BusinessException('Chỉ có thể đánh giá chất lượng phục vụ sau khi phiếu yêu cầu đã hoàn tất nghiệm thu.', 422);
+        }
+
         $ticket->tenant_rating = (int) $data['rating'];
         $ticket->tenant_feedback = $data['feedback'] ?? null;
         $ticket->save();
+
+        $notif = app(NotificationService::class);
+        $msg = "Đánh giá {$ticket->tenant_rating}/5 sao" . ($ticket->tenant_feedback ? " • {$ticket->tenant_feedback}" : '');
+        $notif->notifyRole(UserRole::ADMIN->value, 'ticket', 'success', 'Đánh giá CSAT', "{$ticket->ticket_code}: Khách đánh giá {$ticket->tenant_rating} sao", $msg, (string) $ticket->building_id, '/admin/tickets');
+        $notif->notifyBuildingManagers((string) $ticket->building_id, 'ticket', 'success', 'Đánh giá CSAT', "{$ticket->ticket_code}: Khách đánh giá {$ticket->tenant_rating} sao", $msg, '/pm/tickets');
 
         return $ticket;
     }
@@ -546,7 +620,8 @@ class TicketService
     }
 
     /**
-     * Xác thực phân quyền dữ liệu cho Ban Quản Lý: Chỉ thao tác trên Ticket thuộc tòa nhà được phân công.
+     * [HÀM CON] Xác thực phân quyền dữ liệu cho Ban Quản Lý: Chỉ thao tác trên Ticket thuộc tòa nhà được phân công qua manager_buildings.
+     * Được gọi bởi các hàm cha: getTicketDetails(), assignTicket(), updateTicketStatus(), uploadProofImages().
      */
     protected function authorizePmAccess(mixed $user, Ticket $ticket): void
     {

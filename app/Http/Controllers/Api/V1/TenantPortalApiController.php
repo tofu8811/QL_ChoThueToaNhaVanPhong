@@ -105,7 +105,9 @@ class TenantPortalApiController extends BaseApiController
     }
 
     /**
-     * Giải quyết đối tượng Tenant từ Request (Sanctum User hoặc Header ID dùng cho testing).
+     * [HÀM CON] Giải quyết đối tượng Tenant từ Request (Sanctum User hoặc Header ID dùng cho testing).
+     * Được gọi ở đầu tất cả hàm cha (getProfile, updateProfile, getContracts, getContractDetail, downloadContractFile)
+     * để khóa ngữ cảnh dữ liệu vào đúng $tenant->id hiện hành (phòng chống IDOR).
      */
     protected function resolveTenant(Request $request): Tenant
     {

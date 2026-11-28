@@ -175,6 +175,12 @@ class AdminWebController extends Controller
         $viewData['activeTab'] = $activeTab;
         $viewData['breadcrumb'] = $breadcrumb;
 
+        if ($user) {
+            $feed = app(\App\Services\NotificationService::class)->getFeedForUser($user);
+            $viewData['notifications'] = $feed['items'];
+            $viewData['notificationUnreadCount'] = $feed['unread_count'];
+        }
+
         return $viewData;
     }
 }

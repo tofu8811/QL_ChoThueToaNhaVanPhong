@@ -1,6 +1,9 @@
-﻿@extends('layouts.bms-master')
+@extends('layouts.bms-master')
 
 @section('title', 'Quản Lý Leads Khách Hàng & Pipeline CRM | Chuyên Viên Sales')
+@section('bms_tab', 'tab-sales-leads')
+@section('bms_role', 'sales')
+@section('bms_loader', 'leads')
 @section('breadcrumb', 'Quản lý Leads Khách hàng & Pipeline CRM')
 
 @section('sidebar')
@@ -8,28 +11,5 @@
 @endsection
 
 @section('portal-content')
-  <style>
-    #tab-sales-leads { display: block !important; }
-    #tab-sales-performance { display: none !important; }
-    #tab-sales-quotes { display: none !important; }
-  </style>
-
   @include('bms.tabs.sales')
 @endsection
-
-@push('scripts')
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    if (typeof switchFilamentTab === 'function') {
-      switchFilamentTab('tab-sales-leads', null, false);
-    }
-    if (typeof handleRoleSwitch === 'function') {
-      window.currentUiRole = 'sales';
-    }
-    if (typeof loadCrmLeads === 'function') {
-      loadCrmLeads();
-    }
-  });
-</script>
-@endpush
-

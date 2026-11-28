@@ -32,7 +32,7 @@
         <i class="fa-solid fa-building"></i>
         <span>Tài nguyên mặt bằng</span>
       </div>
-      <span class="filament-nav-badge" style="background:rgba(148,163,184,0.14);color:#cbd5e1;border:1px solid rgba(148,163,184,0.22);">{{ $assignedBuildingsCount ?? ($stats['total_buildings'] ?? 1) }}</span>
+      <span id="sidebar-badge-buildings" class="filament-nav-badge" style="background:rgba(148,163,184,0.14);color:#cbd5e1;border:1px solid rgba(148,163,184,0.22);">{{ $assignedBuildingsCount ?? ($stats['total_buildings'] ?? 1) }}</span>
     </a>
 
     <a href="{{ route('pm.contracts') }}" class="filament-link {{ request()->routeIs('pm.contracts') ? 'active' : '' }}">
@@ -40,6 +40,7 @@
         <i class="fa-solid fa-file-signature"></i>
         <span>Duyệt Hợp đồng & Bàn giao</span>
       </div>
+      <span id="sidebar-badge-contracts" data-hide-zero="1" class="filament-nav-badge" style="background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);font-weight:700;{{ ($stats['pending_contracts'] ?? 0) > 0 ? '' : 'display:none;' }}" title="{{ $stats['pending_contracts'] ?? 0 }} hợp đồng mới chờ xử lý">{{ $stats['pending_contracts'] ?? 0 }}</span>
     </a>
 
     <a href="{{ route('pm.tickets') }}" class="filament-link {{ request()->routeIs('pm.tickets') ? 'active' : '' }}">
@@ -47,7 +48,7 @@
         <i class="fa-solid fa-screwdriver-wrench"></i>
         <span>Sự cố kỹ thuật & Thi công</span>
       </div>
-      <span class="filament-nav-badge" style="background:rgba(239,68,68,0.18);color:#f87171;border:1px solid rgba(239,68,68,0.3);">{{ $stats['open_tickets'] ?? 1 }}</span>
+      <span id="sidebar-badge-tickets" class="filament-nav-badge" style="background:rgba(239,68,68,0.18);color:#f87171;border:1px solid rgba(239,68,68,0.3);">{{ $stats['open_tickets'] ?? 1 }}</span>
     </a>
 
     <a href="{{ route('pm.utilities') }}" class="filament-link {{ request()->routeIs('pm.utilities') ? 'active' : '' }}">
@@ -55,6 +56,7 @@
         <i class="fa-solid fa-bolt"></i>
         <span>Chỉ số Điện Nước & Dịch vụ</span>
       </div>
+      <span id="sidebar-badge-billing" data-hide-zero="1" class="filament-nav-badge" style="background:rgba(56,189,248,0.16);color:#38bdf8;border:1px solid rgba(56,189,248,0.3);{{ ($stats['pending_debit_notes'] ?? 0) > 0 ? '' : 'display:none;' }}">{{ $stats['pending_debit_notes'] ?? 0 }}</span>
     </a>
   </div>
 

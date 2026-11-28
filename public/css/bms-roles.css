@@ -1,0 +1,42 @@
+/* ==========================================================================
+   BMS ROLE PAGE INITIAL VISIBILITY RULES (Replaces inline <style> in role views)
+   ========================================================================== */
+#admin-wrapper[data-bms-tab="tab-admin-dashboard"] #tab-admin-dashboard { display: block !important; }
+#admin-wrapper[data-bms-tab="tab-admin-buildings"] #tab-admin-buildings { display: block !important; }
+#admin-wrapper[data-bms-tab="tab-admin-contracts"] #tab-admin-contracts { display: block !important; }
+#admin-wrapper[data-bms-tab="tab-admin-tenants"] #tab-admin-tenants { display: block !important; }
+#admin-wrapper[data-bms-tab="tab-admin-tickets"] #tab-admin-tickets { display: block !important; }
+#admin-wrapper[data-bms-tab="tab-admin-billing"] #tab-admin-billing { display: block !important; }
+#admin-wrapper[data-bms-tab="tab-admin-staff"] #tab-admin-staff { display: block !important; }
+#admin-wrapper[data-bms-tab="tab-admin-mail-settings"] #tab-admin-mail-settings { display: block !important; }
+
+/* Sales 3-in-1 tabs */
+#admin-wrapper[data-bms-tab="tab-sales-leads"] #tab-sales-leads { display: block !important; }
+#admin-wrapper[data-bms-tab="tab-sales-leads"] #tab-sales-performance,
+#admin-wrapper[data-bms-tab="tab-sales-leads"] #tab-sales-quotes { display: none !important; }
+
+#admin-wrapper[data-bms-tab="tab-sales-performance"] #tab-sales-performance { display: block !important; }
+#admin-wrapper[data-bms-tab="tab-sales-performance"] #tab-sales-leads,
+#admin-wrapper[data-bms-tab="tab-sales-performance"] #tab-sales-quotes { display: none !important; }
+
+#admin-wrapper[data-bms-tab="tab-sales-quotes"] #tab-sales-quotes { display: block !important; }
+#admin-wrapper[data-bms-tab="tab-sales-quotes"] #tab-sales-performance,
+#admin-wrapper[data-bms-tab="tab-sales-quotes"] #tab-sales-leads { display: none !important; }
+
+/* PM Dashboard KPI override */
+#admin-wrapper[data-bms-role="pm"][data-bms-tab="tab-admin-dashboard"] .kpi-admin-content { display: none !important; }
+#admin-wrapper[data-bms-role="pm"][data-bms-tab="tab-admin-dashboard"] .kpi-pm-content {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  height: 100% !important;
+  width: 100% !important;
+}
+#admin-wrapper[data-bms-role="pm"][data-bms-tab="tab-admin-dashboard"] .kpi-pm-content > .bms-kpi-foot {
+  margin-top: auto !important;
+}
+#admin-wrapper[data-bms-role="pm"][data-bms-tab="tab-admin-dashboard"] #dashboard-section-admin { display: none !important; }
+#admin-wrapper[data-bms-role="pm"][data-bms-tab="tab-admin-dashboard"] #dashboard-section-pm { display: block !important; }
+
+/* Sales viewing available units: hide create building button */
+#admin-wrapper[data-bms-role="sales"][data-bms-tab="tab-admin-buildings"] #btn-create-building { display: none !important; }

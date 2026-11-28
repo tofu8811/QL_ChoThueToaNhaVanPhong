@@ -328,6 +328,9 @@ class Module2LivewireComponentTest extends TestCase
             'max_concurrent_leads' => 10,
             'status' => 'ACTIVE',
         ]);
+        $saleB->buildings()->attach($this->building->id, [
+            'is_active' => true,
+        ]);
 
         $lead = Lead::create([
             'contact_full_name' => 'Lý Hùng',

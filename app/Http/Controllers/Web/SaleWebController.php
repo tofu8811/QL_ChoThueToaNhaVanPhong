@@ -105,6 +105,13 @@ class SaleWebController extends Controller
                 ->latest()
                 ->get();
             $viewData['recentContracts'] = $userContracts;
+            $viewData['stats']['pending_contracts'] = $userContracts->filter(function ($c) {
+                $st = $c->status instanceof \BackedEnum ? $c->status->value : (string) $c->status;
+                return in_array($st, ['DRAFT', 'RESERVED'], true);
+            })->count();
+            $viewData['stats']['available_units'] = \App\Models\Unit::whereIn('building_id', $assignedBuildingIds ?: ['__none__'])
+                ->whereIn('status', [\App\Enums\UnitStatus::AVAILABLE, \App\Enums\UnitStatus::EXPIRING_SOON])
+                ->count();
 
             // Xây dựng danh sách thông báo riêng cho Sales (Tòa nhà được phân công & Lead cá nhân)
             $salesNotifications = [];
@@ -141,6 +148,12 @@ class SaleWebController extends Controller
         } elseif ($user instanceof Admin && $user->is_super_admin) {
             // Case 1: Super Admin kiểm tra phân hệ Sales (Xem tổng hợp toàn công ty)
             $activeLeadsCount = count($viewData['leads'] ?? []);
+        }
+
+        if ($user) {
+            $feed = app(\App\Services\NotificationService::class)->getFeedForUser($user);
+            $viewData['notifications'] = $feed['items'];
+            $viewData['notificationUnreadCount'] = $feed['unread_count'];
         }
 
         $viewData['currentUserName'] = $user?->full_name ?? $user?->name ?? 'Phạm Kinh Doanh (Sales Demo)';

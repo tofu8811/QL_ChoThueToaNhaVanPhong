@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Livewire\Concerns\HasUnifiedNotifications;
 use App\Models\Contract;
 use App\Models\DebitNote;
 use App\Models\Tenant;
@@ -16,6 +17,7 @@ use Livewire\Component;
  */
 class TenantPortalWorkspace extends Component
 {
+    use HasUnifiedNotifications;
     public string $activeTab = 'workspace'; // 'workspace' | 'bills' | 'tickets'
     public ?string $tenantId = null;
 
@@ -50,33 +52,34 @@ class TenantPortalWorkspace extends Component
                 ->first();
             if ($matched) {
                 $this->tenantId = $matched->id;
-                return;
             }
         }
 
-        // Kiểm tra Sanctum Token từ cookie hoặc header
-        $rawToken = request()->bearerToken() ?? request()->cookie('auth_token') ?? $_COOKIE['auth_token'] ?? null;
-        if ($rawToken) {
-            $token = (string) $rawToken;
-            try {
-                $decrypted = decrypt($rawToken, false);
-                $validated = \Illuminate\Cookie\CookieValuePrefix::validate('auth_token', $decrypted, [app('encrypter')->getKey()]);
-                $token = $validated ?? \Illuminate\Cookie\CookieValuePrefix::remove($decrypted);
-            } catch (\Throwable $e) {}
+        // Kiểm tra Sanctum Token từ cookie hoặc header nếu chưa xác định từ $requested
+        if (!$this->tenantId) {
+            $rawToken = request()->bearerToken() ?? request()->cookie('auth_token') ?? $_COOKIE['auth_token'] ?? null;
+            if ($rawToken) {
+                $token = (string) $rawToken;
+                try {
+                    $decrypted = decrypt($rawToken, false);
+                    $validated = \Illuminate\Cookie\CookieValuePrefix::validate('auth_token', $decrypted, [app('encrypter')->getKey()]);
+                    $token = $validated ?? \Illuminate\Cookie\CookieValuePrefix::remove($decrypted);
+                } catch (\Throwable $e) {}
 
-            $token = urldecode(trim($token, "\"' "));
-            $accessToken = \Laravel\Sanctum\PersonalAccessToken::findToken($token);
-            if ($accessToken && $accessToken->tokenable instanceof Tenant) {
-                $this->tenantId = $accessToken->tokenable->id;
-                Auth::guard('tenant')->setUser($accessToken->tokenable);
-                return;
+                $token = urldecode(trim($token, "\"' "));
+                $accessToken = \Laravel\Sanctum\PersonalAccessToken::findToken($token);
+                if ($accessToken && $accessToken->tokenable instanceof Tenant) {
+                    $this->tenantId = $accessToken->tokenable->id;
+                    Auth::guard('tenant')->setUser($accessToken->tokenable);
+                }
             }
         }
 
-        $user = Auth::guard('tenant')->user() ?? Auth::user();
-        if ($user instanceof Tenant) {
-            $this->tenantId = $user->id;
-            return;
+        if (!$this->tenantId) {
+            $user = Auth::guard('tenant')->user() ?? Auth::user();
+            if ($user instanceof Tenant) {
+                $this->tenantId = $user->id;
+            }
         }
 
         // Mặc định demo tenant nếu chưa xác định được để luôn hiển thị giao diện mẫu đầy đủ
@@ -89,7 +92,7 @@ class TenantPortalWorkspace extends Component
             }
         }
 
-        // Tự động kích hoạt modal đổi mật khẩu nếu khách có cờ must_change_password
+        // Luôn đồng bộ cờ ép đổi mật khẩu lần đầu bất kể mount qua token, cookie hay tenantId
         if ($this->tenantId) {
             $t = Tenant::find($this->tenantId);
             if ($t && $t->must_change_password) {
@@ -117,6 +120,7 @@ class TenantPortalWorkspace extends Component
         $tenant = Tenant::find($this->tenantId);
         if (!$tenant || !\Illuminate\Support\Facades\Hash::check($this->current_password, $tenant->password)) {
             $this->passwordFlashError = 'Mật khẩu khởi tạo hiện tại không chính xác.';
+            $this->notifyToast($this->passwordFlashError, 'error', 'Đổi mật khẩu thất bại');
             return;
         }
 
@@ -127,6 +131,7 @@ class TenantPortalWorkspace extends Component
         ]);
 
         $this->passwordFlashSuccess = 'Đổi mật khẩu thành công! Quý khách đã bảo vệ an toàn cho tài khoản doanh nghiệp.';
+        $this->notifyToast($this->passwordFlashSuccess, 'success', 'Bảo mật tài khoản');
         $this->showForceChangeModal = false;
         $this->current_password = '';
         $this->new_password = '';

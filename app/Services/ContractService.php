@@ -64,7 +64,8 @@ class ContractService
             $query->whereIn('building_id', $assignedBuildingIds);
         } elseif ($user instanceof \App\Models\Accountant) {
             $assignedBuildingIds = $user->buildings()->pluck('buildings.id')->toArray();
-            $query->whereIn('building_id', $assignedBuildingIds);
+            $query->whereIn('building_id', $assignedBuildingIds)
+                  ->whereNotIn('status', [ContractStatus::DRAFT, ContractStatus::RESERVED]);
         } elseif ($user instanceof \App\Models\Sale) {
             $query->where('created_by_sales_id', $user->id)
                   ->where('status', ContractStatus::DRAFT);
@@ -96,6 +97,9 @@ class ContractService
             $this->ensurePmAssignedToBuilding($user, $contract->building_id);
         } elseif ($user instanceof \App\Models\Accountant) {
             $this->ensureAccountantAssignedToBuilding($user, $contract->building_id);
+            if (in_array($contract->status, [ContractStatus::DRAFT, ContractStatus::RESERVED], true)) {
+                throw new BusinessException('Bộ phận Kế toán không có quyền xem hợp đồng dự thảo hoặc giữ chỗ chưa ký duyệt.', 403);
+            }
         } elseif ($user instanceof \App\Models\Sale) {
             $this->ensureSaleAssignedToContract($user, $contract);
         }
@@ -192,6 +196,27 @@ class ContractService
                 ];
             }
             ContractUnit::insert($rows);
+
+            $notif = app(NotificationService::class);
+            $notif->notifyRole(
+                \App\Enums\UserRole::ADMIN->value,
+                'contract',
+                'info',
+                'Hợp đồng dự thảo mới',
+                "Dự thảo {$contract->contract_number} chờ duyệt",
+                "Tòa nhà: {$building->name}",
+                (string) $contract->building_id,
+                '/admin/contracts'
+            );
+            $notif->notifyBuildingManagers(
+                (string) $contract->building_id,
+                'contract',
+                'info',
+                'Hợp đồng dự thảo chờ ký',
+                "Dự thảo {$contract->contract_number} chờ BQL ký duyệt",
+                "Tòa nhà: {$building->name}",
+                '/pm/contracts'
+            );
 
             return $contract->load(['contractUnits.unit']);
         });
@@ -292,6 +317,27 @@ class ContractService
                 'last_status_changed_at' => $now,
             ]);
 
+            $notif = app(NotificationService::class);
+            $notif->notifyRole(
+                \App\Enums\UserRole::ADMIN->value,
+                'contract',
+                'info',
+                'Giữ chỗ mới (Booking)',
+                "HĐ giữ chỗ {$contract->contract_number} vừa được lập",
+                "Tòa nhà: {$building->name}",
+                (string) $contract->building_id,
+                '/admin/contracts'
+            );
+            $notif->notifyBuildingManagers(
+                (string) $contract->building_id,
+                'contract',
+                'info',
+                'Giữ chỗ sàn mới',
+                "HĐ giữ chỗ {$contract->contract_number} vừa khóa mặt bằng",
+                "Tòa nhà: {$building->name}",
+                '/pm/contracts'
+            );
+
             return $contract->load(['contractUnits.unit']);
         });
     }
@@ -390,6 +436,13 @@ class ContractService
                 $contract->update($contractFields);
             }
 
+            $notif = app(NotificationService::class);
+            $code = $contract->contract_number ?? 'HĐ';
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'contract', 'info', 'Cập nhật HĐ', "Hợp đồng dự thảo {$code} vừa được cập nhật", 'Kiểm tra lại thông số trước khi duyệt', (string) $contract->building_id, '/admin/contracts');
+            if ($contract->created_by_sales_id) {
+                $notif->notifyUser(\App\Enums\UserRole::SALES->value, (string) $contract->created_by_sales_id, 'contract', 'info', 'Cập nhật HĐ', "Hợp đồng dự thảo {$code} vừa được chỉnh sửa", 'Kiểm tra lại thông số hợp đồng', (string) $contract->building_id, '/sales/contracts');
+            }
+
             return $contract->unsetRelation('contractUnits')->unsetRelation('units')->load(['contractUnits.unit']);
         });
     }
@@ -486,6 +539,11 @@ class ContractService
             $totalArea = $contract->contractUnits()->sum('leased_area_sqm');
             $contract->update(['total_leased_area_sqm' => $totalArea]);
 
+            $notif = app(NotificationService::class);
+            $code = $contract->contract_number ?? 'HĐ';
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'contract', 'info', 'Gắn sàn vào HĐ', "Đã gắn sàn {$unit->unit_code} vào {$code}", "Diện tích thuê: {$leasedArea} m²", (string) $contract->building_id, '/admin/contracts');
+            $notif->notifyBuildingManagers((string) $contract->building_id, 'contract', 'info', 'Gắn sàn vào HĐ', "Sàn {$unit->unit_code} vừa được gán vào {$code}", "Diện tích thuê: {$leasedArea} m²", '/pm/contracts');
+
             return $contractUnit;
         });
     }
@@ -514,6 +572,11 @@ class ContractService
 
             $totalArea = (float) $contract->contractUnits()->sum('leased_area_sqm');
             $contract->update(['total_leased_area_sqm' => $totalArea]);
+
+            $notif = app(NotificationService::class);
+            $code = $contract->contract_number ?? 'HĐ';
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'contract', 'warning', 'Gỡ sàn khỏi HĐ', "Đã gỡ sàn {$unit->unit_code} khỏi {$code}", 'Tổng diện tích thuê đã được tính lại', (string) $contract->building_id, '/admin/contracts');
+            $notif->notifyBuildingManagers((string) $contract->building_id, 'contract', 'warning', 'Gỡ sàn khỏi HĐ', "Sàn {$unit->unit_code} đã được gỡ khỏi {$code}", 'Kiểm tra trạng thái mặt bằng', '/pm/contracts');
         });
     }
 
@@ -545,6 +608,9 @@ class ContractService
             $this->ensurePmAssignedToBuilding($user, $contract->building_id);
         } elseif ($user instanceof \App\Models\Accountant) {
             $this->ensureAccountantAssignedToBuilding($user, $contract->building_id);
+            if (in_array($contract->status, [ContractStatus::DRAFT, ContractStatus::RESERVED], true)) {
+                throw new BusinessException('Bộ phận Kế toán không có quyền xem hợp đồng dự thảo hoặc giữ chỗ chưa ký duyệt.', 403);
+            }
         } elseif ($user instanceof \App\Models\Sale) {
             $this->ensureSaleAssignedToContract($user, $contract);
         }
@@ -767,6 +833,9 @@ class ContractService
             $this->ensurePmAssignedToBuilding($user, $contract->building_id);
         } elseif ($user instanceof \App\Models\Accountant) {
             $this->ensureAccountantAssignedToBuilding($user, $contract->building_id);
+            if (in_array($contract->status, [ContractStatus::DRAFT, ContractStatus::RESERVED], true)) {
+                throw new BusinessException('Bộ phận Kế toán không có quyền xem hợp đồng dự thảo hoặc giữ chỗ chưa ký duyệt.', 403);
+            }
         } elseif ($user instanceof \App\Models\Sale) {
             $this->ensureSaleAssignedToContract($user, $contract);
         }
@@ -864,6 +933,17 @@ class ContractService
             }
 
             $uploadedRecords[] = $imageRecord;
+        }
+
+        if (!empty($uploadedRecords)) {
+            $notif = app(NotificationService::class);
+            $code = $contract->contract_number ?? 'HĐ';
+            $countFiles = count($uploadedRecords);
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'contract', 'success', 'Tài liệu HĐ', "Đã tải lên {$countFiles} tệp hồ sơ cho {$code}", "Loại chứng từ: {$documentType}", (string) $contract->building_id, '/admin/contracts');
+            $notif->notifyBuildingManagers((string) $contract->building_id, 'contract', 'info', 'Tài liệu HĐ', "Hồ sơ {$code} vừa bổ sung {$countFiles} tệp đính kèm", "Loại chứng từ: {$documentType}", '/pm/contracts');
+            if ($contract->tenant_id) {
+                $notif->notifyUser(\App\Enums\UserRole::TENANT->value, (string) $contract->tenant_id, 'contract', 'info', 'Tài liệu HĐ', "Hợp đồng {$code} vừa cập nhật tài liệu đính kèm", 'Quý khách có thể xem và tải xuống trong Cổng Khách Thuê', (string) $contract->building_id, '/tenant/portal?tab=workspace');
+            }
         }
 
         return $uploadedRecords;
@@ -1044,7 +1124,7 @@ class ContractService
         $isCreator = $contract->created_by_sales_id === $sale->id;
         $isDraft = $contract->status === ContractStatus::DRAFT;
         if (!$isCreator || !$isDraft) {
-            throw new BusinessException('Bạn không có quyền truy cập hồ sơ hợp đồng này. Chuyên viên Sales chỉ có thẩm quyền xem và thao tác trên hợp đồng bản nháp do chính mình tạo lập.', 403);
+            throw new BusinessException('Bạn không có quyền truy cập hồ sơ hợp đồng này. Chuyên viên Sales chỉ có thẩm quyền xem và thao tác trên hợp đồng dự thảo do chính mình tạo lập.', 403);
         }
     }
 

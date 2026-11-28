@@ -134,6 +134,14 @@ class AccountantUserService
 
             $accountant->plain_password = $plainPassword;
 
+            $notif = app(NotificationService::class);
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'success', 'Nhân sự Kế toán', "Tạo tài khoản Kế toán: {$accountant->full_name}", "{$accountant->employee_code} • {$accountant->email}", null, '/admin/staff');
+            $notif->notifyUser(\App\Enums\UserRole::ACCOUNTANT->value, (string) $accountant->id, 'staff', 'success', 'Chào mừng Kế toán', 'Tài khoản Kế toán công nợ của bạn đã sẵn sàng', $accountant->email, null, '/accountant/billing');
+
+            $notif = app(NotificationService::class);
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'info', 'Cập nhật Kế toán', "Cập nhật Kế toán: {$accountant->full_name}", "Trạng thái: {$accountant->status}", null, '/admin/staff');
+            $notif->notifyUser(\App\Enums\UserRole::ACCOUNTANT->value, (string) $accountant->id, 'staff', 'info', 'Hồ sơ Kế toán', 'Thông tin & phạm vi phụ trách của bạn vừa được cập nhật', "Trạng thái: {$accountant->status}", null, '/accountant/billing');
+
             return $accountant->load(['buildings']);
         });
     }
@@ -218,6 +226,10 @@ class AccountantUserService
                 $accountant->buildings()->sync($syncData);
             }
 
+            $notif = app(NotificationService::class);
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'info', 'Cập nhật Kế toán', "Cập nhật Kế toán: {$accountant->full_name}", "Trạng thái: {$accountant->status}", null, '/admin/staff');
+            $notif->notifyUser(\App\Enums\UserRole::ACCOUNTANT->value, (string) $accountant->id, 'staff', 'info', 'Hồ sơ Kế toán', 'Thông tin & phạm vi phụ trách của bạn vừa được cập nhật', "Trạng thái: {$accountant->status}", null, '/accountant/billing');
+
             return $accountant->load(['buildings']);
         });
     }
@@ -231,8 +243,14 @@ class AccountantUserService
     public function deleteAccountant(string $id): bool
     {
         $accountant = Accountant::findOrFail($id);
+        $name = $accountant->full_name;
+        $email = $accountant->email;
+        $deleted = (bool) $accountant->delete();
+        if ($deleted) {
+            app(NotificationService::class)->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'warning', 'Xóa Kế toán', "Đã xóa tài khoản Kế toán: {$name}", $email, null, '/admin/staff');
+        }
 
-        return (bool) $accountant->delete();
+        return $deleted;
     }
 
     /**
@@ -268,6 +286,10 @@ class AccountantUserService
                     isReset: true
                 ))->afterCommit()
             );
+
+            $notif = app(NotificationService::class);
+            $notif->notifyUser(\App\Enums\UserRole::ACCOUNTANT->value, (string) $accountant->id, 'staff', 'warning', 'Cấp lại mật khẩu', 'Mật khẩu tài khoản Kế toán của bạn vừa được cấp lại', 'Vui lòng đổi lại mật khẩu sau khi đăng nhập', null, '/accountant/billing');
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'info', 'Bảo mật nhân sự', "Đã cấp lại mật khẩu cho Kế toán: {$accountant->full_name}", $accountant->email, null, '/admin/staff');
 
             return $newPassword;
         });

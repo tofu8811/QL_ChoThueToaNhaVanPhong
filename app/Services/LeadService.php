@@ -55,17 +55,43 @@ class LeadService
             ->first();
 
         if ($existingLead) {
+            $isReopened = false;
+            // Nếu Lead cũ từng bị đóng LOST trước đó -> Tự động mở lại trạng thái NEW để Sales chăm sóc lại
+            if ($existingLead->status === LeadStatus::LOST) {
+                $existingLead->status = LeadStatus::NEW;
+                $existingLead->lost_reason_category = null;
+                $existingLead->lost_reason_detail = null;
+                $isReopened = true;
+            }
+
+            // Cập nhật thông số nhu cầu mới nếu có
+            if (!empty($data['desired_area_sqm'])) {
+                $existingLead->desired_area_sqm = $data['desired_area_sqm'];
+            }
+            if (!empty($data['budget_min'])) {
+                $existingLead->budget_min = $data['budget_min'];
+            }
+            if (!empty($data['budget_max'])) {
+                $existingLead->budget_max = $data['budget_max'];
+            }
+            if (!empty($data['preferred_site_tour_at'])) {
+                $existingLead->preferred_site_tour_at = $data['preferred_site_tour_at'];
+            }
+            if (!empty($data['unit_id'])) {
+                $existingLead->unit_id = $data['unit_id'];
+            }
+
             // Append một dòng hoạt động mới vào Lead cũ thay vì nhân bản Lead rác
             LeadActivity::create([
                 'lead_id' => $existingLead->id,
                 'sales_id' => $existingLead->assigned_sales_id,
                 'activity_type' => 'NOTE',
-                'title' => 'Khách gửi lại yêu cầu tư vấn từ Website',
-                'content' => $data['customer_note'] ?? 'Khách hàng gửi lại form liên hệ trên Portal.',
+                'title' => $isReopened ? 'Khách gửi lại yêu cầu (Tự động mở lại hồ sơ)' : 'Khách gửi lại yêu cầu tư vấn từ Website',
+                'content' => $data['customer_note'] ?? ($isReopened ? 'Khách hàng gửi lại form liên hệ sau khi hồ sơ từng bị đóng thất bại.' : 'Khách hàng gửi lại form liên hệ trên Portal.'),
                 'event_at' => now(),
             ]);
 
-            $existingLead->touch();
+            $existingLead->save();
             return $existingLead;
         }
 
@@ -304,7 +330,7 @@ class LeadService
         // Kiểm tra chống trùng lặp 30 ngày trên kênh CRM (Anti-duplicate 30 days)
         if ($phone || $email) {
             $existingLead = Lead::query()
-                ->when($buildingId, fn($q) => $q->where('building_id', $buildingId))
+                ->when($buildingId, fn($q) => $q->where('building_id', $buildingId), fn($q) => $q->whereNull('building_id'))
                 ->where('created_at', '>=', now()->subDays(30))
                 ->where(function ($q) use ($phone, $email) {
                     if ($phone) $q->where('phone', $phone);
@@ -321,17 +347,25 @@ class LeadService
                     throw new BusinessException("Khách hàng này (SĐT: {$phone}) đã tồn tại trong hệ thống và đang được chuyên viên [{$assignedName}] chăm sóc trong vòng 30 ngày qua.", 422);
                 }
 
+                $isReopened = false;
+                if ($existingLead->status === LeadStatus::LOST) {
+                    $existingLead->status = LeadStatus::NEW;
+                    $existingLead->lost_reason_category = null;
+                    $existingLead->lost_reason_detail = null;
+                    $isReopened = true;
+                }
+
                 // Ghi nhận hoạt động liên hệ mới vào Lead đã tồn tại thay vì nhân bản Lead rác
                 LeadActivity::create([
                     'lead_id' => $existingLead->id,
                     'sales_id' => $existingLead->assigned_sales_id ?? ($user instanceof Sale ? $user->id : null),
                     'activity_type' => 'NOTE',
-                    'title' => 'Khách liên hệ lại qua Hotline/Trực tiếp',
-                    'content' => $data['customer_note'] ?? 'Khách hàng liên hệ lại qua kênh tiếp nhận trực tiếp tại văn phòng.',
+                    'title' => $isReopened ? 'Khách liên hệ lại (Tự động mở lại hồ sơ)' : 'Khách liên hệ lại qua Hotline/Trực tiếp',
+                    'content' => $data['customer_note'] ?? ($isReopened ? 'Khách hàng liên hệ lại sau khi hồ sơ từng bị đóng thất bại.' : 'Khách hàng liên hệ lại qua kênh tiếp nhận trực tiếp tại văn phòng.'),
                     'event_at' => now(),
                 ]);
 
-                $existingLead->touch();
+                $existingLead->save();
                 return $existingLead;
             }
         }
@@ -618,7 +652,33 @@ class LeadService
             if ($existingTenantWithTax->converted_from_lead_id === $lead->id) {
                 return $existingTenantWithTax;
             }
-            throw new BusinessException("Mã số thuế [{$taxCode}] đã tồn tại trong hệ thống (thuộc khách thuê [{$existingTenantWithTax->company_name} - {$existingTenantWithTax->tenant_code}]).", 422);
+
+            // Trường hợp 1: Công ty cũ thuê thêm mặt bằng ở tòa nhà khác (Multi-building Tenant Expansion)
+            return DB::transaction(function () use ($lead, $existingTenantWithTax) {
+                $lead->status = LeadStatus::WON;
+                $lead->converted_tenant_id = $existingTenantWithTax->id;
+                $lead->converted_at = now();
+                $lead->save();
+
+                LeadActivity::create([
+                    'lead_id'       => $lead->id,
+                    'sales_id'      => $lead->assigned_sales_id,
+                    'activity_type' => 'NOTE',
+                    'title'         => 'Chốt hợp đồng - Khách thuê mở rộng',
+                    'content'       => "Chốt hợp đồng thành công. Lead được liên kết với hồ sơ Khách thuê hiện hữu: {$existingTenantWithTax->company_name} ({$existingTenantWithTax->tenant_code}).",
+                    'event_at'      => now(),
+                ]);
+
+                $notif = app(NotificationService::class);
+                $bId = $lead->building_id ? (string) $lead->building_id : null;
+                $sub = "Mã KH: {$existingTenantWithTax->tenant_code} • MST: {$existingTenantWithTax->tax_code}";
+                $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'tenant', 'success', 'Khách thuê mở rộng', "Chốt hợp đồng thuê thêm mặt bằng: {$existingTenantWithTax->company_name}", $sub, $bId, '/admin/tenants');
+                if ($bId) {
+                    $notif->notifyRole(\App\Enums\UserRole::PROPERTY_MANAGER->value, 'tenant', 'info', 'Khách thuê mở rộng', "Doanh nghiệp đối tác mở rộng thuê thêm: {$existingTenantWithTax->company_name}", $sub, $bId, '/pm/tenants');
+                }
+
+                return $existingTenantWithTax;
+            });
         }
 
         // Kiểm tra chống trùng lặp login_email với các khách thuê trong hệ thống
@@ -626,7 +686,7 @@ class LeadService
         if (!empty($loginEmail)) {
             $existingTenantWithEmail = Tenant::withTrashed()->where('login_email', $loginEmail)->first();
             if ($existingTenantWithEmail) {
-                throw new BusinessException("Email đăng nhập [{$loginEmail}] đã tồn tại trong hệ thống (thuộc khách thuê [{$existingTenantWithEmail->company_name} - {$existingTenantWithEmail->tenant_code}]). Vui lòng sử dụng email khác.", 422);
+                throw new BusinessException('Email đã được sử dụng, vui lòng dùng email khác.', 422);
             }
         }
 
@@ -646,7 +706,7 @@ class LeadService
                 'representative_position' => $tenantData['representative_position'] ?? 'Đại diện theo pháp luật',
                 'headquarter_address' => $tenantData['headquarter_address'] ?? 'Đang cập nhật',
                 'login_email' => $loginEmail,
-                'billing_email' => $tenantData['billing_email'] ?? $lead->email,
+                'billing_email' => $tenantData['billing_email'] ?? $loginEmail,
                 'contact_phone' => $tenantData['contact_phone'] ?? $lead->phone,
                 'password' => $rawPassword,
                 'must_change_password' => true,

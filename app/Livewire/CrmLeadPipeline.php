@@ -333,7 +333,6 @@ class CrmLeadPipeline extends Component
                 'required',
                 'string',
                 'regex:/^[0-9\-]{10,14}$/',
-                Rule::unique('tenants', 'tax_code')->whereNull('deleted_at'),
             ],
             'tenantCompanyName' => ['required', 'string', 'min:3'],
             'tenantRepName' => ['required', 'string'],
@@ -342,8 +341,9 @@ class CrmLeadPipeline extends Component
         ], [
             'tenantTaxCode.required' => 'Vui lòng nhập mã số thuế doanh nghiệp.',
             'tenantTaxCode.regex' => 'Mã số thuế không đúng định dạng (10 hoặc 13 số).',
-            'tenantTaxCode.unique' => 'Mã số thuế này đã tồn tại trên hồ sơ khách thuê khác trong hệ thống.',
             'tenantCompanyName.required' => 'Vui lòng nhập tên công ty doanh nghiệp.',
+            'tenantEmail.required' => 'Vui lòng nhập email liên hệ / đăng nhập.',
+            'tenantPhone.required' => 'Vui lòng nhập số điện thoại liên hệ.',
         ]);
 
         $lead = Lead::findOrFail($this->convertLeadId);
@@ -359,7 +359,12 @@ class CrmLeadPipeline extends Component
                 'contact_phone' => $this->tenantPhone,
             ]);
 
-            $this->setUnifiedFlash("Chuyển đổi thành công! Đã tạo hồ sơ Khách thuê chính thức [{$tenant->tenant_code}]. Tài khoản Tenant Portal sẽ được tự động kích hoạt và cấp phát khi Hợp đồng thuê được ký duyệt.", 'success', 'Chuyển đổi Khách thuê');
+            $isExistingTenant = !$tenant->wasRecentlyCreated && $tenant->converted_from_lead_id !== $lead->id;
+            if ($isExistingTenant) {
+                $this->setUnifiedFlash("Chốt hợp đồng thành công! Lead đã được liên kết với hồ sơ Khách thuê hiện hữu [{$tenant->company_name} - {$tenant->tenant_code}].", 'success', 'Khách thuê mở rộng');
+            } else {
+                $this->setUnifiedFlash("Chuyển đổi thành công! Đã tạo hồ sơ Khách thuê chính thức [{$tenant->tenant_code}]. Tài khoản Tenant Portal sẽ được tự động kích hoạt và cấp phát khi Hợp đồng thuê được ký duyệt.", 'success', 'Chuyển đổi Khách thuê');
+            }
             $this->showConvertModal = false;
             $this->convertLeadId = null;
 

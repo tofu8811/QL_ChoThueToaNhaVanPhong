@@ -56,6 +56,10 @@
         return;
       }
 
+      const isAdmin = window.location.pathname.startsWith('/admin') ||
+        (window.currentUiRole === 'admin') ||
+        (document.getElementById('admin-wrapper')?.getAttribute('data-bms-role') === 'admin');
+
       tbody.innerHTML = tenantsList.map(t => {
         const statusBadge = t.status === 'ACTIVE'
           ? '<span class="badge-filament success"><i class="fa-solid fa-circle-check"></i> Đang Hoạt Động</span>'
@@ -95,10 +99,12 @@
             <td>${statusBadge}</td>
             <td>${licenseBtn}</td>
             <td style="text-align:right;white-space:nowrap;">
-              <button class="btn-mo-outline" style="padding:4px 8px;font-size:12px;" onclick="openEditTenantModal('${t.id}')" title="Sửa thông tin pháp lý">
-                <i class="fa-solid fa-pen-to-square"></i> Sửa
-              </button>
-              <button class="btn-mo-outline" style="padding:4px 8px;font-size:12px;color:#ef4444;border-color:#fecaca;margin-left:4px;" onclick="deleteTenant('${t.id}')" title="Vô hiệu hóa / Xóa">
+              ${!isAdmin ? `
+                <button class="btn-mo-outline" style="padding:4px 8px;font-size:12px;" onclick="openEditTenantModal('${t.id}')" title="Sửa thông tin pháp lý">
+                  <i class="fa-solid fa-pen-to-square"></i> Sửa
+                </button>
+              ` : ''}
+              <button class="btn-mo-outline" style="padding:4px 8px;font-size:12px;color:#ef4444;border-color:#fecaca;margin-left:4px;" onclick="deleteTenant('${t.id}')" title="Vô hiệu hóa / Khóa">
                 <i class="fa-solid fa-trash"></i>
               </button>
             </td>
@@ -109,6 +115,10 @@
 
     // 3. Mở Modal tạo khách thuê: POST /api/v1/admin/tenants
     function openCreateTenantModal() {
+      if (window.location.pathname.startsWith('/admin') || window.currentUiRole === 'admin') {
+        moToast('Quản trị viên không có quyền tạo trực tiếp hồ sơ khách thuê mới.', 'warning');
+        return;
+      }
       const modal = document.getElementById('modal-create-tenant');
       if (!modal) return;
       document.getElementById('form-create-tenant')?.reset();
@@ -249,6 +259,10 @@
     // 4. Mở Modal sửa thông tin pháp lý: PUT /api/v1/admin/tenants/{id}
     let currentEditTenantId = null;
     async function openEditTenantModal(tenantId) {
+      if (window.location.pathname.startsWith('/admin') || window.currentUiRole === 'admin') {
+        moToast('Quản trị viên không có quyền chỉnh sửa thông tin pháp nhân khách thuê.', 'warning');
+        return;
+      }
       currentEditTenantId = tenantId;
       const modal = document.getElementById('modal-edit-tenant');
       if (!modal) return;

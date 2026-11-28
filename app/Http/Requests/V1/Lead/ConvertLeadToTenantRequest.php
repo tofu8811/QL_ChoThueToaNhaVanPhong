@@ -21,7 +21,6 @@ class ConvertLeadToTenantRequest extends BaseApiRequest
                 'required',
                 'string',
                 'max:30',
-                Rule::unique('tenants', 'tax_code')->whereNull('deleted_at'),
             ],
             'company_name' => ['nullable', 'string', 'max:200'],
             'representative_name' => ['nullable', 'string', 'max:120'],

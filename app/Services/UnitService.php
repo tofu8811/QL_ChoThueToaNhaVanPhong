@@ -344,11 +344,15 @@ class UnitService
         $unit = Unit::create($data);
         $this->buildingService->syncRentPriceRange($unit->building_id);
 
-        $notif = app(NotificationService::class);
-        $sub = "{$building->name} • Diện tích {$unit->area_sqm} m²";
-        $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'unit', 'success', 'Mặt bằng mới', "Thêm mặt bằng {$unit->unit_code}", $sub, (string) $unit->building_id, '/admin/buildings');
-        $notif->notifyBuildingManagers((string) $unit->building_id, 'unit', 'info', 'Mặt bằng mới', "Thêm mặt bằng {$unit->unit_code}", $sub, '/pm/buildings');
-        $notif->notifyBuildingSales((string) $unit->building_id, 'unit', 'info', 'Mặt bằng mới', "Mặt bằng mới sẵn sàng chào thuê: {$unit->unit_code}", $sub, '/sales/available-units');
+        try {
+            $notif = app(NotificationService::class);
+            $sub = "{$building->name} • Diện tích {$unit->area_sqm} m²";
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'unit', 'success', 'Mặt bằng mới', "Thêm mặt bằng {$unit->unit_code}", $sub, (string) $unit->building_id, '/admin/buildings');
+            $notif->notifyBuildingManagers((string) $unit->building_id, 'unit', 'info', 'Mặt bằng mới', "Thêm mặt bằng {$unit->unit_code}", $sub, '/pm/buildings');
+            $notif->notifyBuildingSales((string) $unit->building_id, 'unit', 'info', 'Mặt bằng mới', "Mặt bằng mới sẵn sàng chào thuê: {$unit->unit_code}", $sub, '/sales/available-units');
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('UnitService::storeUnit notification failed: ' . $e->getMessage());
+        }
 
         return $unit;
     }
@@ -405,12 +409,16 @@ class UnitService
         $unit->update($data);
         $this->buildingService->syncRentPriceRange($unit->building_id);
 
-        $notif = app(NotificationService::class);
-        $bName = $unit->building?->name ?? 'Tòa nhà';
-        $sub = "{$bName} • Diện tích {$unit->area_sqm} m²";
-        $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'unit', 'info', 'Cập nhật sàn', "Mặt bằng {$unit->unit_code} vừa được cập nhật", $sub, (string) $unit->building_id, '/admin/buildings');
-        $notif->notifyBuildingManagers((string) $unit->building_id, 'unit', 'info', 'Cập nhật sàn', "Mặt bằng {$unit->unit_code} vừa được cập nhật", $sub, '/pm/buildings');
-        $notif->notifyBuildingSales((string) $unit->building_id, 'unit', 'info', 'Cập nhật sàn', "Giá / thông số sàn {$unit->unit_code} vừa cập nhật", $sub, '/sales/available-units');
+        try {
+            $notif = app(NotificationService::class);
+            $bName = $unit->building?->name ?? 'Tòa nhà';
+            $sub = "{$bName} • Diện tích {$unit->area_sqm} m²";
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'unit', 'info', 'Cập nhật sàn', "Mặt bằng {$unit->unit_code} vừa được cập nhật", $sub, (string) $unit->building_id, '/admin/buildings');
+            $notif->notifyBuildingManagers((string) $unit->building_id, 'unit', 'info', 'Cập nhật sàn', "Mặt bằng {$unit->unit_code} vừa được cập nhật", $sub, '/pm/buildings');
+            $notif->notifyBuildingSales((string) $unit->building_id, 'unit', 'info', 'Cập nhật sàn', "Giá / thông số sàn {$unit->unit_code} vừa cập nhật", $sub, '/sales/available-units');
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('UnitService::updateUnit notification failed: ' . $e->getMessage());
+        }
 
         return $unit->fresh(['building.provinceRelation', 'images', 'primaryImage']);
     }
@@ -443,9 +451,13 @@ class UnitService
         $deleted = (bool) $unit->delete();
         if ($deleted) {
             $this->buildingService->syncRentPriceRange($buildingId);
-            $notif = app(NotificationService::class);
-            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'unit', 'warning', 'Xóa mặt bằng', "Đã xóa mặt bằng {$unitCode}", 'Danh mục sàn đã được cập nhật', (string) $buildingId, '/admin/buildings');
-            $notif->notifyBuildingManagers((string) $buildingId, 'unit', 'warning', 'Xóa mặt bằng', "Đã xóa mặt bằng {$unitCode}", 'Danh mục sàn đã được cập nhật', '/pm/buildings');
+            try {
+                $notif = app(NotificationService::class);
+                $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'unit', 'warning', 'Xóa mặt bằng', "Đã xóa mặt bằng {$unitCode}", 'Danh mục sàn đã được cập nhật', (string) $buildingId, '/admin/buildings');
+                $notif->notifyBuildingManagers((string) $buildingId, 'unit', 'warning', 'Xóa mặt bằng', "Đã xóa mặt bằng {$unitCode}", 'Danh mục sàn đã được cập nhật', '/pm/buildings');
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('UnitService::deleteUnit notification failed: ' . $e->getMessage());
+            }
         }
 
         return $deleted;
@@ -487,11 +499,15 @@ class UnitService
             'updated_by_pm_id' => $pmId ?? $unit->updated_by_pm_id,
         ]);
 
-        $notif = app(NotificationService::class);
-        $bName = $unit->building?->name ?? 'Tòa nhà';
-        $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'unit', 'info', 'Trạng thái sàn', "Sàn {$unit->unit_code} chuyển sang {$statusEnum->value}", $bName, (string) $unit->building_id, '/admin/buildings');
-        $notif->notifyBuildingManagers((string) $unit->building_id, 'unit', 'info', 'Trạng thái sàn', "Sàn {$unit->unit_code} chuyển sang {$statusEnum->value}", $bName, '/pm/buildings');
-        $notif->notifyBuildingSales((string) $unit->building_id, 'unit', 'info', 'Trạng thái sàn', "Sàn {$unit->unit_code} chuyển sang {$statusEnum->value}", $bName, '/sales/available-units');
+        try {
+            $notif = app(NotificationService::class);
+            $bName = $unit->building?->name ?? 'Tòa nhà';
+            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'unit', 'info', 'Trạng thái sàn', "Sàn {$unit->unit_code} chuyển sang {$statusEnum->value}", $bName, (string) $unit->building_id, '/admin/buildings');
+            $notif->notifyBuildingManagers((string) $unit->building_id, 'unit', 'info', 'Trạng thái sàn', "Sàn {$unit->unit_code} chuyển sang {$statusEnum->value}", $bName, '/pm/buildings');
+            $notif->notifyBuildingSales((string) $unit->building_id, 'unit', 'info', 'Trạng thái sàn', "Sàn {$unit->unit_code} chuyển sang {$statusEnum->value}", $bName, '/sales/available-units');
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('UnitService::updateStatus notification failed: ' . $e->getMessage());
+        }
 
         return $unit->fresh();
     }

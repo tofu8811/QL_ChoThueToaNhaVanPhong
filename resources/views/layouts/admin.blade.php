@@ -45,8 +45,8 @@
   <script src="{{ asset('js/bms/staff.js') }}"></script>
   <script src="{{ asset('js/bms/assignments.js') }}"></script>
   <script src="{{ asset('js/bms/admin-buildings.js') }}"></script>
-  <script src="{{ asset('js/bms/crm-leads.js') }}"></script>
-  <script src="{{ asset('js/bms/tenants.js') }}"></script>
+  <script src="{{ asset('js/bms/crm-leads.js') }}?v={{ filemtime(public_path('js/bms/crm-leads.js')) }}"></script>
+  <script src="{{ asset('js/bms/tenants.js') }}?v={{ filemtime(public_path('js/bms/tenants.js')) }}"></script>
   <script src="{{ asset('js/bms/contracts.js') }}"></script>
   <script src="{{ asset('js/bms/mail-settings.js') }}"></script>
   <script src="{{ asset('js/bms/role-operations.js') }}"></script>

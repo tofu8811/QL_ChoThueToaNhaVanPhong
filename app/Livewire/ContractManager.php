@@ -71,7 +71,7 @@ class ContractManager extends Component
     public int $payment_cycle_months = 1;
     public int $payment_due_day = 5;
     public float $late_fee_interest_percent = 0.05;
-    public float $annual_price_escalation_percent = 5.0;
+    public float $annual_price_escalation_percent = 0.0;
     public array $selectedUnits = [];
     public ?string $selectedUnitToAdd = '';
     public ?string $from_lead_id = null;
@@ -82,7 +82,7 @@ class ContractManager extends Component
     public ?string $renewContractId = null;
     public ?Contract $renewContract = null;
     public string $new_end_date = '';
-    public float $renew_escalation_percent = 5.0;
+    public float $renew_escalation_percent = 0.0;
     public string $renew_contract_number = '';
     public ?float $renew_deposit_amount = null;
 
@@ -478,7 +478,7 @@ class ContractManager extends Component
         $this->renewContract = $contract;
         $this->renew_contract_number = $contract->contract_number . '-PL01';
         $this->new_end_date = Carbon::parse($contract->end_date)->addYears(1)->toDateString();
-        $this->renew_escalation_percent = (float) $contract->annual_price_escalation_percent ?: 5.0;
+        $this->renew_escalation_percent = (float) ($contract->annual_price_escalation_percent ?? 0.0);
         $this->renew_deposit_amount = (float) $contract->deposit_amount;
         $this->showRenewModal = true;
     }

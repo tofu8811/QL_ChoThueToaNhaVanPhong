@@ -292,7 +292,10 @@ class SaleUserService
     {
         $sale = Sale::findOrFail($id);
 
-        $activeLeads = $sale->leads()->whereNotIn('status', ['WON', 'LOST'])->get();
+        $activeLeads = $sale->leads()->whereNotIn('status', [
+            \App\Enums\LeadStatus::WON->value,
+            \App\Enums\LeadStatus::LOST->value,
+        ])->get();
         $activeLeadsCount = $activeLeads->count();
 
         if ($activeLeadsCount > 0) {
@@ -310,7 +313,7 @@ class SaleUserService
                     }
                 }
             } elseif (empty($reAssignToSalesId)) {
-                throw new BusinessException("Nhân viên Sales này đang phụ trách {$activeLeadsCount} Lead chưa hoàn tất. Vui lòng chuyển giao (re-assign) Lead hoặc đưa về hàng đợi trước khi xóa.", 422);
+                throw new BusinessException("Không thể xóa nhân viên Sales này vì đang có {$activeLeadsCount} Lead chưa hoàn tất (trạng thái khác WON và LOST). Vui lòng chuyển giao (re-assign) Lead hoặc đưa về hàng đợi trước khi xóa.", 422);
             } else {
                 $targetSale = Sale::where('status', 'ACTIVE')->findOrFail($reAssignToSalesId);
 

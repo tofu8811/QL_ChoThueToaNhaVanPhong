@@ -917,4 +917,43 @@ class UnitCreationComprehensiveTest extends TestCase
         $this->assertNotNull($createdUnit);
         $this->assertEquals('FULL_FURNISHED', $createdUnit->handover_condition);
     }
+
+    /**
+     * TC30: Tạo mặt bằng khi tòa nhà đã được gán nhân sự Sales phụ trách (bảng pivot sale_buildings).
+     * Đảm bảo truy vấn notifyBuildingSales truy vấn đúng cột sales_id và không ném ngoại lệ 500.
+     */
+    public function test_tc30_create_unit_with_assigned_sales_to_building_triggers_notifications_cleanly(): void
+    {
+        // Gán nhân viên sales vào tòa nhà qua bảng sale_buildings
+        \Illuminate\Support\Facades\DB::table('sale_buildings')->insert([
+            'sales_id' => $this->sale->id,
+            'building_id' => $this->building->id,
+            'is_active' => true,
+            'assigned_at' => now(),
+        ]);
+
+        $payload = [
+            'building_id' => $this->building->id,
+            'unit_code' => 'ALP-SALES-NOTIF',
+            'floor_number' => 8,
+            'area_sqm' => 400.0,
+            'base_rental_price' => 100000,
+            'service_fee_per_sqm' => 200000,
+            'handover_condition' => 'FULL_FURNISHED',
+        ];
+
+        $response = $this->withHeader('Authorization', 'Bearer ' . $this->adminToken)
+            ->postJson('/api/v1/admin/units', $payload);
+
+        $response->assertStatus(201)
+            ->assertJsonPath('status', 'success')
+            ->assertJsonPath('data.unit_code', 'ALP-SALES-NOTIF')
+            ->assertJsonPath('data.floor_number', 8)
+            ->assertJsonPath('data.area_sqm', '400.00');
+
+        $this->assertDatabaseHas('units', [
+            'building_id' => $this->building->id,
+            'unit_code' => 'ALP-SALES-NOTIF',
+        ]);
+    }
 }

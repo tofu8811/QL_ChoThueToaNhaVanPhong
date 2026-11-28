@@ -31,7 +31,17 @@ class StoreBuildingRequest extends BaseApiRequest
             }
         }
 
-        // 4. Bù đắp phường/xã nếu frontend chỉ gửi quận/huyện hoặc để trống
+        // 4. Tự động suy diễn Quận / Huyện từ Phường / Xã nếu client chỉ gửi Phường (mô hình form 2 cấp)
+        if (($this->missing('district') || empty($this->input('district'))) && $this->filled('ward') && $this->filled('province_code')) {
+            $pCode = (int) $this->input('province_code');
+            $wardInput = (string) $this->input('ward');
+            $inferredDistrict = app(\App\Services\LocationService::class)->resolveDistrictFromWard($pCode, $wardInput);
+            if ($inferredDistrict) {
+                $merge['district'] = $inferredDistrict;
+            }
+        }
+
+        // 5. Bù đắp phường/xã nếu frontend chỉ gửi quận/huyện hoặc để trống
         if (($this->missing('ward') || empty($this->input('ward'))) && $this->filled('district')) {
             $district = $this->input('district');
             $merge['ward'] = "Phường trung tâm {$district}";

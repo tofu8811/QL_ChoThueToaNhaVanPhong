@@ -184,7 +184,7 @@
       </div>
       <div class="form-field" style="margin-bottom:8px;">
         <label style="font-size:12px;font-weight:600;color:#334155;display:block;margin-bottom:4px;">Điều Khoản Bổ Sung / Ghi Chú Hợp Đồng</label>
-        <textarea id="contract-notes" rows="2" class="filament-input-sm" placeholder="Quy định thời gian miễn phí thi công ban đầu, tiêu chuẩn bàn giao trần sàn hoàn thiện..."></textarea>
+        <textarea id="contract-notes" rows="4" class="filament-input-sm" style="width:100%;min-height:96px;line-height:1.5;resize:vertical;box-sizing:border-box;" placeholder="Quy định thời gian miễn phí thi công ban đầu, tiêu chuẩn bàn giao trần sàn hoàn thiện..."></textarea>
       </div>
 
       <!-- PHẦN 4: HỒ SƠ ĐÍNH KÈM & CHỨNG TỪ CỌC (UPLOAD PRIVATE STORAGE) -->
@@ -241,7 +241,7 @@
       </div>
       <div class="form-field" style="margin-bottom:16px;">
         <label style="font-size:12px;font-weight:600;color:#334155;">Ghi Chú Giữ Chỗ</label>
-        <textarea id="reserve-notes" rows="2" class="filament-input-sm" placeholder="Ghi chú mặt bằng giữ, thỏa thuận..."></textarea>
+        <textarea id="reserve-notes" rows="3" class="filament-input-sm" style="width:100%;resize:vertical;box-sizing:border-box;" placeholder="Ghi chú mặt bằng giữ, thỏa thuận..."></textarea>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
         <button type="button" class="btn-mo-outline" onclick="closeReserveContractModal()">Hủy</button>
@@ -312,7 +312,7 @@
       </div>
       <div class="form-field" style="margin-bottom:16px;">
         <label style="font-size:12px;font-weight:600;color:#334155;">Lý Do / Ghi Chú Phụ Lục Gia Hạn</label>
-        <textarea id="renew-notes" rows="2" class="filament-input-sm" placeholder="Gia hạn thêm 2 năm theo thỏa thuận..."></textarea>
+        <textarea id="renew-notes" rows="3" class="filament-input-sm" style="width:100%;resize:vertical;box-sizing:border-box;" placeholder="Gia hạn thêm 2 năm theo thỏa thuận..."></textarea>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
         <button type="button" class="btn-mo-outline" onclick="closeRenewContractModal()">Hủy</button>
@@ -349,7 +349,7 @@
       </div>
       <div class="form-field" style="margin-bottom:16px;">
         <label style="font-size:12px;font-weight:600;color:#334155;">Lý Do Thanh Lý & Hiện Trạng Bàn Giao</label>
-        <textarea id="terminate-reason" rows="2" class="filament-input-sm" placeholder="Khách hết hạn hợp đồng không gia hạn, đã nghiệm thu hoàn trả hiện trạng..."></textarea>
+        <textarea id="terminate-reason" rows="3" class="filament-input-sm" style="width:100%;resize:vertical;box-sizing:border-box;" placeholder="Khách hết hạn hợp đồng không gia hạn, đã nghiệm thu hoàn trả hiện trạng..."></textarea>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
         <button type="button" class="btn-mo-outline" onclick="closeTerminateContractModal()">Hủy</button>
@@ -416,42 +416,6 @@
       <div style="display:flex;justify-content:flex-end;gap:10px;">
         <button type="button" class="btn-mo-outline" onclick="closeModal('modal-contract-handover')">Hủy</button>
         <button type="submit" class="btn-mo-primary"><i class="fa-solid fa-floppy-disk"></i> Lưu & Ký Bàn Giao</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- MODAL 9: LỊCH TRÌNH TĂNG GIÁ TỰ ĐỘNG (ROLE 4: BQL) -->
-<div id="modal-contract-escalation" class="mo-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);backdrop-filter:blur(3px);z-index:9999;align-items:center;justify-content:center;padding:20px;">
-  <div style="background:#fff;border-radius:12px;width:100%;max-width:540px;box-shadow:0 25px 50px -12px rgba(0,0,0,0.25);overflow:hidden;border:1px solid #cbd5e1;">
-    <div style="background:linear-gradient(135deg,#15803d,#16a34a);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;">
-      <h3 style="margin:0;font-size:16px;font-weight:700;"><i class="fa-solid fa-arrow-trend-up"></i> Thiết Lập Lịch Trình Tăng Giá Tự Động</h3>
-      <button type="button" onclick="closeModal('modal-contract-escalation')" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;">&times;</button>
-    </div>
-    <form onsubmit="handleSaveEscalation(event)" style="padding:20px;">
-      <div style="margin-bottom:12px;">
-        <label style="font-size:12px;font-weight:700;color:#334155;display:block;margin-bottom:4px;">HỢP ĐỒNG ÁP DỤNG</label>
-        <input type="text" id="esc-contract-code" class="filament-input" readonly style="width:100%;background:#f1f5f9;font-weight:700;">
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
-        <div>
-          <label style="font-size:12px;font-weight:700;color:#334155;display:block;margin-bottom:4px;">CHU KỲ ĐIỀU CHỈNH</label>
-          <select id="esc-cycle" class="filament-input" style="width:100%;">
-            <option value="12">Mỗi 12 tháng (Hàng năm)</option>
-            <option value="24">Mỗi 24 tháng (2 năm một lần)</option>
-          </select>
-        </div>
-        <div>
-          <label style="font-size:12px;font-weight:700;color:#334155;display:block;margin-bottom:4px;">TỶ LỆ TĂNG GIÁ (%)</label>
-          <input type="number" step="0.5" id="esc-rate" class="filament-input" value="5.0" style="width:100%;">
-        </div>
-      </div>
-      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:12px;margin-bottom:16px;font-size:12.5px;color:#166534;">
-        <i class="fa-solid fa-calculator"></i> Hệ thống sẽ tự động điều chỉnh biểu phí thanh toán của khách thuê vào đầu mỗi năm hợp đồng và gửi thông báo trước 30 ngày.
-      </div>
-      <div style="display:flex;justify-content:flex-end;gap:10px;">
-        <button type="button" class="btn-mo-outline" onclick="closeModal('modal-contract-escalation')">Hủy</button>
-        <button type="submit" class="btn-mo-primary" style="background:#16a34a;"><i class="fa-solid fa-check"></i> Lưu Lịch Trình Tăng Giá</button>
       </div>
     </form>
   </div>

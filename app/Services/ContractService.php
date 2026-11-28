@@ -176,7 +176,7 @@ class ContractService
                 'payment_cycle_months' => $data['payment_cycle_months'] ?? config('leasing.default_payment_cycle', 1),
                 'payment_due_day' => $data['payment_due_day'] ?? config('leasing.default_payment_due_day', 5),
                 'late_fee_interest_percent' => $data['late_fee_interest_percent'] ?? 0.05,
-                'annual_price_escalation_percent' => $data['annual_price_escalation_percent'] ?? 5.00,
+                'annual_price_escalation_percent' => $data['annual_price_escalation_percent'] ?? 0.00,
                 'status' => ContractStatus::DRAFT,
             ]);
 
@@ -291,7 +291,7 @@ class ContractService
                 'payment_cycle_months' => $data['payment_cycle_months'] ?? config('leasing.default_payment_cycle', 1),
                 'payment_due_day' => $data['payment_due_day'] ?? config('leasing.default_payment_due_day', 5),
                 'late_fee_interest_percent' => $data['late_fee_interest_percent'] ?? 0.05,
-                'annual_price_escalation_percent' => $data['annual_price_escalation_percent'] ?? 5.00,
+                'annual_price_escalation_percent' => $data['annual_price_escalation_percent'] ?? 0.00,
                 'status' => ContractStatus::RESERVED,
             ]);
 
@@ -739,7 +739,7 @@ class ContractService
             $oldContract->update(['status' => ContractStatus::RENEWED]);
 
             // 3. Khởi tạo hợp đồng chu kỳ 2 (mới) kế thừa thông tin
-            $escalation = (float) ($data['annual_price_escalation_percent'] ?? $oldContract->annual_price_escalation_percent);
+            $escalation = (float) ($data['annual_price_escalation_percent'] ?? 0.00);
             $newContractNumber = $data['contract_number'] ?? ($oldContract->contract_number . '-PL01');
 
             $newContractData = [
@@ -1243,9 +1243,18 @@ class ContractService
         $end = Carbon::parse($contract->end_date);
         $leaseDurationMonths = max(1, (int) round($start->diffInMonths($end)));
 
-        // Thông tin Bên A (Chủ sở hữu / Đơn vị quản lý tòa nhà)
+        // Thông tin Bên A (Chủ sở hữu / Đơn vị quản lý tòa nhà) - Chuẩn địa giới 2 cấp (không hiện quận trong dòng địa chỉ)
         $building = $contract->building;
-        $buildingAddress = $building ? "{$building->address}, {$building->ward}, {$building->district}, {$building->province}" : 'Địa chỉ tòa nhà';
+        if ($building) {
+            $parts = array_filter([
+                $building->address,
+                $building->ward,
+                $building->province,
+            ], fn($part) => !empty($part) && trim((string)$part) !== '');
+            $buildingAddress = !empty($parts) ? implode(', ', $parts) : 'Địa chỉ tòa nhà';
+        } else {
+            $buildingAddress = 'Địa chỉ tòa nhà';
+        }
         $representativeA = $contract->approvedByAdmin?->full_name 
             ?? $contract->approvedByPm?->full_name 
             ?? $contract->createdBySales?->full_name 

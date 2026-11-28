@@ -243,7 +243,7 @@
         </label>
         <select id="ah-building-id" class="filament-input" style="width:100%;font-weight:600;" onchange="clearSingleFieldError('ah-building-id')">
           @foreach($tenantRentedBuildings as $bld)
-            <option value="{{ $bld->id }}" selected>{{ $bld->name }} ({{ $bld->district ?? 'TP.HCM' }})</option>
+            <option value="{{ $bld->id }}" selected>{{ $bld->name }} ({{ $bld->ward ?? $bld->province ?? 'TP.HCM' }})</option>
           @endforeach
         </select>
         <div id="err-ah-building-id" class="field-error-msg" style="display:none;"></div>

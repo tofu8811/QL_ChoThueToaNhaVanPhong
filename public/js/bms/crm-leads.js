@@ -9,6 +9,10 @@
 
     // Điều hướng tạo hợp đồng dự thảo cho Khách hàng / Đối tác từ Lead
     function redirectToCreateContractFromLead(leadId, tenantId, buildingId, unitId) {
+      if (window.location.pathname.startsWith('/admin') || window.currentUiRole === 'admin') {
+        moToast('Quản trị viên không có thẩm quyền lập hợp đồng hoặc chuyển đổi Lead.', 'warning');
+        return;
+      }
       const base = (window.location.pathname.startsWith('/sales') || window.currentUiRole === 'sales')
         ? '/sales/contracts'
         : '/admin/contracts';
@@ -115,7 +119,11 @@
         const areaNeeded = lead.expected_area ? `${lead.expected_area} m²` : '---';
         const contactName = lead.contact_name || lead.contact_full_name || 'Khách hàng';
 
-        const isSales = (function() {
+        const isAdmin = window.location.pathname.startsWith('/admin') ||
+          (window.currentUiRole === 'admin') ||
+          (document.getElementById('admin-wrapper')?.getAttribute('data-bms-role') === 'admin');
+
+        const isSales = !isAdmin && (function() {
           if (typeof window.isSalesUser !== 'undefined') return Boolean(window.isSalesUser);
           const role = (window.currentUiRole || localStorage.getItem('auth_role') || '').toLowerCase();
           if (role === 'sales' || role === 'sale') return true;
@@ -128,8 +136,6 @@
           if (/sales/i.test(topBadge)) return true;
           return false;
         })();
-
-        const isAdmin = !isSales && (window.location.pathname.startsWith('/admin') || (window.currentUiRole === 'admin') || (localStorage.getItem('auth_role') === 'admin'));
 
         let assignBtn = '';
         if (isAdmin) {
@@ -183,7 +189,7 @@
                 <i class="fa-solid fa-eye"></i> Chi tiết
               </button>
               ${assignBtn}
-              ${lead.pipeline_status !== 'WON' ? (
+              ${(!isAdmin && lead.pipeline_status !== 'WON') ? (
                 lead.converted_tenant_id ? `
                   <button type="button" class="btn-mo-primary" style="padding:4px 8px;font-size:12px;background:#059669;border-color:#059669;color:#fff;margin-left:4px;" onclick="redirectToCreateContractFromLead('${lead.id}', '${lead.converted_tenant_id || ''}', '${lead.building_id || ''}', '${lead.unit_id || ''}')" title="Lập HĐ dự thảo ngay (Đối tác)">
                     <i class="fa-solid fa-file-signature"></i> Lập HĐ
@@ -268,6 +274,10 @@
 
     // 4. Mở Modal tạo Lead thủ công: POST /api/v1/crm/leads
     function openCreateLeadModal() {
+      if (window.location.pathname.startsWith('/admin') || window.currentUiRole === 'admin') {
+        moToast('Quản trị viên không có thẩm quyền tạo Lead mới. Chức năng thuộc phân hệ Sales.', 'warning');
+        return;
+      }
       const modal = document.getElementById('modal-create-lead');
       if (!modal) return;
       document.getElementById('form-create-lead')?.reset();
@@ -469,6 +479,10 @@
       const container = document.getElementById('lead-detail-content');
       if (!container) return;
 
+      const isAdmin = window.location.pathname.startsWith('/admin') ||
+        (window.currentUiRole === 'admin') ||
+        (document.getElementById('admin-wrapper')?.getAttribute('data-bms-role') === 'admin');
+
       container.innerHTML = `
         <div class="bms-modal-two-col" style="display:grid;grid-template-columns:1.2fr 1fr;gap:20px;">
           <!-- Cột trái: Thông tin liên hệ & Nhu cầu -->
@@ -509,19 +523,21 @@
                 <button class="btn-mo-primary" style="padding:6px 14px;font-size:12.5px;font-weight:600;" onclick="applyLeadStatusChange('${lead.id}')">
                   Cập Nhật
                 </button>
-                ${lead.converted_tenant_id ? `
-                  <button type="button" class="btn-mo-primary" style="background:#059669;color:#fff;border:none;padding:6px 12px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px;border-radius:6px;cursor:pointer;" onclick="closeLeadDetailModal(); redirectToCreateContractFromLead('${lead.id}', '${lead.converted_tenant_id || ''}', '${lead.building_id || ''}', '${lead.unit_id || ''}')" title="Lập hợp đồng thuê dự thảo ngay cho đối tác">
-                    <i class="fa-solid fa-file-signature"></i> Lập HĐ (Đối tác)
-                  </button>
-                ` : `
-                  <button type="button" class="btn-mo-secondary" style="background:#10b981;color:#fff;border:none;padding:6px 12px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px;border-radius:6px;cursor:pointer;" onclick="closeLeadDetailModal(); openConvertToTenantModal('${lead.id}', '${escapeHtml(lead.contact_name || '')}', '${escapeHtml(lead.company_name || '')}')">
-                    <i class="fa-solid fa-trophy"></i> Chốt cọc
-                  </button>
-                `}
+                ${!isAdmin ? (
+                  lead.converted_tenant_id ? `
+                    <button type="button" class="btn-mo-primary" style="background:#059669;color:#fff;border:none;padding:6px 12px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px;border-radius:6px;cursor:pointer;" onclick="closeLeadDetailModal(); redirectToCreateContractFromLead('${lead.id}', '${lead.converted_tenant_id || ''}', '${lead.building_id || ''}', '${lead.unit_id || ''}')" title="Lập hợp đồng thuê dự thảo ngay cho đối tác">
+                      <i class="fa-solid fa-file-signature"></i> Lập HĐ (Đối tác)
+                    </button>
+                  ` : `
+                    <button type="button" class="btn-mo-secondary" style="background:#10b981;color:#fff;border:none;padding:6px 12px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px;border-radius:6px;cursor:pointer;" onclick="closeLeadDetailModal(); openConvertToTenantModal('${lead.id}', '${escapeHtml(lead.contact_name || '')}', '${escapeHtml(lead.company_name || '')}')">
+                      <i class="fa-solid fa-trophy"></i> Chốt cọc
+                    </button>
+                  `
+                ) : ''}
               `}
             </div>
 
-            ${lead.pipeline_status === 'WON' ? `
+            ${(!isAdmin && lead.pipeline_status === 'WON') ? `
               <div style="margin-top:12px;">
                 <button type="button" class="btn-mo-primary" style="width:100%;background:#16a34a;border:none;padding:9px 12px;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px;cursor:pointer;" onclick="redirectToCreateContractFromLead('${lead.id}', '${lead.converted_tenant_id || ''}', '${lead.building_id || ''}', '${lead.unit_id || ''}')">
                   <i class="fa-solid fa-file-signature"></i> Lập Hợp Đồng Thuê (Dự Thảo)
@@ -863,6 +879,10 @@
     // 8. Chuyển đổi Lead thành Khách thuê chính thức: POST /api/v1/crm/leads/{id}/convert-to-tenant
     let currentConvertLeadId = null;
     function openConvertToTenantModal(leadId, contactName, companyName) {
+      if (window.location.pathname.startsWith('/admin') || window.currentUiRole === 'admin') {
+        moToast('Quản trị viên không có thẩm quyền chuyển đổi Lead sang Khách thuê.', 'warning');
+        return;
+      }
       const leadObj = (crmLeadsList || []).find(l => String(l.id) === String(leadId));
       if (leadObj && leadObj.converted_tenant_id) {
         moToast('Khách hàng này là Đối tác hiện tại của hệ thống! Đang chuyển hướng sang lập hợp đồng...', 'info');

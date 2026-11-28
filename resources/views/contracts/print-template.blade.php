@@ -164,7 +164,7 @@
             3.6. <strong>Lãi suất phạt chậm thanh toán:</strong> Nếu Bên B chậm thanh toán tiền thuê hoặc các khoản phí dịch vụ quá thời hạn quy định, Bên B phải chịu mức phạt lãi suất là <strong>{{ $contract->late_fee_interest_percent }}%/ngày</strong> tính trên tổng số tiền chậm nộp cho mỗi ngày quá hạn.
         </div>
         <div class="clause-p">
-            3.7. <strong>Tỷ lệ trượt giá thuê hàng năm:</strong> Đơn giá thuê nêu tại Điều 3.1 được giữ cố định trong 12 tháng đầu tiên. Từ năm thứ hai trở đi, đơn giá thuê sẽ được điều chỉnh tăng với tỷ lệ <strong>{{ $contract->annual_price_escalation_percent }}%/năm</strong>.
+            3.7. <strong>Điều chỉnh giá thuê:</strong> @if(($contract->annual_price_escalation_percent ?? 0) > 0) Đơn giá thuê nêu tại Điều 3.1 được giữ cố định trong 12 tháng đầu tiên. Từ năm thứ hai trở đi, đơn giá thuê sẽ được điều chỉnh tăng với tỷ lệ <strong>{{ $contract->annual_price_escalation_percent }}%/năm</strong>. @else Đơn giá thuê nêu tại Điều 3.1 được giữ cố định và không điều chỉnh tăng trong suốt thời hạn hợp đồng. @endif
         </div>
 
         <!-- ĐIỀU 4 -->

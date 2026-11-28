@@ -70,10 +70,10 @@
             </div>
           </div>
 
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+          <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:12px;">
             <div class="form-field">
               <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:0;display:block;">Tỉnh / Thành Phố <span style="color:#ef4444;">*</span></label>
-              <select id="build-province" required class="filament-input-sm" onchange="onBuildingProvinceChange(this, 'build-district'); moClearFieldError('build-province', 'err-build-province'); validateBuildingField('create', 'province');" style="height:36px;width:100%;">
+              <select id="build-province" required class="filament-input-sm" onchange="onBuildingProvinceChange2Tier(this, 'create'); moClearFieldError('build-province', 'err-build-province'); validateBuildingField('create', 'province');" style="height:36px;width:100%;">
                 <option value="" selected>-- Chọn Tỉnh / Thành Phố * --</option>
                 @foreach($modalProvinces as $p)
                   <option value="{{ $p->code }}" data-name="{{ $p->name }}">{{ $p->name }}</option>
@@ -81,17 +81,23 @@
               </select>
               <div class="field-error-slot" id="err-build-province"></div>
             </div>
-            <div class="form-field">
-              <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:0;display:block;">Quận / Huyện <span style="color:#ef4444;">*</span></label>
-              <select id="build-district" required class="filament-input-sm" style="height:36px;width:100%;" onchange="moClearFieldError('build-district', 'err-build-district'); validateBuildingField('create', 'district');">
-                <option value="">-- Vui lòng chọn Tỉnh / TP trước --</option>
-              </select>
-              <div class="field-error-slot" id="err-build-district"></div>
-            </div>
-            <div class="form-field">
-              <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:0;display:block;">Phường / Xã</label>
-              <input type="text" id="build-ward" class="filament-input-sm" placeholder="VD: Phường 22, Phường Bến Nghé..." style="height:36px;width:100%;" oninput="moClearFieldError('build-ward', 'err-build-ward')">
+            <div class="form-field" style="position:relative;z-index:50;">
+              <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:0;display:block;">Phường / Xã Mới (Sau sáp nhập) <span style="color:#ef4444;">*</span></label>
+              <div style="position:relative;width:100%;">
+                <input type="text" id="build-ward-search" class="filament-input-sm" placeholder="-- Vui lòng chọn Tỉnh / TP trước --" autocomplete="off" style="height:36px;width:100%;padding-right:32px;background:#fff;cursor:text;" onclick="toggleWardDropdown('create')" oninput="onWardSearchInput(this.value, 'create')">
+                <span onclick="toggleWardDropdown('create')" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;color:#64748b;font-size:12px;">
+                  <i class="fa-solid fa-chevron-down" id="build-ward-chevron"></i>
+                </span>
+                <div id="build-ward-dropdown" style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;max-height:240px;overflow-y:auto;background:#ffffff;border:1px solid #cbd5e1;border-radius:6px;box-shadow:0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);z-index:9999;">
+                  <!-- Dropdown options rendered by JS -->
+                </div>
+              </div>
+              <!-- Hidden lưu giá trị ward và district ngầm tự động -->
+              <input type="hidden" id="build-ward-select" name="ward_select">
+              <input type="hidden" id="build-ward" name="ward">
+              <input type="hidden" id="build-district" name="district">
               <div class="field-error-slot" id="err-build-ward"></div>
+              <div class="field-error-slot" id="err-build-district" style="display:none;"></div>
             </div>
           </div>
 
@@ -333,27 +339,33 @@
             </div>
           </div>
 
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+          <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:12px;">
             <div class="form-field">
               <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:0;display:block;">Tỉnh / Thành Phố <span style="color:#ef4444;">*</span></label>
-              <select id="edit-build-province" required class="filament-input-sm" onchange="onBuildingProvinceChange(this, 'edit-build-district'); moClearFieldError('edit-build-province', 'err-edit-build-province'); validateBuildingField('edit', 'province');" style="height:36px;width:100%;">
+              <select id="edit-build-province" required class="filament-input-sm" onchange="onBuildingProvinceChange2Tier(this, 'edit'); moClearFieldError('edit-build-province', 'err-edit-build-province'); validateBuildingField('edit', 'province');" style="height:36px;width:100%;">
                 @foreach($modalProvinces as $p)
                   <option value="{{ $p->code }}" data-name="{{ $p->name }}">{{ $p->name }}</option>
                 @endforeach
               </select>
               <div class="field-error-slot" id="err-edit-build-province"></div>
             </div>
-            <div class="form-field">
-              <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:0;display:block;">Quận / Huyện <span style="color:#ef4444;">*</span></label>
-              <select id="edit-build-district" required class="filament-input-sm" style="height:36px;width:100%;" onchange="moClearFieldError('edit-build-district', 'err-edit-build-district'); validateBuildingField('edit', 'district');">
-                <option value="">-- Đang nạp danh sách... --</option>
-              </select>
-              <div class="field-error-slot" id="err-edit-build-district"></div>
-            </div>
-            <div class="form-field">
-              <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:0;display:block;">Phường / Xã</label>
-              <input type="text" id="edit-build-ward" class="filament-input-sm" placeholder="VD: Phường 22" style="height:36px;width:100%;" oninput="moClearFieldError('edit-build-ward', 'err-edit-build-ward')">
+            <div class="form-field" style="position:relative;z-index:50;">
+              <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:0;display:block;">Phường / Xã Mới (Sau sáp nhập) <span style="color:#ef4444;">*</span></label>
+              <div style="position:relative;width:100%;">
+                <input type="text" id="edit-build-ward-search" class="filament-input-sm" placeholder="-- Đang nạp danh sách... --" autocomplete="off" style="height:36px;width:100%;padding-right:32px;background:#fff;cursor:text;" onclick="toggleWardDropdown('edit')" oninput="onWardSearchInput(this.value, 'edit')">
+                <span onclick="toggleWardDropdown('edit')" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;color:#64748b;font-size:12px;">
+                  <i class="fa-solid fa-chevron-down" id="edit-build-ward-chevron"></i>
+                </span>
+                <div id="edit-build-ward-dropdown" style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;max-height:240px;overflow-y:auto;background:#ffffff;border:1px solid #cbd5e1;border-radius:6px;box-shadow:0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);z-index:9999;">
+                  <!-- Dropdown options rendered by JS -->
+                </div>
+              </div>
+              <!-- Hidden lưu giá trị ward và district ngầm tự động -->
+              <input type="hidden" id="edit-build-ward-select" name="ward_select">
+              <input type="hidden" id="edit-build-ward" name="ward">
+              <input type="hidden" id="edit-build-district" name="district">
               <div class="field-error-slot" id="err-edit-build-ward"></div>
+              <div class="field-error-slot" id="err-edit-build-district" style="display:none;"></div>
             </div>
           </div>
 
@@ -563,53 +575,53 @@
 
 <!-- MODAL 4: QUẢN LÝ CÁC SÀN MẶT BẰNG (UNITS) -->
 <div id="modal-manage-units" class="mo-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,0.6);backdrop-filter:blur(3px);z-index:9999;align-items:center;justify-content:center;">
-  <div style="background:#ffffff;border-radius:12px;width:100%;max-width:960px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.1);overflow:hidden;border:1px solid #e2e8f0;max-height:92vh;display:flex;flex-direction:column;">
+  <div style="background:#ffffff;border-radius:12px;width:95%;max-width:1200px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.1);overflow:hidden;border:1px solid #e2e8f0;max-height:92vh;display:flex;flex-direction:column;">
     <div style="background:var(--mo-primary);color:#ffffff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;">
       <h3 style="margin:0;font-size:16px;font-weight:700;"><i class="fa-solid fa-layer-group"></i> Quản Lý Mặt Bằng & Diện Tích Cắt Thuê: <span id="units-modal-building-name"></span></h3>
       <button type="button" onclick="closeManageBuildingUnitsModal()" style="background:none;border:none;color:#ffffff;font-size:18px;cursor:pointer;">&times;</button>
     </div>
-    <div style="padding:18px;overflow-y:auto;flex:1;">
+    <div style="padding:18px;overflow-y:auto;overflow-x:hidden;flex:1;">
       <!-- Form thêm sàn mới nhanh -->
       <form id="form-create-unit" onsubmit="submitCreateUnit(event)" style="background:#f8fafc;padding:14px;border-radius:8px;border:1px solid #e2e8f0;margin-bottom:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
           <div style="font-size:13px;font-weight:700;color:var(--mo-primary);"><i class="fa-solid fa-plus-circle"></i> Tạo Thêm Sàn Mặt Bằng Mới</div>
           <div id="units-modal-building-stats" style="font-size:11px;color:#64748b;font-weight:500;"></div>
         </div>
-        <div style="display:grid;grid-template-columns:1.1fr 0.9fr 0.9fr 1fr 1fr 1.1fr auto;gap:8px;align-items:flex-start;">
-          <div class="form-field">
+        <div style="display:grid;grid-template-columns:1.2fr 80px 1fr 1.1fr 1.1fr 1.2fr auto;gap:8px;align-items:flex-start;">
+          <div class="form-field" style="min-width:0;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;height:18px;white-space:nowrap;">
               <label style="font-size:11px;font-weight:600;color:#475569;">Mã Sàn <span style="color:#ef4444;">*</span></label>
               <button type="button" onclick="autoGenerateUnitCode()" style="background:none;border:none;color:#0284c7;cursor:pointer;font-size:10px;padding:0;font-weight:600;" title="Bấm để tự động sinh mã sàn mới theo tầng">
                 <i class="fa-solid fa-wand-magic-sparkles"></i> Tự sinh
               </button>
             </div>
-            <input type="text" id="new-unit-code" placeholder="VD: L12-01" class="filament-input-sm" required style="height:32px;">
+            <input type="text" id="new-unit-code" placeholder="VD: L12-01" class="filament-input-sm" required style="height:32px;width:100%;box-sizing:border-box;">
           </div>
-          <div class="form-field">
+          <div class="form-field" style="min-width:0;">
             <label style="font-size:11px;font-weight:600;color:#475569;margin-bottom:3px;height:18px;display:flex;align-items:center;white-space:nowrap;">Tầng <span style="color:#ef4444;margin-left:2px;">*</span></label>
-            <input type="number" id="new-unit-floor" placeholder="VD: 1" class="filament-input-sm" required style="height:32px;" onkeydown="handleFloorKeyDown(event)" oninput="handleUnitFloorChange(this)" onblur="handleFloorBlur(this)">
+            <input type="number" id="new-unit-floor" placeholder="VD: 1" class="filament-input-sm" required style="height:32px;width:100%;box-sizing:border-box;" onkeydown="handleFloorKeyDown(event)" oninput="handleUnitFloorChange(this)" onblur="handleFloorBlur(this)">
           </div>
-          <div class="form-field">
-            <label style="font-size:11px;font-weight:600;color:#475569;margin-bottom:3px;height:18px;display:flex;align-items:center;">Diện Tích (m²) <span style="color:#ef4444;margin-left:2px;">*</span></label>
-            <input type="number" step="0.1" id="new-unit-area" placeholder="VD: 250" class="filament-input-sm" required style="height:32px;">
+          <div class="form-field" style="min-width:0;">
+            <label style="font-size:11px;font-weight:600;color:#475569;margin-bottom:3px;height:18px;display:flex;align-items:center;white-space:nowrap;">Diện Tích (m²) <span style="color:#ef4444;margin-left:2px;">*</span></label>
+            <input type="number" step="0.1" id="new-unit-area" placeholder="VD: 250" class="filament-input-sm" required style="height:32px;width:100%;box-sizing:border-box;">
           </div>
-          <div class="form-field">
-            <label style="font-size:11px;font-weight:600;color:#475569;margin-bottom:3px;height:18px;display:flex;align-items:center;">Giá Thuê (VNĐ/m²) <span style="color:#ef4444;margin-left:2px;">*</span></label>
-            <input type="number" step="1000" id="new-unit-price" placeholder="VD: 650000" class="filament-input-sm" required style="height:32px;">
+          <div class="form-field" style="min-width:0;">
+            <label style="font-size:11px;font-weight:600;color:#475569;margin-bottom:3px;height:18px;display:flex;align-items:center;white-space:nowrap;">Giá Thuê (VNĐ/m²) <span style="color:#ef4444;margin-left:2px;">*</span></label>
+            <input type="number" step="1000" id="new-unit-price" placeholder="VD: 650000" class="filament-input-sm" required style="height:32px;width:100%;box-sizing:border-box;">
           </div>
-          <div class="form-field">
-            <label style="font-size:11px;font-weight:600;color:#475569;margin-bottom:3px;height:18px;display:flex;align-items:center;">Phí DV (VNĐ/m²)</label>
-            <input type="number" step="1000" id="new-unit-service-fee" placeholder="VD: 120000" class="filament-input-sm" style="height:32px;">
+          <div class="form-field" style="min-width:0;">
+            <label style="font-size:11px;font-weight:600;color:#475569;margin-bottom:3px;height:18px;display:flex;align-items:center;white-space:nowrap;">Phí DV (VNĐ/m²)</label>
+            <input type="number" step="1000" id="new-unit-service-fee" placeholder="VD: 120000" class="filament-input-sm" style="height:32px;width:100%;box-sizing:border-box;">
           </div>
-          <div class="form-field">
+          <div class="form-field" style="min-width:0;">
             <label style="font-size:11px;font-weight:600;color:#475569;margin-bottom:3px;height:18px;display:flex;align-items:center;white-space:nowrap;">Hiện Trạng</label>
-            <select id="new-unit-handover" class="filament-input-sm" style="height:32px;font-size:11px;">
+            <select id="new-unit-handover" class="filament-input-sm" style="height:32px;font-size:11px;width:100%;box-sizing:border-box;">
               <option value="BASIC" selected>Cơ bản (BASIC)</option>
               <option value="RAW">Thô (RAW)</option>
               <option value="FULL_FURNISHED">Full nội thất</option>
             </select>
           </div>
-          <div style="padding-top:21px;">
+          <div style="padding-top:21px;flex-shrink:0;">
             <button type="submit" id="btn-submit-create-unit" class="btn-mo-orange" style="padding:6px 14px;font-size:12px;height:32px;white-space:nowrap;">
               <i class="fa-solid fa-plus"></i> Thêm Sàn
             </button>
@@ -618,7 +630,7 @@
       </form>
 
       <!-- Bảng danh sách sàn -->
-      <table class="mo-table" style="font-size:12px;">
+      <table class="mo-table" style="font-size:12px;width:100%;">
         <thead>
           <tr>
             <th>Mã Sàn</th>

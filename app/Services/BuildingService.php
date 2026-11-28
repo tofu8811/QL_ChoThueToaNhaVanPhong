@@ -336,16 +336,20 @@ class BuildingService
 
             $building = Building::create($data);
 
-            app(NotificationService::class)->notifyRole(
-                \App\Enums\UserRole::ADMIN->value,
-                'building',
-                'success',
-                'Tòa nhà mới',
-                "Tòa nhà mới: {$building->name}",
-                "Mã: {$building->building_code} • {$building->address}",
-                (string) $building->id,
-                '/admin/buildings'
-            );
+            try {
+                app(NotificationService::class)->notifyRole(
+                    \App\Enums\UserRole::ADMIN->value,
+                    'building',
+                    'success',
+                    'Tòa nhà mới',
+                    "Tòa nhà mới: {$building->name}",
+                    "Mã: {$building->building_code} • {$building->address}",
+                    (string) $building->id,
+                    '/admin/buildings'
+                );
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('BuildingService::storeBuilding notification failed: ' . $e->getMessage());
+            }
 
             return $building;
         });
@@ -384,12 +388,16 @@ class BuildingService
 
             $building->update($data);
 
-            $notif = app(NotificationService::class);
-            $sub = "Mã: {$building->building_code} • {$building->address}";
-            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'building', 'info', 'Cập nhật tòa nhà', "Tòa nhà {$building->name} vừa được cập nhật", $sub, (string) $building->id, '/admin/buildings');
-            $notif->notifyBuildingManagers((string) $building->id, 'building', 'info', 'Cập nhật tòa nhà', "Tòa nhà {$building->name} vừa được cập nhật", $sub, '/pm/buildings');
-            $notif->notifyBuildingSales((string) $building->id, 'building', 'info', 'Cập nhật tòa nhà', "Thông tin chào thuê {$building->name} vừa cập nhật", $sub, '/sales/available-units');
-            $notif->notifyBuildingAccountants((string) $building->id, 'building', 'info', 'Cập nhật tòa nhà', "Thông tin tòa nhà {$building->name} vừa cập nhật", $sub, '/accountant/billing');
+            try {
+                $notif = app(NotificationService::class);
+                $sub = "Mã: {$building->building_code} • {$building->address}";
+                $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'building', 'info', 'Cập nhật tòa nhà', "Tòa nhà {$building->name} vừa được cập nhật", $sub, (string) $building->id, '/admin/buildings');
+                $notif->notifyBuildingManagers((string) $building->id, 'building', 'info', 'Cập nhật tòa nhà', "Tòa nhà {$building->name} vừa được cập nhật", $sub, '/pm/buildings');
+                $notif->notifyBuildingSales((string) $building->id, 'building', 'info', 'Cập nhật tòa nhà', "Thông tin chào thuê {$building->name} vừa cập nhật", $sub, '/sales/available-units');
+                $notif->notifyBuildingAccountants((string) $building->id, 'building', 'info', 'Cập nhật tòa nhà', "Thông tin tòa nhà {$building->name} vừa cập nhật", $sub, '/accountant/billing');
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('BuildingService::updateBuilding notification failed: ' . $e->getMessage());
+            }
 
             return $building->fresh(['provinceRelation', 'images', 'primaryImage']);
         });
@@ -446,16 +454,20 @@ class BuildingService
 
         $deleted = (bool) $building->delete();
         if ($deleted) {
-            app(NotificationService::class)->notifyRole(
-                \App\Enums\UserRole::ADMIN->value,
-                'building',
-                'warning',
-                'Xóa tòa nhà',
-                "Đã lưu trữ tòa nhà: {$building->name}",
-                "Mã: {$building->building_code}",
-                null,
-                '/admin/buildings'
-            );
+            try {
+                app(NotificationService::class)->notifyRole(
+                    \App\Enums\UserRole::ADMIN->value,
+                    'building',
+                    'warning',
+                    'Xóa tòa nhà',
+                    "Đã lưu trữ tòa nhà: {$building->name}",
+                    "Mã: {$building->building_code}",
+                    null,
+                    '/admin/buildings'
+                );
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('BuildingService::deleteBuilding notification failed: ' . $e->getMessage());
+            }
         }
 
         return $deleted;

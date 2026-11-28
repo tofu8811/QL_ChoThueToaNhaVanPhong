@@ -499,6 +499,10 @@
       background-color: #ffffff;
       font-weight: 500;
     }
+    textarea.filament-input-sm {
+      width: 100%;
+      box-sizing: border-box;
+    }
     select.filament-input-sm, select.filament-input {
       color: #0f172a !important;
       background-color: #ffffff;

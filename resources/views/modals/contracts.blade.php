@@ -184,7 +184,7 @@
       </div>
       <div class="form-field" style="margin-bottom:8px;">
         <label style="font-size:12px;font-weight:600;color:#334155;display:block;margin-bottom:4px;">Điều Khoản Bổ Sung / Ghi Chú Hợp Đồng</label>
-        <textarea id="contract-notes" rows="2" class="filament-input-sm" placeholder="Quy định thời gian miễn phí thi công ban đầu, tiêu chuẩn bàn giao trần sàn hoàn thiện..."></textarea>
+        <textarea id="contract-notes" rows="4" class="filament-input-sm" style="width:100%;min-height:96px;line-height:1.5;resize:vertical;box-sizing:border-box;" placeholder="Quy định thời gian miễn phí thi công ban đầu, tiêu chuẩn bàn giao trần sàn hoàn thiện..."></textarea>
       </div>
 
       <!-- PHẦN 4: HỒ SƠ ĐÍNH KÈM & CHỨNG TỪ CỌC (UPLOAD PRIVATE STORAGE) -->
@@ -241,7 +241,7 @@
       </div>
       <div class="form-field" style="margin-bottom:16px;">
         <label style="font-size:12px;font-weight:600;color:#334155;">Ghi Chú Giữ Chỗ</label>
-        <textarea id="reserve-notes" rows="2" class="filament-input-sm" placeholder="Ghi chú mặt bằng giữ, thỏa thuận..."></textarea>
+        <textarea id="reserve-notes" rows="3" class="filament-input-sm" style="width:100%;resize:vertical;box-sizing:border-box;" placeholder="Ghi chú mặt bằng giữ, thỏa thuận..."></textarea>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
         <button type="button" class="btn-mo-outline" onclick="closeReserveContractModal()">Hủy</button>
@@ -312,7 +312,7 @@
       </div>
       <div class="form-field" style="margin-bottom:16px;">
         <label style="font-size:12px;font-weight:600;color:#334155;">Lý Do / Ghi Chú Phụ Lục Gia Hạn</label>
-        <textarea id="renew-notes" rows="2" class="filament-input-sm" placeholder="Gia hạn thêm 2 năm theo thỏa thuận..."></textarea>
+        <textarea id="renew-notes" rows="3" class="filament-input-sm" style="width:100%;resize:vertical;box-sizing:border-box;" placeholder="Gia hạn thêm 2 năm theo thỏa thuận..."></textarea>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
         <button type="button" class="btn-mo-outline" onclick="closeRenewContractModal()">Hủy</button>
@@ -349,7 +349,7 @@
       </div>
       <div class="form-field" style="margin-bottom:16px;">
         <label style="font-size:12px;font-weight:600;color:#334155;">Lý Do Thanh Lý & Hiện Trạng Bàn Giao</label>
-        <textarea id="terminate-reason" rows="2" class="filament-input-sm" placeholder="Khách hết hạn hợp đồng không gia hạn, đã nghiệm thu hoàn trả hiện trạng..."></textarea>
+        <textarea id="terminate-reason" rows="3" class="filament-input-sm" style="width:100%;resize:vertical;box-sizing:border-box;" placeholder="Khách hết hạn hợp đồng không gia hạn, đã nghiệm thu hoàn trả hiện trạng..."></textarea>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
         <button type="button" class="btn-mo-outline" onclick="closeTerminateContractModal()">Hủy</button>

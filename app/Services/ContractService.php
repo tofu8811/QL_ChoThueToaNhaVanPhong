@@ -64,7 +64,8 @@ class ContractService
             $query->whereIn('building_id', $assignedBuildingIds);
         } elseif ($user instanceof \App\Models\Accountant) {
             $assignedBuildingIds = $user->buildings()->pluck('buildings.id')->toArray();
-            $query->whereIn('building_id', $assignedBuildingIds);
+            $query->whereIn('building_id', $assignedBuildingIds)
+                  ->whereNotIn('status', [ContractStatus::DRAFT, ContractStatus::RESERVED]);
         } elseif ($user instanceof \App\Models\Sale) {
             $query->where('created_by_sales_id', $user->id)
                   ->where('status', ContractStatus::DRAFT);
@@ -96,6 +97,9 @@ class ContractService
             $this->ensurePmAssignedToBuilding($user, $contract->building_id);
         } elseif ($user instanceof \App\Models\Accountant) {
             $this->ensureAccountantAssignedToBuilding($user, $contract->building_id);
+            if (in_array($contract->status, [ContractStatus::DRAFT, ContractStatus::RESERVED], true)) {
+                throw new BusinessException('Bộ phận Kế toán không có quyền xem hợp đồng dự thảo hoặc giữ chỗ chưa ký duyệt.', 403);
+            }
         } elseif ($user instanceof \App\Models\Sale) {
             $this->ensureSaleAssignedToContract($user, $contract);
         }
@@ -604,6 +608,9 @@ class ContractService
             $this->ensurePmAssignedToBuilding($user, $contract->building_id);
         } elseif ($user instanceof \App\Models\Accountant) {
             $this->ensureAccountantAssignedToBuilding($user, $contract->building_id);
+            if (in_array($contract->status, [ContractStatus::DRAFT, ContractStatus::RESERVED], true)) {
+                throw new BusinessException('Bộ phận Kế toán không có quyền xem hợp đồng dự thảo hoặc giữ chỗ chưa ký duyệt.', 403);
+            }
         } elseif ($user instanceof \App\Models\Sale) {
             $this->ensureSaleAssignedToContract($user, $contract);
         }
@@ -826,6 +833,9 @@ class ContractService
             $this->ensurePmAssignedToBuilding($user, $contract->building_id);
         } elseif ($user instanceof \App\Models\Accountant) {
             $this->ensureAccountantAssignedToBuilding($user, $contract->building_id);
+            if (in_array($contract->status, [ContractStatus::DRAFT, ContractStatus::RESERVED], true)) {
+                throw new BusinessException('Bộ phận Kế toán không có quyền xem hợp đồng dự thảo hoặc giữ chỗ chưa ký duyệt.', 403);
+            }
         } elseif ($user instanceof \App\Models\Sale) {
             $this->ensureSaleAssignedToContract($user, $contract);
         }

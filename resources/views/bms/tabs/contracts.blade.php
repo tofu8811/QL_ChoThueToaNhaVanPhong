@@ -9,10 +9,10 @@
       <button class="btn-mo-outline" style="background:#fff;" onclick="loadContractsList()">
         <i class="fa-solid fa-arrows-rotate"></i> Làm mới
       </button>
-      <button class="btn-mo-outline" style="background:#fff;color:#d97706;border-color:#fde68a;" onclick="openReserveContractModal()">
+      <button id="btn-reserve-contract" class="btn-mo-outline" style="background:#fff;color:#d97706;border-color:#fde68a;" onclick="openReserveContractModal()">
         <i class="fa-solid fa-hourglass-half"></i> Giữ chỗ sàn
       </button>
-      <button class="btn-mo-primary" style="background:#2563eb;" onclick="openCreateContractModal()">
+      <button id="btn-create-contract" class="btn-mo-primary" style="background:#2563eb;" onclick="openCreateContractModal()">
         <i class="fa-solid fa-plus"></i> Lập hợp đồng mới
       </button>
     </div>

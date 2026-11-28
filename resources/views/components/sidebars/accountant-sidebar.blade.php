@@ -40,7 +40,6 @@
         <i class="fa-solid fa-file-contract"></i>
         <span>Hợp đồng & Bảng kê thanh toán</span>
       </div>
-      <span id="sidebar-badge-contracts" data-hide-zero="1" class="filament-nav-badge" style="background:rgba(56,189,248,0.16);color:#38bdf8;border:1px solid rgba(56,189,248,0.3);{{ ($stats['pending_contracts'] ?? 0) > 0 ? '' : 'display:none;' }}">{{ $stats['pending_contracts'] ?? 0 }}</span>
     </a>
 
     <a href="{{ route('accountant.tenants') }}" class="filament-link {{ request()->routeIs('accountant.tenants') ? 'active' : '' }}">

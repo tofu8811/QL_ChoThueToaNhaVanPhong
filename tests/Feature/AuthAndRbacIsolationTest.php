@@ -323,11 +323,14 @@ class AuthAndRbacIsolationTest extends TestCase
         $tenantB = $this->createTenant('TNT-PK2', 'Công ty Park 2');
 
         $contractA = $this->createContract($buildingA, $tenantA, 'HD-PARK1-001');
+        $contractA->update(['status' => ContractStatus::ACTIVE]);
+        $draftContractA = $this->createContract($buildingA, $tenantA, 'HD-PARK1-DRAFT');
         $contractB = $this->createContract($buildingB, $tenantB, 'HD-PARK2-002');
+        $contractB->update(['status' => ContractStatus::ACTIVE]);
 
         $tokenAccountant = $accountant->createToken('kt_token', ['accountant'])->plainTextToken;
 
-        // Kế toán lấy danh sách hợp đồng -> chỉ thấy contractA
+        // Kế toán lấy danh sách hợp đồng -> chỉ thấy contractA (chính thức), KHÔNG thấy contractB và KHÔNG thấy hợp đồng dự thảo
         $resList = $this->withHeader('Authorization', "Bearer {$tokenAccountant}")
             ->getJson('/api/v1/admin/contracts');
         $resList->assertStatus(200);
@@ -335,6 +338,12 @@ class AuthAndRbacIsolationTest extends TestCase
         $contractNumbers = collect($resList->json('data'))->pluck('contract_number')->toArray();
         $this->assertContains('HD-PARK1-001', $contractNumbers);
         $this->assertNotContains('HD-PARK2-002', $contractNumbers);
+        $this->assertNotContains('HD-PARK1-DRAFT', $contractNumbers);
+
+        // Kế toán cố xem chi tiết hợp đồng dự thảo thuộc tòa nhà mình -> 403 Forbidden
+        $resDraftDetail = $this->withHeader('Authorization', "Bearer {$tokenAccountant}")
+            ->getJson("/api/v1/admin/contracts/{$draftContractA->id}");
+        $resDraftDetail->assertStatus(403);
 
         // Kế toán cố xem chi tiết hợp đồng thuộc Tòa Park 2 (không phụ trách) -> 403 Forbidden
         $resDetail = $this->withHeader('Authorization', "Bearer {$tokenAccountant}")

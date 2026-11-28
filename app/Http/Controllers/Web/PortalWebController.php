@@ -147,6 +147,11 @@ class PortalWebController extends Controller
             return redirect('/');
         }
 
+        $user = $request->attributes->get('current_web_user') ?? auth('sanctum')->user() ?? auth()->user();
+        if ($user instanceof \App\Models\Accountant) {
+            $contractService->getContractDetail($id, $user);
+        }
+
         $data = $contractService->getContractPrintData($id);
         return view('contracts.print-template', $data);
     }

@@ -151,7 +151,9 @@ class RecordSystemNotificationSubscriber
 
         $this->notificationService->notifyRole(UserRole::ADMIN->value, 'contract', $type, $badge, $titlePrefix, $sub, (string) $contract->building_id, '/admin/contracts');
         $this->notificationService->notifyBuildingManagers((string) $contract->building_id, 'contract', $type, $badge, $titlePrefix, $sub, '/pm/contracts');
-        $this->notificationService->notifyBuildingAccountants((string) $contract->building_id, 'contract', $type, $badge, $titlePrefix, $sub, '/accountant/contracts');
+        if (in_array($event->action, ['SIGNED', 'RENEWED', 'TERMINATED'], true)) {
+            $this->notificationService->notifyBuildingAccountants((string) $contract->building_id, 'contract', $type, $badge, $titlePrefix, $sub, '/accountant/contracts');
+        }
 
         if ($contract->created_by_sales_id) {
             $this->notificationService->notifyUser(UserRole::SALES->value, (string) $contract->created_by_sales_id, 'contract', $type, $badge, $titlePrefix, $sub, (string) $contract->building_id, '/sales/contracts');

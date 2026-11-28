@@ -34,6 +34,23 @@
       return false;
     }
 
+    function isContractAccountantRole() {
+      if (window.location.pathname.startsWith('/accountant')) return true;
+      const role = (window.currentUiRole || localStorage.getItem('auth_role') || '').toLowerCase();
+      if (role === 'accountant' || role === 'ke_toan') return true;
+      try {
+        const u = JSON.parse(localStorage.getItem('auth_user') || '{}');
+        const uRole = (u.role || '').toLowerCase();
+        if (uRole === 'accountant' || (u.email && u.email.toLowerCase().includes('acc'))) return true;
+      } catch (e) {}
+      const sidebar = document.getElementById('bms-main-sidebar');
+      if (sidebar) {
+        const roleBadge = sidebar.querySelector('.filament-badge-role')?.textContent || '';
+        if (/kế toán|accountant/i.test(roleBadge)) return true;
+      }
+      return false;
+    }
+
     async function loadTenantsListForContracts() {
       if (window.tenantsList && window.tenantsList.length > 0) return window.tenantsList;
       try {
@@ -51,6 +68,12 @@
 
     // 1. Nạp danh sách Hợp đồng thuê: GET /api/v1/admin/contracts
     async function loadContractsList() {
+      if (isContractAccountantRole()) {
+        const btnReserve = document.getElementById('btn-reserve-contract');
+        const btnCreate = document.getElementById('btn-create-contract');
+        if (btnReserve) btnReserve.style.display = 'none';
+        if (btnCreate) btnCreate.style.display = 'none';
+      }
       const tbody = document.getElementById('admin-contracts-tbody');
       if (tbody) {
         tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:#94a3b8;"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải danh sách hợp đồng thuê từ API...</td></tr>';
@@ -112,7 +135,7 @@
       const tbody = document.getElementById('admin-contracts-tbody');
       const countEl = document.getElementById('admin-contracts-count');
 
-      // Chuyên viên Sales chỉ có quyền xem các hợp đồng bản nháp (DRAFT)
+      // Chuyên viên Sales chỉ có quyền xem các hợp đồng dự thảo (DRAFT)
       if (isContractSalesRole()) {
         contractsList = (contractsList || []).filter(c => c.status === 'DRAFT');
         // Tự động ẩn nút hoặc tùy chọn bộ lọc không thuộc thẩm quyền Sales
@@ -120,6 +143,23 @@
         if (statusSelect) {
           Array.from(statusSelect.options).forEach(opt => {
             if (opt.value !== 'ALL' && opt.value !== 'DRAFT') {
+              opt.style.display = 'none';
+            }
+          });
+        }
+      }
+
+      // Bộ phận Kế toán chỉ xem các hợp đồng chính thức (KHÔNG xem dự thảo / giữ chỗ và không có quyền tạo/sửa/ký)
+      if (isContractAccountantRole()) {
+        contractsList = (contractsList || []).filter(c => c.status !== 'DRAFT' && c.status !== 'RESERVED');
+        const btnReserve = document.getElementById('btn-reserve-contract');
+        const btnCreate = document.getElementById('btn-create-contract');
+        if (btnReserve) btnReserve.style.display = 'none';
+        if (btnCreate) btnCreate.style.display = 'none';
+        const statusSelect = document.getElementById('contract-status-select');
+        if (statusSelect) {
+          Array.from(statusSelect.options).forEach(opt => {
+            if (opt.value === 'DRAFT' || opt.value === 'RESERVED') {
               opt.style.display = 'none';
             }
           });
@@ -174,7 +214,7 @@
               <button class="btn-mo-outline" style="padding:4px 8px;font-size:12px;margin-left:4px;" onclick="openContractDetailModal('${c.id}')" title="Xem chi tiết & Files">
                 <i class="fa-solid fa-eye"></i> Chi tiết
               </button>
-              ${(c.status === 'DRAFT' || c.status === 'RESERVED') ? `
+              ${(!isContractAccountantRole() && (c.status === 'DRAFT' || c.status === 'RESERVED')) ? `
                 <button class="btn-mo-outline" style="padding:4px 8px;font-size:12px;color:#0284c7;border-color:#bae6fd;margin-left:4px;" onclick="openEditContractModal('${c.id}')" title="Chỉnh sửa dự thảo">
                   <i class="fa-solid fa-pen-to-square"></i> Sửa
                 </button>
@@ -191,7 +231,7 @@
                   </button>
                 `}
               ` : ''}
-              ${(!isContractSalesRole() && (c.status === 'ACTIVE' || c.status === 'EXPIRING_SOON')) ? `
+              ${(!isContractSalesRole() && !isContractAccountantRole() && (c.status === 'ACTIVE' || c.status === 'EXPIRING_SOON')) ? `
                 <button class="btn-mo-outline" style="padding:4px 8px;font-size:12px;color:#0284c7;border-color:#bae6fd;margin-left:4px;" onclick="openRenewContractModal('${c.id}', '${escapeHtml(contractCode)}', '${c.end_date}')" title="Gia hạn hợp đồng">
                   <i class="fa-solid fa-calendar-plus"></i> Gia hạn
                 </button>
@@ -1272,12 +1312,12 @@
               <a href="/admin/contracts/${c.id}/print" target="_blank" class="btn-mo-outline" style="padding:6px 12px;font-size:12px;color:#dc2626;border-color:#fca5a5;text-decoration:none;display:inline-flex;align-items:center;gap:4px;" title="Xuất PDF / In Bản Thảo">
                 <i class="fa-solid fa-file-pdf"></i> Xuất PDF
               </a>
-              ${(c.status === 'DRAFT' || c.status === 'RESERVED') ? `
+              ${(!isContractAccountantRole() && (c.status === 'DRAFT' || c.status === 'RESERVED')) ? `
                 <button class="btn-mo-outline" style="padding:6px 12px;font-size:12px;color:#0284c7;border-color:#bae6fd;" onclick="closeContractDetailModal();openEditContractModal('${c.id}')" title="Chỉnh sửa dự thảo">
                   <i class="fa-solid fa-pen-to-square"></i> Sửa Dự Thảo
                 </button>
               ` : ''}
-              ${(c.status === 'DRAFT' || c.status === 'RESERVED') ? (
+              ${(!isContractAccountantRole() && (c.status === 'DRAFT' || c.status === 'RESERVED')) ? (
                 isContractSalesRole() ? `
                   <div style="background:#fef3c7;color:#d97706;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;border:1px solid #fde68a;display:inline-flex;align-items:center;gap:6px;">
                     <i class="fa-solid fa-clock"></i> Chờ Ban Quản Lý (PM) duyệt ký
@@ -1288,7 +1328,7 @@
                   </button>
                 `
               ) : ''}
-              ${!isContractSalesRole() ? `
+              ${(!isContractSalesRole() && !isContractAccountantRole()) ? `
                 <button class="btn-mo-outline" style="padding:6px 12px;font-size:12px;" onclick="openAttachUnitModal('${c.id}', '${c.building_id}')">
                   <i class="fa-solid fa-plus"></i> Gán Sàn Mặt Bằng
                 </button>
@@ -1314,7 +1354,7 @@
                           <td>Tầng ${escapeHtml(String(u.floor_number ?? '---'))}</td>
                           <td>${(u.area_sqm ?? u.area) ? `${Number(u.area_sqm ?? u.area).toLocaleString('vi-VN')} m²` : '---'}</td>
                           <td>
-                            ${(c.status === 'DRAFT' && !isContractSalesRole()) ? `
+                            ${(c.status === 'DRAFT' && !isContractSalesRole() && !isContractAccountantRole()) ? `
                               <button class="btn-mo-outline" style="padding:2px 6px;font-size:11px;color:#ef4444;" onclick="detachUnitFromContract('${c.id}', '${u.id}', '${escapeHtml(u.unit_code)}')" title="Gỡ sàn">
                                 <i class="fa-solid fa-xmark"></i>
                               </button>
@@ -1334,7 +1374,7 @@
                 <h4 style="font-size:14px;font-weight:700;color:#0f172a;margin:0;">
                   <i class="fa-solid fa-file-contract"></i> File Scan & Chứng Từ Ký Kết
                 </h4>
-                ${(c.status === 'DRAFT' || c.status === 'RESERVED' || !isContractSalesRole()) ? `
+                ${(!isContractAccountantRole() && (c.status === 'DRAFT' || c.status === 'RESERVED' || !isContractSalesRole())) ? `
                   <button class="btn-mo-orange" style="padding:3px 8px;font-size:11px;" onclick="openUploadContractScanModal('${c.id}')">
                     <i class="fa-solid fa-cloud-arrow-up"></i> Upload File
                   </button>

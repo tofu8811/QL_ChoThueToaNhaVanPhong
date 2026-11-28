@@ -308,11 +308,6 @@ class NotificationService
                             ->whereIn('status', [DebitNoteStatus::ISSUED, DebitNoteStatus::PARTIALLY_PAID, DebitNoteStatus::OVERDUE])
                             ->count()
                         : 0,
-                    'pending_contracts'   => Schema::hasTable('contracts')
-                        ? Contract::whereIn('building_id', $scopedBuildings)
-                            ->whereIn('status', [ContractStatus::DRAFT, ContractStatus::RESERVED])
-                            ->count()
-                        : 0,
                     'total_tenants'       => Schema::hasTable('tenants') ? Tenant::count() : 0,
                 ];
             }
@@ -578,9 +573,9 @@ class NotificationService
             }
         }
 
-        if (in_array($role, [UserRole::ADMIN->value, UserRole::PROPERTY_MANAGER->value, UserRole::SALES->value, UserRole::ACCOUNTANT->value], true) && Schema::hasTable('contracts')) {
+        if (in_array($role, [UserRole::ADMIN->value, UserRole::PROPERTY_MANAGER->value, UserRole::SALES->value], true) && Schema::hasTable('contracts')) {
             $alertContracts = Contract::with(['building', 'tenant'])
-                ->when(in_array($role, [UserRole::PROPERTY_MANAGER->value, UserRole::ACCOUNTANT->value], true), fn ($q) => $q->whereIn('building_id', $buildingIds ?: ['__none__']))
+                ->when($role === UserRole::PROPERTY_MANAGER->value, fn ($q) => $q->whereIn('building_id', $buildingIds ?: ['__none__']))
                 ->when($role === UserRole::SALES->value, fn ($q) => $q->where('created_by_sales_id', $user->id))
                 ->whereIn('status', [ContractStatus::DRAFT, ContractStatus::RESERVED])
                 ->latest()

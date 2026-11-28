@@ -85,11 +85,16 @@ class AccountantWebController extends Controller
                         \App\Enums\DebitNoteStatus::PARTIALLY_PAID,
                         \App\Enums\DebitNoteStatus::OVERDUE,
                     ])->count();
-                $viewData['stats']['pending_contracts'] = \App\Models\Contract::whereIn('building_id', $assignedBuildingIds ?: ['__none__'])
-                    ->whereIn('status', [
-                        \App\Enums\ContractStatus::DRAFT,
-                        \App\Enums\ContractStatus::RESERVED,
-                    ])->count();
+
+                if (!empty($viewData['recentContracts'])) {
+                    $viewData['recentContracts'] = collect($viewData['recentContracts'])->filter(function ($c) use ($assignedBuildingIds) {
+                        $bId = is_array($c) ? ($c['building_id'] ?? '') : ($c->building_id ?? '');
+                        $status = is_array($c) ? ($c['status'] ?? '') : ($c->status ?? '');
+                        $statusVal = $status instanceof \App\Enums\ContractStatus ? $status->value : (string) $status;
+                        return in_array($bId, $assignedBuildingIds, true)
+                            && !in_array($statusVal, ['DRAFT', 'RESERVED'], true);
+                    })->values();
+                }
             }
         }
 

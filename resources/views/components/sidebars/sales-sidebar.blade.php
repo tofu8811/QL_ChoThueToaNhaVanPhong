@@ -45,7 +45,7 @@
     <a href="{{ route('sales.contracts') }}" class="filament-link {{ request()->routeIs('sales.contracts') || request()->routeIs('admin.contracts') ? 'active' : '' }}">
       <div class="filament-link-content">
         <i class="fa-solid fa-file-signature"></i>
-        <span>Hợp đồng & Lập HĐ nháp</span>
+        <span>Hợp đồng & Lập HĐ dự thảo</span>
       </div>
     </a>
 

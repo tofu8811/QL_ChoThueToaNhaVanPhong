@@ -106,6 +106,7 @@ class AdminLeadsAndSidebarTest extends TestCase
 
         $building = $this->createBuilding();
         $sale = $this->createSale('SL-TEST-01', 'Trần Sales 1');
+        $sale->buildings()->attach($building->id, ['is_active' => true]);
 
         $unassignedLead = Lead::create([
             'contact_full_name' => 'Nguyễn Khách Hàng',
@@ -137,6 +138,7 @@ class AdminLeadsAndSidebarTest extends TestCase
 
         // 3. Admin reassigns lead using assigned_sales_id payload
         $anotherSale = $this->createSale('SL-TEST-02', 'Lê Sales 2');
+        $anotherSale->buildings()->attach($building->id, ['is_active' => true]);
         $reassignResponse = $this->postJson("/api/v1/crm/leads/{$unassignedLead->id}/assign", [
             'assigned_sales_id' => $anotherSale->id,
             'assignment_note' => 'Điều phối sang Sales khác',

@@ -280,6 +280,27 @@ class CrmLeadPipeline extends Component
     }
 
     /**
+     * Chuyển hướng trực tiếp sang tạo hợp đồng dự thảo cho khách hiện hữu (bỏ qua bước tạo Tenant).
+     */
+    public function openCreateContractFromLead(string $leadId): mixed
+    {
+        $lead = Lead::findOrFail($leadId);
+        $tenantId = $lead->converted_tenant_id;
+
+        $params = array_filter([
+            'open_create' => '1',
+            'create_contract' => '1',
+            'lead_id' => $lead->id,
+            'tenant_id' => $tenantId,
+            'building_id' => $lead->building_id,
+            'unit_id' => $lead->unit_id,
+        ]);
+
+        $route = request()->is('sales/*') ? 'sales.contracts' : 'admin.contracts';
+        return redirect()->route($route, $params);
+    }
+
+    /**
      * Mở Modal chuyển đổi Lead WON sang Khách thuê chính thức (Tenant).
      */
     public function openConvert(string $leadId): void

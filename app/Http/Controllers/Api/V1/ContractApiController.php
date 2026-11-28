@@ -60,6 +60,27 @@ class ContractApiController extends BaseApiController
         }
         $contract = $this->contractService->createDraftContract($request->validated(), $salesId, $user);
 
+        // Tự động cập nhật Lead sang WON nếu có liên kết
+        if ($contract) {
+            $leadId = $request->input('lead_id');
+            $lead = $leadId
+                ? \App\Models\Lead::find($leadId)
+                : \App\Models\Lead::where('converted_tenant_id', $contract->tenant_id)
+                    ->where('building_id', $contract->building_id)
+                    ->whereIn('status', [\App\Enums\LeadStatus::NEW, \App\Enums\LeadStatus::NEGOTIATING])
+                    ->latest()
+                    ->first();
+
+            if ($lead && $lead->status !== \App\Enums\LeadStatus::WON) {
+                $lead->status = \App\Enums\LeadStatus::WON;
+                if (empty($lead->converted_tenant_id)) {
+                    $lead->converted_tenant_id = $contract->tenant_id;
+                }
+                $lead->converted_at = now();
+                $lead->save();
+            }
+        }
+
         return $this->createdResponse($contract, 'Khởi tạo hợp đồng thuê bản nháp thành công.');
     }
 
@@ -75,6 +96,27 @@ class ContractApiController extends BaseApiController
             $salesId = $tenant?->created_by_sales_id;
         }
         $contract = $this->contractService->createBookingContract($request->validated(), $salesId, $user);
+
+        // Tự động cập nhật Lead sang WON nếu có liên kết
+        if ($contract) {
+            $leadId = $request->input('lead_id');
+            $lead = $leadId
+                ? \App\Models\Lead::find($leadId)
+                : \App\Models\Lead::where('converted_tenant_id', $contract->tenant_id)
+                    ->where('building_id', $contract->building_id)
+                    ->whereIn('status', [\App\Enums\LeadStatus::NEW, \App\Enums\LeadStatus::NEGOTIATING])
+                    ->latest()
+                    ->first();
+
+            if ($lead && $lead->status !== \App\Enums\LeadStatus::WON) {
+                $lead->status = \App\Enums\LeadStatus::WON;
+                if (empty($lead->converted_tenant_id)) {
+                    $lead->converted_tenant_id = $contract->tenant_id;
+                }
+                $lead->converted_at = now();
+                $lead->save();
+            }
+        }
 
         return $this->createdResponse($contract, 'Lập hợp đồng giữ chỗ thành công.');
     }

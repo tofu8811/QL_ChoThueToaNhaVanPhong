@@ -4,8 +4,10 @@ namespace App\Livewire;
 
 use App\Models\Building;
 use App\Models\Province;
+use App\Models\Tenant;
 use App\Models\Unit;
 use App\Services\LeadService;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 /**
@@ -27,6 +29,9 @@ class LeadQuotationForm extends Component
     public ?string $preferred_site_tour_at = null;
     public string $customer_note = '';
 
+    public bool $isTenantLoggedIn = false;
+    public ?string $tenant_id = null;
+
     public bool $isSubmitted = false;
     public string $resultTitle = '';
     public string $resultMessage = '';
@@ -37,6 +42,35 @@ class LeadQuotationForm extends Component
      */
     public function mount(?string $buildingId = null, ?string $unitId = null): void
     {
+        // Tự động nhận diện phiên đăng nhập của Khách thuê (Tenant Session)
+        $user = Auth::guard('tenant')->user() ?? Auth::user();
+        if (!$user) {
+            $rawToken = request()->bearerToken() ?? request()->cookie('auth_token') ?? $_COOKIE['auth_token'] ?? null;
+            if ($rawToken) {
+                $token = (string) $rawToken;
+                try {
+                    $decrypted = decrypt($rawToken, false);
+                    $validated = \Illuminate\Cookie\CookieValuePrefix::validate('auth_token', $decrypted, [app('encrypter')->getKey()]);
+                    $token = $validated ?? \Illuminate\Cookie\CookieValuePrefix::remove($decrypted);
+                } catch (\Throwable $e) {}
+
+                $token = urldecode(trim($token, "\"' "));
+                $accessToken = \Laravel\Sanctum\PersonalAccessToken::findToken($token);
+                if ($accessToken && $accessToken->tokenable instanceof Tenant) {
+                    $user = $accessToken->tokenable;
+                }
+            }
+        }
+
+        if ($user instanceof Tenant) {
+            $this->isTenantLoggedIn = true;
+            $this->tenant_id = $user->id;
+            $this->contact_full_name = (string) ($user->representative_name ?: $user->company_name);
+            $this->phone = (string) $user->contact_phone;
+            $this->email = (string) ($user->login_email ?: $user->billing_email);
+            $this->company_name = (string) $user->company_name;
+        }
+
         if ($buildingId) {
             $this->building_id = $buildingId;
             $building = Building::find($buildingId);
@@ -101,7 +135,7 @@ class LeadQuotationForm extends Component
             'email' => ['required', 'string', 'email:rfc,filter', 'max:100'],
             'company_name' => ['nullable', 'string', 'max:150'],
             'province_code' => ['nullable', 'integer', 'exists:provinces,code'],
-            'building_id' => ['required', 'string', 'exists:buildings,id'],
+            'building_id' => ['nullable', 'string', 'exists:buildings,id'],
             'unit_id' => ['nullable', 'string', 'exists:units,id'],
             'desired_area_sqm' => ['nullable', 'numeric', 'min:1', 'max:100000'],
             'budget_min' => ['nullable', 'numeric', 'min:0'],
@@ -129,7 +163,6 @@ class LeadQuotationForm extends Component
             'phone.regex' => 'Vui lòng cung cấp số điện thoại hợp lệ.',
             'email.required' => 'Vui lòng cung cấp địa chỉ email hợp lệ.',
             'email.email' => 'Vui lòng cung cấp địa chỉ email hợp lệ.',
-            'building_id.required' => 'Vui lòng chọn tòa nhà quan tâm.',
             'building_id.exists' => 'Tòa nhà được chọn không tồn tại trong hệ thống.',
             'unit_id.exists' => 'Mặt bằng đã chọn không tồn tại.',
             'desired_area_sqm.numeric' => 'Diện tích cần tìm phải là dạng số.',
@@ -161,6 +194,7 @@ class LeadQuotationForm extends Component
             'budget_max' => $validated['budget_max'] ? (float) $validated['budget_max'] : null,
             'preferred_site_tour_at' => $validated['preferred_site_tour_at'] ?: null,
             'customer_note' => $validated['customer_note'] ?: null,
+            'tenant_id' => $this->tenant_id,
         ];
 
         $lead = $leadService->storePortalLead($payload);
@@ -186,11 +220,7 @@ class LeadQuotationForm extends Component
      */
     public function resetForm(): void
     {
-        $this->reset([
-            'contact_full_name',
-            'phone',
-            'email',
-            'company_name',
+        $fieldsToReset = [
             'province_code',
             'building_id',
             'unit_id',
@@ -202,7 +232,18 @@ class LeadQuotationForm extends Component
             'isSubmitted',
             'resultTitle',
             'resultMessage',
-        ]);
+        ];
+
+        if (!$this->isTenantLoggedIn) {
+            $fieldsToReset = array_merge($fieldsToReset, [
+                'contact_full_name',
+                'phone',
+                'email',
+                'company_name',
+            ]);
+        }
+
+        $this->reset($fieldsToReset);
     }
 
     public function render()

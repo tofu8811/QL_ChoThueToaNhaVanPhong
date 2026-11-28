@@ -188,7 +188,7 @@
           <i class="fa-solid fa-copy"></i> Sao Chép Thông Tin Bàn Giao
         </button>
         <button type="button" id="btn-lead-goto-contract" class="btn-mo-primary" style="width:100%;padding:10px;font-size:13.5px;background:#2563eb;font-weight:700;">
-          <i class="fa-solid fa-file-signature"></i> Chuyển Sang Lập Hợp Đồng Nháp
+          <i class="fa-solid fa-file-signature"></i> Chuyển Sang Lập Hợp Đồng Dự Thảo
         </button>
       </div>
     </div>

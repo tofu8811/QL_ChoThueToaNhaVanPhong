@@ -97,20 +97,20 @@
       </div>
     </div>
 
-    <!-- KPI 2: Hợp đồng & Khách thuê (Admin) / Tổng diện tích cho thuê NLA (PM theo chuẩn Office Leasing) -->
-    <div class="bms-kpi-card" style="cursor:pointer;" onclick="if(window.location.pathname.startsWith('/pm')){ window.location.href='{{ route('pm.buildings') }}'; } else { switchFilamentTab('tab-admin-contracts', document.getElementById('nav-item-contracts')); }">
+    <!-- KPI 2: Khách thuê doanh nghiệp (Admin) / Tổng diện tích cho thuê NLA (PM) -->
+    <div class="bms-kpi-card" style="cursor:pointer;" onclick="if(window.location.pathname.startsWith('/pm')){ window.location.href='{{ route('pm.buildings') }}'; } else if(window.location.pathname.startsWith('/admin')){ window.location.href='{{ route('admin.tenants') }}'; } else { switchFilamentTab('tab-admin-tenants', document.getElementById('nav-item-tenants')); }">
       <div class="kpi-admin-content" style="display:flex;flex-direction:column;justify-content:space-between;height:100%;">
         <div>
           <div class="bms-kpi-top">
-            <div class="bms-kpi-title">HỢP ĐỒNG & KHÁCH THUÊ</div>
+            <div class="bms-kpi-title">KHÁCH THUÊ DOANH NGHIỆP</div>
             <div class="bms-kpi-icon" style="background:#eff6ff;color:#2563eb;">
-              <i class="fa-solid fa-file-contract"></i>
+              <i class="fa-solid fa-building-user"></i>
             </div>
           </div>
           <div class="bms-kpi-main">
-            <span class="bms-kpi-number" style="color:#2563eb;">{{ sprintf('%02d', count($recentContracts ?? [])) }}</span>
-            <span style="font-size:13.5px;font-weight:600;color:#64748b;">hợp đồng</span>
-            <span class="bms-kpi-pill" style="background:#eff6ff;color:#1d4ed8;">{{ $stats['total_tenants'] ?? 10 }} DN thuê</span>
+            <span class="bms-kpi-number" style="color:#2563eb;">{{ sprintf('%02d', $stats['total_tenants'] ?? 0) }}</span>
+            <span style="font-size:13.5px;font-weight:600;color:#64748b;">doanh nghiệp</span>
+            <span class="bms-kpi-pill" style="background:#eff6ff;color:#1d4ed8;">{{ $stats['active_contracts_count'] ?? count($recentContracts ?? []) }} HĐ hiệu lực</span>
           </div>
         </div>
         <div class="bms-kpi-foot">
@@ -143,7 +143,7 @@
     </div>
 
     <!-- KPI 3: Doanh thu & Công nợ kỳ (Admin) / Tỷ lệ lấp đầy theo diện tích (PM theo chuẩn Office Leasing) -->
-    <div class="bms-kpi-card" style="cursor:pointer;" onclick="if(window.location.pathname.startsWith('/pm')){ window.location.href='{{ route('pm.buildings') }}'; } else if(window.currentUiRole==='admin'||window.currentUiRole==='super_admin'){ switchFilamentTab('tab-admin-billing', document.getElementById('nav-item-billing')); } else { switchFilamentTab('tab-admin-buildings', document.getElementById('nav-item-buildings')); }">
+    <div class="bms-kpi-card" style="cursor:pointer;" onclick="if(window.location.pathname.startsWith('/pm')){ window.location.href='{{ route('pm.buildings') }}'; } else if(window.location.pathname.startsWith('/admin')){ window.location.href='{{ route('admin.billing') }}'; } else if(window.currentUiRole==='admin'||window.currentUiRole==='super_admin'){ switchFilamentTab('tab-admin-billing', document.getElementById('nav-item-billing')); } else { switchFilamentTab('tab-admin-buildings', document.getElementById('nav-item-buildings')); }">
       <div class="kpi-admin-content" style="display:flex;flex-direction:column;justify-content:space-between;height:100%;">
         <div>
           <div class="bms-kpi-top">
@@ -183,25 +183,25 @@
       </div>
     </div>
 
-    <!-- KPI 4: Bảo trì & Leads mới (Admin) / Ticket bảo trì đang mở (PM theo feature/frontend) -->
-    <div class="bms-kpi-card" style="cursor:pointer;" onclick="if(window.location.pathname.startsWith('/pm')){ window.location.href='{{ route('pm.tickets') }}'; } else { switchFilamentTab('tab-admin-tickets', document.getElementById('nav-item-tickets')); }">
+    <!-- KPI 4: Leads CRM & Tư vấn (Admin) / Ticket bảo trì đang mở (PM) -->
+    <div class="bms-kpi-card" style="cursor:pointer;" onclick="if(window.location.pathname.startsWith('/pm')){ window.location.href='{{ route('pm.tickets') }}'; } else if(window.location.pathname.startsWith('/admin')){ window.location.href='{{ route('admin.leads') }}'; } else { switchFilamentTab('tab-sales-leads', document.getElementById('nav-item-leads')); }">
       <div class="kpi-admin-content" style="display:flex;flex-direction:column;justify-content:space-between;height:100%;">
         <div>
           <div class="bms-kpi-top">
-            <div class="bms-kpi-title">SỰ CỐ & BẢO TRÌ KỸ THUẬT</div>
-            <div class="bms-kpi-icon" style="background:#fef2f2;color:#e11d48;">
-              <i class="fa-solid fa-screwdriver-wrench"></i>
+            <div class="bms-kpi-title">LEADS CRM &amp; TƯ VẤN</div>
+            <div class="bms-kpi-icon" style="background:#fef3c7;color:#d97706;">
+              <i class="fa-solid fa-filter-circle-dollar"></i>
             </div>
           </div>
           <div class="bms-kpi-main">
-            <span class="bms-kpi-number" style="color:#e11d48;">{{ sprintf('%02d', $stats['open_tickets'] ?? 1) }}</span>
-            <span style="font-size:13.5px;font-weight:600;color:#64748b;">phiếu sự cố</span>
-            <span class="bms-kpi-pill" style="background:#fef2f2;color:#b91c1c;">Cần xử lý</span>
+            <span class="bms-kpi-number" style="color:#d97706;">{{ sprintf('%02d', $stats['total_leads'] ?? 0) }}</span>
+            <span style="font-size:13.5px;font-weight:600;color:#64748b;">yêu cầu thuê</span>
+            <span class="bms-kpi-pill" style="background:#fef3c7;color:#b45309;">{{ $stats['pending_leads'] ?? 0 }} chờ phân bổ</span>
           </div>
         </div>
         <div class="bms-kpi-foot">
-          <span>Mặt bằng cần chú ý:</span>
-          <strong>{{ $expU }} sàn ({{ number_format($expArea, 0, ',', '.') }} m²)</strong>
+          <span>Mặt bằng sẵn sàng:</span>
+          <strong>{{ $availU }} sàn ({{ number_format($availArea, 0, ',', '.') }} m²)</strong>
         </div>
       </div>
       <div class="kpi-pm-content" style="display:none;flex-direction:column;justify-content:space-between;height:100%;">
@@ -420,43 +420,45 @@
     </div>
   </div>
 
-  <!-- HÀNG 3: THEO DÕI TRỌNG ĐIỂM TỪ 3 PHÂN HỆ (HỢP ĐỒNG - CÔNG NỢ - BẢO TRÌ) -->
+  <!-- HÀNG 3: THEO DÕI TRỌNG ĐIỂM TỪ 3 PHÂN HỆ (MẶT BẰNG - CÔNG NỢ - LEADS CRM) -->
   <div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
       <div style="display:flex;align-items:center;gap:10px;">
-        <h3 style="font-size:16px;font-weight:800;color:#0f172a;margin:0;">Theo Dõi Trọng Điểm: Hợp Đồng • Công Nợ • Bảo Trì</h3>
+        <h3 style="font-size:16px;font-weight:800;color:#0f172a;margin:0;">Theo Dõi Trọng Điểm: Mặt Bằng • Công Nợ • Leads CRM</h3>
       </div>
-      <a href="javascript:void(0)" onclick="switchFilamentTab('tab-admin-contracts', document.getElementById('nav-item-contracts'))" style="font-size:12.5px;font-weight:700;color:#2563eb;text-decoration:none;">
-        Xem tất cả hợp đồng <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
+      <a href="{{ route('admin.buildings') }}" style="font-size:12.5px;font-weight:700;color:#2563eb;text-decoration:none;">
+        Xem tài nguyên mặt bằng <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
       </a>
     </div>
 
     <div class="bms-alerts-grid">
-      <!-- Card 1: Hợp đồng đang hiệu lực (Từ bảng contracts) -->
+      <!-- Card 1: Mặt bằng trọng điểm (Từ bảng buildings/units) -->
+      @php
+        $topBld = !empty($buildingPerfs) ? $buildingPerfs[0] : null;
+      @endphp
       <div class="bms-alert-card">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
             <span style="background:#ecfdf5;color:#047857;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;">
-              ● Hợp đồng đang hiệu lực
+              ● Tài nguyên mặt bằng
             </span>
-            <span style="font-family:monospace;font-size:11.5px;color:#64748b;font-weight:700;">{{ $firstContract?->contract_number ?? $firstContract?->contract_code ?? '---' }}</span>
+            <span style="font-size:11.5px;color:#64748b;font-weight:700;">{{ $totalBlds }} tòa nhà</span>
           </div>
-          <h4 style="font-size:14.5px;font-weight:800;color:#0f172a;margin:0 0 4px 0;">{{ $firstContract?->tenant?->company_name ?? 'Chưa có hợp đồng nào' }}</h4>
+          <h4 style="font-size:14.5px;font-weight:800;color:#0f172a;margin:0 0 4px 0;">{{ $topBld['name'] ?? 'Danh mục cao ốc văn phòng' }}</h4>
           <p style="font-size:12.5px;color:#64748b;margin:0;">
-            @if($firstContract)
-              Mã sàn: <strong>{{ $firstContract->units?->first()?->unit_code ?? 'Mặt bằng' }}</strong>
-              • {{ number_format($firstContract->total_leased_area_sqm ?? 0, 0, ',', '.') }} m²
-              • {{ $firstContract->building?->name ?? 'Tòa nhà' }}
+            @if($topBld)
+              Đang khai thác: <strong>{{ $topBld['leased_units'] }}/{{ $topBld['total_units'] }} sàn</strong>
+              • Tỷ lệ phủ {{ number_format($topBld['occupancy_pct'], 1) }}%
             @else
-              Hệ thống chưa ghi nhận hợp đồng thuê đang hoạt động.
+              Toàn hệ thống đang có {{ $availU }} mặt bằng trống sẵn sàng cho thuê.
             @endif
           </p>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid #f1f5f9;font-size:12px;">
-          <span style="color:#64748b;">Hiệu lực đến: <strong style="color:#0f172a;">{{ $firstContract?->end_date ? \Carbon\Carbon::parse($firstContract->end_date)->format('d/m/Y') : '---' }}</strong></span>
-          <button type="button" class="btn-mo-outline" style="padding:5px 12px;font-size:12px;border-radius:7px;" onclick="switchFilamentTab('tab-admin-contracts', document.getElementById('nav-item-contracts'))">
-            Chi tiết HĐ
-          </button>
+          <span style="color:#64748b;">Sàn trống toàn hệ thống: <strong style="color:#059669;">{{ $availU }} sàn</strong></span>
+          <a href="{{ route('admin.buildings') }}" class="btn-mo-outline" style="padding:5px 12px;font-size:12px;border-radius:7px;text-decoration:none;">
+            Quản lý sàn
+          </a>
         </div>
       </div>
 
@@ -482,32 +484,39 @@
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid #f1f5f9;font-size:12px;">
           <span style="color:#64748b;">Hạn đóng: <strong style="color:#d97706;">{{ $pendingDebit?->due_date ? \Carbon\Carbon::parse($pendingDebit->due_date)->format('d/m/Y') : 'Trong kỳ' }}</strong></span>
-          <button type="button" style="background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-weight:700;padding:5px 12px;font-size:12px;border-radius:7px;cursor:pointer;" onclick="switchFilamentTab('tab-admin-billing', document.getElementById('nav-item-billing'))">
-            Đối soát thu
+          <button type="button" style="background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-weight:700;padding:5px 12px;font-size:12px;border-radius:7px;cursor:pointer;" onclick="if(window.location.pathname.startsWith('/admin')){ window.location.href='{{ route('admin.billing') }}'; } else { switchFilamentTab('tab-admin-billing', document.getElementById('nav-item-billing')); }">
+            Xem công nợ
           </button>
         </div>
       </div>
 
-      <!-- Card 3: Phiếu bảo trì kỹ thuật đang xử lý (Từ bảng tickets) -->
+      <!-- Card 3: Lead CRM cần điều phối (Từ bảng leads) -->
+      @php
+        $firstLead = ($leads ?? collect())->first();
+      @endphp
       <div class="bms-alert-card">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <span style="background:#fef2f2;color:#e11d48;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;">
-              ● Bảo trì: {{ $tPriorityLabel }}
+            <span style="background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;">
+              ● Leads CRM &amp; Tư vấn
             </span>
-            <span style="font-family:monospace;font-size:11.5px;color:#64748b;font-weight:700;">{{ $firstTicket?->ticket_code ?? 'TK-202611-0001' }}</span>
+            <span style="font-size:11.5px;color:#64748b;font-weight:700;">{{ $stats['pending_leads'] ?? 0 }} chờ phân bổ</span>
           </div>
-          <h4 style="font-size:14.5px;font-weight:800;color:#0f172a;margin:0 0 4px 0;">{{ $firstTicket?->title ?? 'Kiểm tra bảo dưỡng hệ thống kỹ thuật' }}</h4>
+          <h4 style="font-size:14.5px;font-weight:800;color:#0f172a;margin:0 0 4px 0;">{{ $firstLead?->company_name ?: ($firstLead?->contact_full_name ?? 'Chưa có Lead mới') }}</h4>
           <p style="font-size:12.5px;color:#64748b;margin:0;">
-            {{ $firstTicket?->tenant?->company_name ?? 'Khách thuê' }}
-            • {{ $firstTicket?->building?->name ?? 'Tòa nhà văn phòng' }}
+            @if($firstLead)
+              Quan tâm: <strong>{{ $firstLead->building?->name ?? 'Tòa nhà văn phòng' }}</strong>
+              • SĐT: {{ $firstLead->phone ?? '---' }}
+            @else
+              Hiện chưa có yêu cầu tư vấn mới chờ điều phối.
+            @endif
           </p>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid #f1f5f9;font-size:12px;">
-          <span style="color:#64748b;">Trạng thái: <strong style="color:#d97706;">{{ $tStatusLabel }}</strong></span>
-          <button type="button" class="btn-mo-outline" style="padding:5px 12px;font-size:12px;border-radius:7px;" onclick="switchFilamentTab('tab-admin-tickets', document.getElementById('nav-item-tickets'))">
-            Phiếu bảo trì
-          </button>
+          <span style="color:#64748b;">Tổng Leads: <strong style="color:#1d4ed8;">{{ $stats['total_leads'] ?? 0 }}</strong></span>
+          <a href="{{ route('admin.leads') }}" class="btn-mo-outline" style="padding:5px 12px;font-size:12px;border-radius:7px;text-decoration:none;">
+            Điều phối Leads
+          </a>
         </div>
       </div>
     </div>

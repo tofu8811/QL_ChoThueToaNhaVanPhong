@@ -22,22 +22,24 @@ Route::get('workspace', [AuthWebController::class, 'redirectToWorkspace'])->name
 Route::post('logout', [AuthWebController::class, 'logout'])->name('web.logout');
 
 // ==========================================================================
-// 2. PHÂN HỆ QUẢN TRỊ TOÀN HỆ THỐNG (/admin - Super Admin & Admin)
+// 2. PHÂN HỆ QUẢN TRỊ HỆ THỐNG (/admin - Chỉ dành cho Admin)
 // ==========================================================================
-// Hợp đồng thuê chung: Admin & PM có thẩm quyền xem & ký duyệt hợp đồng chính thức
+// Các route hợp đồng & ticket không thuộc thẩm quyền giao diện Admin (đã ẩn khỏi Admin)
 Route::get('admin/contracts', [AdminWebController::class, 'contracts'])
-    ->middleware(['role.web:admin,super_admin,pm,property_manager'])
+    ->middleware(['role.web:pm,property_manager,sales,sale,accountant'])
     ->name('admin.contracts');
 Route::get('admin/contracts/{id}/print', [PortalWebController::class, 'printContract'])
-    ->middleware(['role.web:admin,super_admin,pm,property_manager,sales,sale'])
+    ->middleware(['role.web:pm,property_manager,sales,sale,accountant'])
     ->name('contracts.print');
+Route::get('admin/tickets', [AdminWebController::class, 'tickets'])
+    ->middleware(['role.web:pm,property_manager'])
+    ->name('admin.tickets');
 
 Route::prefix('admin')->middleware(['role.web:admin,super_admin'])->group(function () {
     Route::get('/', [AdminWebController::class, 'index'])->name('admin.index');
     Route::get('dashboard', [AdminWebController::class, 'dashboard'])->name('admin.dashboard');
     Route::get('buildings', [AdminWebController::class, 'buildings'])->name('admin.buildings');
     Route::get('tenants', [AdminWebController::class, 'tenants'])->name('admin.tenants');
-    Route::get('tickets', [AdminWebController::class, 'tickets'])->name('admin.tickets');
     Route::get('billing', [AdminWebController::class, 'billing'])->name('admin.billing');
     Route::get('staff', [AdminWebController::class, 'staff'])->name('admin.staff');
     Route::get('mail-settings', [AdminWebController::class, 'mailSettings'])->name('admin.mail-settings');
@@ -47,9 +49,9 @@ Route::prefix('admin')->middleware(['role.web:admin,super_admin'])->group(functi
 });
 
 // ==========================================================================
-// 3. PHÂN HỆ BAN QUẢN LÝ TÒA NHÀ (/pm - Property Manager)
+// 3. PHÂN HỆ BAN QUẢN LÝ TÒA NHÀ (/pm - Chỉ dành cho Property Manager)
 // ==========================================================================
-Route::prefix('pm')->middleware(['role.web:pm,property_manager,admin,super_admin'])->group(function () {
+Route::prefix('pm')->middleware(['role.web:pm,property_manager'])->group(function () {
     Route::get('/', fn () => redirect()->route('pm.dashboard'));
     Route::get('dashboard', [PmWebController::class, 'dashboard'])->name('pm.dashboard');
     Route::get('buildings', [PmWebController::class, 'buildings'])->name('pm.buildings');
@@ -59,9 +61,9 @@ Route::prefix('pm')->middleware(['role.web:pm,property_manager,admin,super_admin
 });
 
 // ==========================================================================
-// 4. PHÂN HỆ KINH DOANH & CRM (/sales - Chuyên viên Sales)
+// 4. PHÂN HỆ KINH DOANH & CRM (/sales - Chỉ dành cho Chuyên viên Sales)
 // ==========================================================================
-Route::prefix('sales')->middleware(['role.web:sales,sale,admin,super_admin'])->group(function () {
+Route::prefix('sales')->middleware(['role.web:sales,sale'])->group(function () {
     Route::get('/', fn () => redirect()->route('sales.dashboard'));
     Route::get('dashboard', [SaleWebController::class, 'dashboard'])->name('sales.dashboard');
     Route::get('leads', [SaleWebController::class, 'leads'])->name('sales.leads');
@@ -71,9 +73,9 @@ Route::prefix('sales')->middleware(['role.web:sales,sale,admin,super_admin'])->g
 });
 
 // ==========================================================================
-// 5. PHÂN HỆ KẾ TOÁN & CÔNG NỢ (/accountant - Kế toán tòa nhà)
+// 5. PHÂN HỆ KẾ TOÁN & CÔNG NỢ (/accountant - Chỉ dành cho Kế toán tòa nhà)
 // ==========================================================================
-Route::prefix('accountant')->middleware(['role.web:accountant,admin,super_admin'])->group(function () {
+Route::prefix('accountant')->middleware(['role.web:accountant'])->group(function () {
     Route::get('/', fn () => redirect()->route('accountant.dashboard'));
     Route::get('dashboard', [AccountantWebController::class, 'dashboard'])->name('accountant.dashboard');
     Route::get('billing', [AccountantWebController::class, 'billing'])->name('accountant.billing');
@@ -82,9 +84,9 @@ Route::prefix('accountant')->middleware(['role.web:accountant,admin,super_admin'
 });
 
 // ==========================================================================
-// 6. CỔNG KHÁCH THUÊ DOANH NGHIỆP (/tenant - B2B Tenant Portal)
+// 6. CỔNG KHÁCH THUÊ DOANH NGHIỆP (/tenant - Chỉ dành cho Tenant)
 // ==========================================================================
-Route::prefix('tenant')->group(function () {
+Route::prefix('tenant')->middleware(['role.web:tenant'])->group(function () {
     Route::get('portal', [PortalWebController::class, 'tenantPortalPage'])->name('tenant-portal.page');
 });
 Route::redirect('tenant-portal', '/tenant/portal');

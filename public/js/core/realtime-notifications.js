@@ -388,31 +388,9 @@
           }
         });
 
-        // Admin cũng nhận thông báo trạng thái hợp đồng toàn hệ thống
-        adminChannel.listen('.contract.status_changed', function (data) {
-          const action = String(data.action || '').toUpperCase();
-          const toastType = (action === 'SIGNED') ? 'success' : ((action === 'REJECTED') ? 'error' : 'info');
-
-          if (typeof moToast === 'function') {
-            moToast(data.message, toastType, 'Quản lý hợp đồng');
-          }
-          playNotificationChime(toastType);
-
-          appendNotificationToTopbar({
-            icon: 'fa-solid fa-file-contract',
-            icon_bg: toastType === 'success' ? '#f0fdf4' : (toastType === 'error' ? '#fef2f2' : '#eff6ff'),
-            icon_color: toastType === 'success' ? '#16a34a' : (toastType === 'error' ? '#e11d48' : '#2563eb'),
-            badge_text: 'Hợp đồng • ' + action,
-            badge_style: toastType === 'success' ? 'background:#f0fdf4;color:#15803d;' : 'background:#eff6ff;color:#1d4ed8;',
-            title: `Hợp đồng: ${data.contract_code || 'HĐ'} (${action})`,
-            subtitle: data.message || 'Cập nhật hợp đồng',
-            target_tab: 'tab-admin-contracts',
-            nav_id: 'nav-item-contracts'
-          });
-
-          if (typeof loadContractsList === 'function') {
-            loadContractsList();
-          }
+        // Admin cũng chỉ theo dõi Lead cần điều phối; không đẩy thông báo thao tác hợp đồng
+        adminChannel.listen('.contract.status_changed', function () {
+          // Đã ẩn phân hệ Hợp đồng & Bàn giao đối với Admin
         });
       }
     }

@@ -10,7 +10,7 @@
             <h3 id="staff-admin-modal-title" style="margin:0; font-size: 17px; font-weight: 700; display:flex; align-items:center; gap:8px;">
               <i class="fa-solid fa-user-shield"></i> Thêm Quản Trị Viên Mới
             </h3>
-            <span style="font-size: 12px; opacity: 0.85;">Quyền Quản trị viên cấp cao (Super Admin)</span>
+            <span style="font-size: 12px; opacity: 0.85;">Quyền Quản trị viên hệ thống (Admin)</span>
           </div>
           <button class="mo-modal-close" style="color: #fff;" onclick="closeModal('staff-admin-modal')">&times;</button>
         </div>
@@ -59,11 +59,11 @@
             <div id="admin-form-issuper-group" style="margin-bottom: 14px; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0; transition:all 0.2s;">
               <label id="admin-form-issuper-label" style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; cursor:pointer; margin-bottom:0;">
                 <input type="checkbox" id="admin-form-issuper" style="accent-color:#ef4444; width:16px; height:16px;">
-                <span id="admin-form-issuper-text">Cấp quyền Super Admin (Toàn quyền quản trị nhân sự)</span>
+                <span id="admin-form-issuper-text">Cấp quyền Admin cấp cao (Toàn quyền quản trị nhân sự)</span>
               </label>
               <div id="admin-form-issuper-hint" style="display:none; color:#b45309; background:#fffbeb; padding:7px 10px; border-radius:6px; font-size:11.5px; margin-top:8px; border:1px solid #fef3c7; align-items:center; gap:6px;">
                 <i class="fa-solid fa-shield-halved" style="color:#d97706; font-size:12px;"></i>
-                <span><strong>Bảo vệ phiên đăng nhập:</strong> Bạn không thể tự tước quyền Super Admin của chính mình để tránh mất quyền quản trị.</span>
+                <span><strong>Bảo vệ phiên đăng nhập:</strong> Bạn không thể tự tước quyền Admin cấp cao của chính mình để tránh mất quyền quản trị.</span>
               </div>
             </div>
 

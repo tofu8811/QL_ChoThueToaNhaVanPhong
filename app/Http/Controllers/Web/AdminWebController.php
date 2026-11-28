@@ -73,7 +73,7 @@ class AdminWebController extends Controller
      */
     public function billing(Request $request): View
     {
-        $viewData = $this->getAdminViewData($request, 'billing', 'Kế toán & Công nợ tòa nhà');
+        $viewData = $this->getAdminViewData($request, 'billing', 'Báo cáo Doanh thu & Công nợ');
         return view('admin.billing', $viewData);
     }
 
@@ -165,12 +165,13 @@ class AdminWebController extends Controller
                 }
             }
         } else {
-            $viewData['currentUserName'] = $user?->name ?? ($isSuper ? 'Nguyễn Quản Trị Hệ Thống' : 'Phạm Quản Trị');
+            $rawName = (string) ($user?->name ?? ($isSuper ? 'Nguyễn Quản Trị Hệ Thống' : 'Phạm Quản Trị'));
+            $viewData['currentUserName'] = trim((string) str_ireplace('Super Admin', 'Admin', $rawName));
             $viewData['currentUserEmail'] = $user?->email ?? 'admin.demo@officeleasing.vn';
-            $viewData['currentUserSub'] = $isSuper ? 'Super Admin • Toàn hệ thống' : 'Quản trị viên • Vận hành';
-            $viewData['currentUserRoleLabel'] = $isSuper ? 'SUPER ADMIN' : 'ADMIN';
-            $viewData['avatarInitial'] = $isSuper ? 'SA' : 'AD';
-            $viewData['roleBadge'] = $isSuper ? 'Super Admin' : 'Admin';
+            $viewData['currentUserSub'] = 'Quản lý hệ thống';
+            $viewData['currentUserRoleLabel'] = 'ADMIN';
+            $viewData['avatarInitial'] = 'AD';
+            $viewData['roleBadge'] = 'Admin';
         }
         $viewData['activeTab'] = $activeTab;
         $viewData['breadcrumb'] = $breadcrumb;

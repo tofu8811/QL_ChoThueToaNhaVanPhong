@@ -271,9 +271,9 @@
 
       if (!isAdmin) {
         if (pmTitle) pmTitle.innerText = 'Đội Ngũ Ban Quản Lý & Kỹ Thuật Tòa Nhà';
-        if (pmSub) pmSub.innerText = 'Danh sách nhân sự BQL do Super Admin phân công phụ trách vận hành và kỹ thuật tại cao ốc.';
+        if (pmSub) pmSub.innerText = 'Danh sách nhân sự BQL do Admin phân công phụ trách vận hành và kỹ thuật tại cao ốc.';
         if (accTitle) accTitle.innerText = 'Kế Toán Phụ Trách Công Nợ Tòa Nhà';
-        if (accSub) accSub.innerText = 'Nhân sự kế toán do Super Admin phân công theo dõi công nợ, xuất Debit Note và đối soát cước.';
+        if (accSub) accSub.innerText = 'Nhân sự kế toán do Admin phân công theo dõi công nợ, xuất Debit Note và đối soát cước.';
         if (thPmAction) thPmAction.innerText = 'Thẩm Quyền';
         if (thAccAction) thAccAction.innerText = 'Thẩm Quyền';
       } else {
@@ -581,14 +581,14 @@
 
       const pmHtml = managers.length === 0
         ? '<tr><td colspan="7" style="text-align:center; padding:25px; color:#94a3b8;">Chưa có Ban Quản Lý được phân công phụ trách tòa nhà này.</td></tr>'
-        : managers.map(p => `<tr><td><span style="font-family:monospace; font-weight:700; color:#b45309;">${escapeHtml(p.employee_code || 'PM')}</span></td><td><strong>${escapeHtml(p.full_name || p.name || '---')}</strong></td><td><span style="color:#dc2626; font-weight:700;">${escapeHtml(p.emergency_hotline || p.phone || '0901234567')}</span></td><td><span style="background:#f1f5f9; padding:2px 8px; border-radius:4px; font-size:11.5px;">Kỹ thuật</span></td><td>${renderStaffStatusBadge(p.status)}</td><td><span style="font-size:12px; color:#64748b;">Mặc định</span></td><td style="text-align:right;">${isAdmin ? `<button class="btn-mo-outline" style="padding:4px 10px; font-size:12px; color:#dc2626;" onclick="removePmAssignment('${p.id}', '${escapeHtml(p.full_name || p.name)}')"><i class="fa-solid fa-user-minus"></i> Gỡ Bỏ</button>` : `<span class="badge-filament info" style="font-size:11px; background:#eff6ff; color:#1d4ed8; padding:3px 8px; border-radius:6px; font-weight:600;"><i class="fa-solid fa-shield-halved"></i> Super Admin phân công</span>`}</td></tr>`).join('');
+        : managers.map(p => `<tr><td><span style="font-family:monospace; font-weight:700; color:#b45309;">${escapeHtml(p.employee_code || 'PM')}</span></td><td><strong>${escapeHtml(p.full_name || p.name || '---')}</strong></td><td><span style="color:#dc2626; font-weight:700;">${escapeHtml(p.emergency_hotline || p.phone || '0901234567')}</span></td><td><span style="background:#f1f5f9; padding:2px 8px; border-radius:4px; font-size:11.5px;">Kỹ thuật</span></td><td>${renderStaffStatusBadge(p.status)}</td><td><span style="font-size:12px; color:#64748b;">Mặc định</span></td><td style="text-align:right;">${isAdmin ? `<button class="btn-mo-outline" style="padding:4px 10px; font-size:12px; color:#dc2626;" onclick="removePmAssignment('${p.id}', '${escapeHtml(p.full_name || p.name)}')"><i class="fa-solid fa-user-minus"></i> Gỡ Bỏ</button>` : `<span class="badge-filament info" style="font-size:11px; background:#eff6ff; color:#1d4ed8; padding:3px 8px; border-radius:6px; font-weight:600;"><i class="fa-solid fa-shield-halved"></i> Admin phân công</span>`}</td></tr>`).join('');
 
       if (tbPm) tbPm.innerHTML = pmHtml;
       if (mbaTbPm) mbaTbPm.innerHTML = pmHtml;
 
       const accHtml = accountants.length === 0
         ? '<tr><td colspan="7" style="text-align:center; padding:25px; color:#94a3b8;">Chưa có Kế toán được phân công theo dõi công nợ cho tòa nhà này.</td></tr>'
-        : accountants.map(a => `<tr><td><span style="font-family:monospace; font-weight:700; color:#065f46;">${escapeHtml(a.employee_code || 'ACC')}</span></td><td><strong>${escapeHtml(a.full_name || a.name || '---')}</strong></td><td><div style="font-size:12px; color:#2563eb;">${escapeHtml(a.email)}</div></td><td><span style="color:#15803d; font-weight:700; font-size:11.5px;">Được phép duyệt cước</span></td><td>${renderStaffStatusBadge(a.status)}</td><td><span style="font-size:12px; color:#64748b;">Mặc định</span></td><td style="text-align:right;">${isAdmin ? `<button class="btn-mo-outline" style="padding:4px 10px; font-size:12px; color:#dc2626;" onclick="removeAccountantAssignment('${a.id}', '${escapeHtml(a.full_name || a.name)}')"><i class="fa-solid fa-user-minus"></i> Gỡ Bỏ</button>` : `<span class="badge-filament info" style="font-size:11px; background:#eff6ff; color:#1d4ed8; padding:3px 8px; border-radius:6px; font-weight:600;"><i class="fa-solid fa-shield-halved"></i> Super Admin phân công</span>`}</td></tr>`).join('');
+        : accountants.map(a => `<tr><td><span style="font-family:monospace; font-weight:700; color:#065f46;">${escapeHtml(a.employee_code || 'ACC')}</span></td><td><strong>${escapeHtml(a.full_name || a.name || '---')}</strong></td><td><div style="font-size:12px; color:#2563eb;">${escapeHtml(a.email)}</div></td><td><span style="color:#15803d; font-weight:700; font-size:11.5px;">Được phép duyệt cước</span></td><td>${renderStaffStatusBadge(a.status)}</td><td><span style="font-size:12px; color:#64748b;">Mặc định</span></td><td style="text-align:right;">${isAdmin ? `<button class="btn-mo-outline" style="padding:4px 10px; font-size:12px; color:#dc2626;" onclick="removeAccountantAssignment('${a.id}', '${escapeHtml(a.full_name || a.name)}')"><i class="fa-solid fa-user-minus"></i> Gỡ Bỏ</button>` : `<span class="badge-filament info" style="font-size:11px; background:#eff6ff; color:#1d4ed8; padding:3px 8px; border-radius:6px; font-weight:600;"><i class="fa-solid fa-shield-halved"></i> Admin phân công</span>`}</td></tr>`).join('');
 
       if (tbAcc) tbAcc.innerHTML = accHtml;
       if (mbaTbAcc) mbaTbAcc.innerHTML = accHtml;
@@ -788,7 +788,7 @@
     async function openAssignPmModal() {
       const curRole = String(localStorage.getItem('auth_role') || '').toLowerCase();
       if (curRole !== 'admin' && curRole !== 'super_admin') {
-        moNotify.fromAlert('Chức năng phân công Ban Quản Lý thuộc thẩm quyền riêng của Super Admin.');
+        moNotify.fromAlert('Chức năng phân công Ban Quản Lý thuộc thẩm quyền riêng của Admin.');
         return;
       }
       if (!currentAssignmentBuildingId) {
@@ -911,8 +911,8 @@
     async function removePmAssignment(pmId, pmName) {
       const curRole = String(localStorage.getItem('auth_role') || '').toLowerCase();
       if (curRole !== 'admin' && curRole !== 'super_admin') {
-        if (typeof moToast === 'function') moToast('Chức năng gỡ phân công Ban Quản Lý thuộc thẩm quyền của Super Admin.', 'warning');
-        else moNotify.fromAlert('Chức năng gỡ phân công Ban Quản Lý thuộc thẩm quyền riêng của Super Admin.');
+        if (typeof moToast === 'function') moToast('Chức năng gỡ phân công Ban Quản Lý thuộc thẩm quyền của Admin.', 'warning');
+        else moNotify.fromAlert('Chức năng gỡ phân công Ban Quản Lý thuộc thẩm quyền riêng của Admin.');
         return;
       }
 
@@ -967,7 +967,7 @@
     async function openAssignAccountantModal() {
       const curRole = String(localStorage.getItem('auth_role') || '').toLowerCase();
       if (curRole !== 'admin' && curRole !== 'super_admin') {
-        moNotify.fromAlert('Chức năng phân công Kế toán thuộc thẩm quyền riêng của Super Admin.');
+        moNotify.fromAlert('Chức năng phân công Kế toán thuộc thẩm quyền riêng của Admin.');
         return;
       }
       if (!currentAssignmentBuildingId) {
@@ -1091,8 +1091,8 @@
     async function removeAccountantAssignment(accountantId, accountantName) {
       const curRole = String(localStorage.getItem('auth_role') || '').toLowerCase();
       if (curRole !== 'admin' && curRole !== 'super_admin') {
-        if (typeof moToast === 'function') moToast('Chức năng gỡ phân công Kế toán thuộc thẩm quyền của Super Admin.', 'warning');
-        else moNotify.fromAlert('Chức năng gỡ phân công Kế toán thuộc thẩm quyền riêng của Super Admin.');
+        if (typeof moToast === 'function') moToast('Chức năng gỡ phân công Kế toán thuộc thẩm quyền của Admin.', 'warning');
+        else moNotify.fromAlert('Chức năng gỡ phân công Kế toán thuộc thẩm quyền riêng của Admin.');
         return;
       }
 

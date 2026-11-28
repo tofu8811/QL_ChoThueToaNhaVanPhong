@@ -1,6 +1,6 @@
 @extends('layouts.bms-master')
 
-@section('title', 'Quản Lý Leads & Điều Phối Khách Hàng CRM | Super Admin Portal')
+@section('title', 'Quản Lý Leads & Điều Phối Khách Hàng CRM | Admin Portal')
 @section('bms_tab', 'tab-sales-leads')
 @section('bms_role', 'admin')
 @section('bms_loader', 'leads')

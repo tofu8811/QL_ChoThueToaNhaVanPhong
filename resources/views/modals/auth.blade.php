@@ -25,13 +25,13 @@
             </div>
 
             <div class="sample-roles-grid">
-              <!-- Role 1: Super Admin -->
+              <!-- Role 1: Admin -->
               <div class="sample-role-pill" id="chip-role-admin" onclick="selectSampleRole('admin', this)" ondblclick="selectSampleRole('admin', this, true)">
                 <div class="sample-role-icon" style="background:#dbeafe; color:#1d4ed8;">
                   <i class="fa-solid fa-crown"></i>
                 </div>
                 <div class="sample-role-meta" style="flex:1;">
-                  <strong>Super Admin</strong>
+                  <strong>Admin</strong>
                   <small>Toàn quyền hệ thống</small>
                 </div>
                 <button type="button" class="btn-pill-direct-login" onclick="event.stopPropagation(); selectSampleRole('admin', document.getElementById('chip-role-admin'), true);" title="Đăng nhập ngay">

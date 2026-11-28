@@ -13,7 +13,7 @@
   <div id="user-dropdown-menu" class="user-nav-dropdown">
     <div class="user-dropdown-header">
       <div style="font-weight:700; color:#0f3361; font-size:13px;" id="dropdown-full-name">Người dùng</div>
-      <div style="font-size:11.5px; color:#64748b;" id="dropdown-email">user@officeleasing.vn</div>
+      <div style="display:none; font-size:11.5px; color:#64748b;" id="dropdown-email"></div>
       <div style="margin-top:5px;"><span class="badge-role-pill" id="dropdown-role-badge">ROLE</span></div>
     </div>
     <div class="user-dropdown-divider"></div>

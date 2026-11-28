@@ -37,6 +37,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Share nationwide regional hubs data with portal views
         View::composer([
+            'components.header',
+            'components.footer',
             'portal.components.header',
             'portal.partials.header',
             'portal.components.footer',
@@ -50,7 +52,7 @@ class AppServiceProvider extends ServiceProvider
             }
 
             try {
-                $headerLocations = Cache::remember('portal_header_locations_v4', 60, function () {
+                $headerLocations = Cache::remember('portal_header_locations_v5', 60, function () {
                     // Truy vấn động 100% từ Database cho từng Tỉnh / Thành phố
                     $buildProvinceData = function (int $provinceCode, string $name) {
                         $bQuery = Building::published()->where('province_code', $provinceCode);
@@ -133,9 +135,27 @@ class AppServiceProvider extends ServiceProvider
                         ->all();
 
                     $totalNationwide = Building::published()->count();
+                    $gradeCounts = [
+                        'A' => Building::published()->where('grade', 'A')->count(),
+                        'B' => Building::published()->where('grade', 'B')->count(),
+                        'C' => Building::published()->where('grade', 'C')->count(),
+                    ];
+                    $topDistricts = Building::published()
+                        ->select('district', DB::raw('count(*) as count'))
+                        ->whereNotNull('district')
+                        ->where('district', '!=', '')
+                        ->groupBy('district')
+                        ->orderByDesc('count')
+                        ->take(5)
+                        ->get()
+                        ->map(fn ($d) => ['name' => $d->district, 'count' => (int) $d->count])
+                        ->values()
+                        ->all();
 
                     return [
                         'total_nationwide' => $totalNationwide,
+                        'grade_counts' => $gradeCounts,
+                        'top_districts' => $topDistricts,
                         'hanoi' => $hanoi,
                         'hcm' => $hcm,
                         'danang' => $danang,

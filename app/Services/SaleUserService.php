@@ -71,7 +71,7 @@ class SaleUserService
      */
     public function createSale(array $data, Admin $admin): Sale
     {
-        return DB::transaction(function () use ($data, $admin) {
+        [$sale, $buildingNames] = DB::transaction(function () use ($data, $admin) {
             // 1. Tự động sinh mã nhân viên nếu chưa có (VD: NV-SALE-001)
             $code = $data['employee_code'] ?? null;
             if (empty($code)) {
@@ -129,28 +129,27 @@ class SaleUserService
                 }
             }
 
-            // 4. Gửi email thông báo cấp tài khoản Sales sau khi commit
-            $sale->notify(
-                (new SaleCredentialNotification(
-                    plainPassword: $plainPassword,
-                    sale: $sale,
-                    assignedBuildings: $buildingNames,
-                    isReset: false
-                ))->afterCommit()
-            );
-
             $sale->plain_password = $plainPassword;
 
             $notif = app(NotificationService::class);
             $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'success', 'Nhân sự Sales', "Tạo tài khoản Chuyên viên Sales: {$sale->full_name}", "{$sale->employee_code} • {$sale->email}", null, '/admin/staff');
             $notif->notifyUser(\App\Enums\UserRole::SALES->value, (string) $sale->id, 'staff', 'success', 'Chào mừng Sales', 'Tài khoản Chuyên viên Sales của bạn đã được kích hoạt', $sale->email, null, '/sales/dashboard');
 
-            $notif = app(NotificationService::class);
-            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'info', 'Cập nhật Sales', "Cập nhật nhân viên Sales: {$sale->full_name}", "Trạng thái: {$sale->status}", null, '/admin/staff');
-            $notif->notifyUser(\App\Enums\UserRole::SALES->value, (string) $sale->id, 'staff', 'info', 'Hồ sơ Sales', 'Thông tin & tòa nhà phụ trách của bạn vừa được cập nhật', "Trạng thái: {$sale->status}", null, '/sales/dashboard');
-
-            return $sale->load(['buildings']);
+            return [$sale->load(['buildings']), $buildingNames];
         });
+
+        app(NotificationService::class)->sendSafely(
+            $sale,
+            new SaleCredentialNotification(
+                plainPassword: $sale->plain_password,
+                sale: $sale,
+                assignedBuildings: $buildingNames,
+                isReset: false
+            ),
+            'SaleCredentialNotification'
+        );
+
+        return $sale;
     }
 
     /**
@@ -350,7 +349,7 @@ class SaleUserService
      */
     public function adminResetPassword(string $id, Admin $actor): string
     {
-        return DB::transaction(function () use ($id, $actor) {
+        [$sale, $newPassword, $buildingNames] = DB::transaction(function () use ($id, $actor) {
             $sale = Sale::findOrFail($id);
 
             $newPassword = PasswordHelper::generateSecurePassword(10, 'Sa@');
@@ -365,21 +364,24 @@ class SaleUserService
             // Lấy danh sách tên các tòa nhà phụ trách
             $buildingNames = $sale->buildings()->pluck('name')->toArray();
 
-            // Gửi email thông báo cấp lại mật khẩu qua Queue sau khi Commit
-            $sale->notify(
-                (new SaleCredentialNotification(
-                    plainPassword: $newPassword,
-                    sale: $sale,
-                    assignedBuildings: $buildingNames,
-                    isReset: true
-                ))->afterCommit()
-            );
-
             $notif = app(NotificationService::class);
             $notif->notifyUser(\App\Enums\UserRole::SALES->value, (string) $sale->id, 'staff', 'warning', 'Cấp lại mật khẩu', 'Mật khẩu tài khoản Sales của bạn vừa được cấp lại', 'Vui lòng đổi lại mật khẩu sau khi đăng nhập', null, '/sales/dashboard');
             $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'info', 'Bảo mật nhân sự', "Đã cấp lại mật khẩu cho Sales: {$sale->full_name}", $sale->email, null, '/admin/staff');
 
-            return $newPassword;
+            return [$sale, $newPassword, $buildingNames];
         });
+
+        app(NotificationService::class)->sendSafely(
+            $sale,
+            new SaleCredentialNotification(
+                plainPassword: $newPassword,
+                sale: $sale,
+                assignedBuildings: $buildingNames,
+                isReset: true
+            ),
+            'SaleResetCredentialNotification'
+        );
+
+        return $newPassword;
     }
 }

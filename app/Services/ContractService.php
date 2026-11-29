@@ -82,6 +82,7 @@ class ContractService
         $contract = Contract::with([
             'building',
             'tenant',
+            'units',
             'contractUnits.unit',
             'images',
             'parentContract',
@@ -654,13 +655,8 @@ class ContractService
 
             $freshContract = $contract->fresh(['contractUnits.unit', 'building', 'tenant']);
 
-            // Đẩy Job gửi email bàn giao tài khoản vào Laravel Queue sau khi DB transaction commit
+            // Gắn thông tin tài khoản vào model để UI Livewire / API hiển thị One-Time Modal
             if ($plainPassword && $tenant) {
-                $tenant->notify(
-                    (new \App\Notifications\Tenant\TenantCredentialNotification($freshContract, $plainPassword))->afterCommit()
-                );
-
-                // Gắn thông tin tài khoản vào model để UI Livewire / API hiển thị One-Time Modal
                 $freshContract->tenant_credential_issued = [
                     'company_name' => $tenant->company_name,
                     'tenant_code' => $tenant->tenant_code,
@@ -674,6 +670,18 @@ class ContractService
 
             return $freshContract;
         });
+
+        // Gửi email bàn giao tài khoản sau khi DB commit thành công (không làm lỗi 500 nếu SMTP lỗi)
+        if (!empty($signedContract->tenant_credential_issued['password']) && $signedContract->tenant) {
+            app(NotificationService::class)->sendSafely(
+                $signedContract->tenant,
+                new \App\Notifications\Tenant\TenantCredentialNotification(
+                    $signedContract,
+                    $signedContract->tenant_credential_issued['password']
+                ),
+                'TenantCredentialNotification'
+            );
+        }
 
         try {
             \App\Events\ContractStatusChangedEvent::dispatch(

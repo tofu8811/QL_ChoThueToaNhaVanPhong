@@ -69,7 +69,7 @@ class PropertyManagerService
      */
     public function createPropertyManager(array $data, Admin $admin): PropertyManager
     {
-        return DB::transaction(function () use ($data, $admin) {
+        [$pm, $buildingNames] = DB::transaction(function () use ($data, $admin) {
             // 1. Tự động sinh mã nhân viên nếu chưa có (VD: NV-BQL-001)
             $code = $data['employee_code'] ?? null;
             if (empty($code)) {
@@ -119,28 +119,27 @@ class PropertyManagerService
                 $buildingNames = $pm->buildings()->pluck('name')->toArray();
             }
 
-            // 4. Gửi email thông báo cấp tài khoản PM sau khi commit
-            $pm->notify(
-                (new PropertyManagerCredentialNotification(
-                    plainPassword: $plainPassword,
-                    pm: $pm,
-                    assignedBuildings: $buildingNames,
-                    isReset: false
-                ))->afterCommit()
-            );
-
             $pm->plain_password = $plainPassword;
 
             $notif = app(NotificationService::class);
             $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'success', 'Nhân sự BQL', "Tạo tài khoản Ban Quản Lý: {$pm->full_name}", "{$pm->employee_code} • {$pm->email}", null, '/admin/staff');
             $notif->notifyUser(\App\Enums\UserRole::PROPERTY_MANAGER->value, (string) $pm->id, 'staff', 'success', 'Chào mừng BQL', 'Tài khoản Ban Quản Lý của bạn đã sẵn sàng', $pm->email, null, '/pm/dashboard');
 
-            $notif = app(NotificationService::class);
-            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'info', 'Cập nhật BQL', "Cập nhật Ban Quản Lý: {$pm->full_name}", "Trạng thái: {$pm->status}", null, '/admin/staff');
-            $notif->notifyUser(\App\Enums\UserRole::PROPERTY_MANAGER->value, (string) $pm->id, 'staff', 'info', 'Hồ sơ BQL', 'Thông tin & phạm vi phụ trách của bạn vừa được cập nhật', "Trạng thái: {$pm->status}", null, '/pm/dashboard');
-
-            return $pm->load(['buildings']);
+            return [$pm->load(['buildings']), $buildingNames];
         });
+
+        app(NotificationService::class)->sendSafely(
+            $pm,
+            new PropertyManagerCredentialNotification(
+                plainPassword: $pm->plain_password,
+                pm: $pm,
+                assignedBuildings: $buildingNames,
+                isReset: false
+            ),
+            'PropertyManagerCredentialNotification'
+        );
+
+        return $pm;
     }
 
     /**
@@ -266,7 +265,7 @@ class PropertyManagerService
      */
     public function adminResetPassword(string $id, Admin $actor): string
     {
-        return DB::transaction(function () use ($id, $actor) {
+        [$pm, $newPassword, $buildingNames] = DB::transaction(function () use ($id, $actor) {
             $pm = PropertyManager::findOrFail($id);
 
             $newPassword = PasswordHelper::generateSecurePassword(10, 'Pm@');
@@ -281,21 +280,24 @@ class PropertyManagerService
             // Lấy danh sách tên các tòa nhà phụ trách
             $buildingNames = $pm->buildings()->pluck('name')->toArray();
 
-            // Gửi email thông báo cấp lại mật khẩu qua Queue sau khi Commit
-            $pm->notify(
-                (new PropertyManagerCredentialNotification(
-                    plainPassword: $newPassword,
-                    pm: $pm,
-                    assignedBuildings: $buildingNames,
-                    isReset: true
-                ))->afterCommit()
-            );
-
             $notif = app(NotificationService::class);
             $notif->notifyUser(\App\Enums\UserRole::PROPERTY_MANAGER->value, (string) $pm->id, 'staff', 'warning', 'Cấp lại mật khẩu', 'Mật khẩu tài khoản BQL của bạn vừa được cấp lại', 'Vui lòng đổi lại mật khẩu sau khi đăng nhập', null, '/pm/dashboard');
             $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'info', 'Bảo mật nhân sự', "Đã cấp lại mật khẩu cho BQL: {$pm->full_name}", $pm->email, null, '/admin/staff');
 
-            return $newPassword;
+            return [$pm, $newPassword, $buildingNames];
         });
+
+        app(NotificationService::class)->sendSafely(
+            $pm,
+            new PropertyManagerCredentialNotification(
+                plainPassword: $newPassword,
+                pm: $pm,
+                assignedBuildings: $buildingNames,
+                isReset: true
+            ),
+            'PropertyManagerResetCredentialNotification'
+        );
+
+        return $newPassword;
     }
 }

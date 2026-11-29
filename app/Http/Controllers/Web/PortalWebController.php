@@ -157,6 +157,36 @@ class PortalWebController extends Controller
     }
 
     /**
+     * Hiển thị bản in / xuất PDF Hợp đồng thuê dành cho chính Khách thuê (chống IDOR).
+     */
+    public function printTenantContract(string $id, ContractService $contractService, Request $request): mixed
+    {
+        if (!$this->checkWebAuth($request)) {
+            return redirect('/');
+        }
+
+        $user = $request->attributes->get('current_web_user')
+            ?? \Illuminate\Support\Facades\Auth::guard('tenant')->user()
+            ?? auth('sanctum')->user()
+            ?? auth()->user();
+
+        if (!$user instanceof \App\Models\Tenant) {
+            abort(403, 'Chỉ Khách thuê mới có quyền truy cập bản in hợp đồng này.');
+        }
+
+        $ownsContract = \App\Models\Contract::where('id', $id)
+            ->where('tenant_id', $user->id)
+            ->exists();
+
+        if (!$ownsContract) {
+            abort(403, 'Bạn không có quyền truy cập hợp đồng không thuộc doanh nghiệp của mình.');
+        }
+
+        $data = $contractService->getContractPrintData($id);
+        return view('contracts.print-template', $data);
+    }
+
+    /**
      * Hiển thị trang quản lý hồ sơ khách thuê doanh nghiệp chuẩn SEO SSR (Module 3).
      *
      * @param  Request  $request

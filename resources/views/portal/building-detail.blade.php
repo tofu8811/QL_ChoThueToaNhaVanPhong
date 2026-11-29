@@ -123,9 +123,21 @@
           </div>
 
           <!-- Quick Specs & Action -->
+          @php
+            $availableUnitCount = $building->units
+                ? $building->units->filter(function ($unit) {
+                    $status = $unit->status instanceof \BackedEnum ? $unit->status->value : (string) $unit->status;
+                    return in_array($status, ['AVAILABLE', 'EXPIRING_SOON'], true);
+                })->count()
+                : 0;
+          @endphp
           <div class="detail-info-card">
             <span class="badge-filament info"><i class="fa-solid fa-award"></i> Tòa nhà Hạng {{ $building->grade ?? 'A' }}</span>
-            <span class="badge-filament success" style="margin-left: 6px;"><i class="fa-solid fa-circle-check"></i> Đang trống</span>
+            @if($availableUnitCount > 0)
+              <span class="badge-filament success" style="margin-left: 6px;"><i class="fa-solid fa-circle-check"></i> Đang trống ({{ $availableUnitCount }} sàn)</span>
+            @else
+              <span class="badge-filament" style="margin-left: 6px; background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;"><i class="fa-solid fa-clock"></i> Chưa có sàn trống</span>
+            @endif
             <h1 style="font-size: 26px; font-weight: 800; color: var(--mo-primary); margin-top: 10px;">{{ $building->name ?? 'Tòa nhà' }}</h1>
             <p style="font-size: 14px; color: #64748b; margin-top: 4px;">
               <i class="fa-solid fa-location-dot" style="color:#ea580c;"></i> {{ $building->address ?? 'TP. Hồ Chí Minh' }}

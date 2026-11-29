@@ -20,6 +20,7 @@ class TenantPortalWorkspace extends Component
     use HasUnifiedNotifications;
     public string $activeTab = 'workspace'; // 'workspace' | 'bills' | 'tickets'
     public ?string $tenantId = null;
+    public ?string $selectedContractId = null;
 
     // Bộ lọc tab Tickets
     public string $ticketSearchKeyword = '';
@@ -149,6 +150,11 @@ class TenantPortalWorkspace extends Component
         $this->activeTab = $tab;
     }
 
+    public function selectContract(string $contractId): void
+    {
+        $this->selectedContractId = $contractId;
+    }
+
     public function clearTicketSearch(): void
     {
         $this->ticketSearchKeyword = '';
@@ -188,10 +194,26 @@ class TenantPortalWorkspace extends Component
         $this->selectedUnit = null;
     }
 
+    /**
+     * Chuẩn hóa trạng thái hợp đồng về chuỗi để so sánh an toàn với cả BackedEnum và string.
+     */
+    protected function resolveContractStatus(Contract $contract): string
+    {
+        return $contract->status instanceof \BackedEnum
+            ? $contract->status->value
+            : (string) $contract->status;
+    }
+
     public function render()
     {
         $tenant = null;
         $activeContract = null;
+        $allContracts = collect();
+        $activeContracts = collect();
+        $allActiveUnits = collect();
+        $totalLeasedArea = 0.0;
+        $activeBuildingsCount = 0;
+        $activeContractsCount = 0;
         $recentDebitNotes = collect();
         $latestDebitNote = null;
         $tenantTickets = collect();
@@ -201,7 +223,7 @@ class TenantPortalWorkspace extends Component
         if ($this->tenantId) {
             $tenant = Tenant::with([
                 'contracts' => function ($q) {
-                    $q->with(['building', 'contractUnits.unit'])->latest();
+                    $q->with(['building', 'contractUnits.unit', 'units', 'images'])->latest();
                 },
                 'debitNotes' => function ($q) {
                     $q->with(['building', 'details.unit'])->latest();
@@ -209,10 +231,32 @@ class TenantPortalWorkspace extends Component
             ])->find($this->tenantId);
 
             if ($tenant) {
-                // Tìm hợp đồng ACTIVE hoặc gần nhất
-                $activeContract = $tenant->contracts->firstWhere('status', 'ACTIVE')
-                    ?? $tenant->contracts->firstWhere('status', 'EXPIRING_SOON')
-                    ?? $tenant->contracts->first();
+                $allContracts = $tenant->contracts;
+                $activeContracts = $allContracts->filter(function (Contract $c) {
+                    return in_array($this->resolveContractStatus($c), ['ACTIVE', 'EXPIRING_SOON'], true);
+                })->values();
+
+                $contractsForSummary = $activeContracts->isNotEmpty() ? $activeContracts : $allContracts;
+                $activeContractsCount = $activeContracts->count();
+                $totalLeasedArea = (float) $contractsForSummary->sum(fn (Contract $c) => (float) ($c->total_leased_area_sqm ?? 0));
+                $activeBuildingsCount = $contractsForSummary->pluck('building_id')->filter()->unique()->count();
+                $allActiveUnits = $contractsForSummary->flatMap(function (Contract $c) {
+                    return $c->contractUnits->map(fn ($cu) => [
+                        'unit_id' => $cu->unit_id,
+                        'unit_code' => $cu->unit?->unit_code,
+                        'building_name' => $c->building?->name,
+                        'area_sqm' => $cu->leased_area_sqm ?? $cu->unit?->area_sqm,
+                    ]);
+                })->filter(fn ($item) => !empty($item['unit_code']))->values();
+
+                if ($this->selectedContractId) {
+                    $activeContract = $allContracts->firstWhere('id', $this->selectedContractId);
+                }
+
+                if (!$activeContract) {
+                    $activeContract = $activeContracts->first() ?? $allContracts->first();
+                    $this->selectedContractId = $activeContract?->id;
+                }
 
                 $recentDebitNotes = $tenant->debitNotes;
                 $latestDebitNote = $recentDebitNotes->first();
@@ -261,6 +305,12 @@ class TenantPortalWorkspace extends Component
         return view('livewire.tenant-portal-workspace', [
             'tenant' => $tenant,
             'activeContract' => $activeContract,
+            'allContracts' => $allContracts,
+            'activeContracts' => $activeContracts,
+            'allActiveUnits' => $allActiveUnits,
+            'totalLeasedArea' => $totalLeasedArea,
+            'activeBuildingsCount' => $activeBuildingsCount,
+            'activeContractsCount' => $activeContractsCount,
             'recentDebitNotes' => $recentDebitNotes,
             'latestDebitNote' => $latestDebitNote,
             'tenantTickets' => $tenantTickets,

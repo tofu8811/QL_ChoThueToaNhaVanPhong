@@ -7,7 +7,7 @@
                     <i class="fa-solid fa-users-gear" style="color: #2563eb;"></i> Quản Trị Danh Mục Nhân Sự & Phân Quyền
                   </h3>
                   <p style="font-size: 13.5px; color: #64748b; margin: 0;">
-                    Quản lý danh sách tài khoản và phân công nhiệm vụ: Quản trị viên, Nhân viên Sales, Ban Quản lý và Kế toán công nợ.
+                    Quản lý danh sách tài khoản và phân công nhiệm vụ: Quản trị viên, Nhân viên Sales và Ban Quản lý (PM).
                   </p>
                 </div>
                 <div>
@@ -31,7 +31,7 @@
                   <i class="fa-solid fa-helmet-safety" style="color:#f59e0b;"></i> Ban Quản Lý (PM)
                   <span class="badge-pill" id="badge-count-pm">{{ count($serverStaff['pm'] ?? []) ?: 3 }}</span>
                 </button>
-                <button class="staff-subtab-btn" id="btn-subtab-accountants" onclick="switchStaffSubTab('accountants', this)">
+                <button class="staff-subtab-btn" id="btn-subtab-accountants" style="display:none;" onclick="switchStaffSubTab('accountants', this)">
                   <i class="fa-solid fa-calculator" style="color:#10b981;"></i> Kế Toán
                   <span class="badge-pill" id="badge-count-accountants">{{ count($serverStaff['accountants'] ?? []) ?: 2 }}</span>
                 </button>
@@ -114,7 +114,7 @@
                             @if($isSuper)
                               <span class="staff-badge-super"><i class="fa-solid fa-crown"></i> Admin</span>
                             @else
-                              <span class="staff-badge-admin">Admin Thường</span>
+                              <span class="staff-badge-admin">Admin</span>
                             @endif
                           </td>
                           <td><span class="badge-filament {{ $statusClass }}">{{ $statusText }}</span></td>

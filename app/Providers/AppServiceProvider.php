@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Enums\UnitStatus;
 use App\Models\Building;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -52,31 +53,38 @@ class AppServiceProvider extends ServiceProvider
             }
 
             try {
-                $headerLocations = Cache::remember('portal_header_locations_v5', 60, function () {
+                $headerLocations = Cache::remember('portal_header_locations_v6', 60, function () {
                     // Truy vấn động 100% từ Database cho từng Tỉnh / Thành phố
                     $buildProvinceData = function (int $provinceCode, string $name) {
-                        $bQuery = Building::published()->where('province_code', $provinceCode);
+                        // Chỉ lấy tòa nhà đang công khai VÀ có mặt bằng khả dụng chào thuê (AVAILABLE hoặc EXPIRING_SOON)
+                        $bQuery = Building::published()
+                            ->where('province_code', $provinceCode)
+                            ->whereHas('units', function ($q) {
+                                $q->whereIn('status', [UnitStatus::AVAILABLE, UnitStatus::EXPIRING_SOON]);
+                            });
                         $count = (clone $bQuery)->count();
 
-                        // Danh sách Quận / Huyện có tòa nhà thực tế trong DB
+                        // Top Quận / Huyện có nhiều tòa nhà khả dụng nhất (Giới hạn tối đa Top 10 để tránh vỡ giao diện)
                         $districts = (clone $bQuery)
                             ->select('district', DB::raw('count(*) as count'))
                             ->whereNotNull('district')
                             ->where('district', '!=', '')
                             ->groupBy('district')
                             ->orderByDesc('count')
+                            ->take(10)
                             ->get()
                             ->map(fn ($d) => ['name' => $d->district, 'count' => (int) $d->count])
                             ->values()
                             ->all();
 
-                        // Danh sách Phường / Xã có tòa nhà thực tế trong DB kèm quận/huyện
+                        // Top Phường / Xã có nhiều tòa nhà khả dụng nhất (Giới hạn tối đa Top 15 chia đều 3 cột, mỗi cột tối đa 5 mục)
                         $wards = (clone $bQuery)
                             ->select('ward', 'district', DB::raw('count(*) as count'))
                             ->whereNotNull('ward')
                             ->where('ward', '!=', '')
                             ->groupBy('ward', 'district')
                             ->orderByDesc('count')
+                            ->take(15)
                             ->get()
                             ->map(function ($w) {
                                 $wName = trim($w->ward);

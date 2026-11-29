@@ -39,14 +39,35 @@ class BuildingService
                 }
             ]);
 
-        // 1. Lọc theo từ khóa tìm kiếm (Tên tòa nhà, địa chỉ, mã)
+        // 1. Lọc theo từ khóa tìm kiếm (Tên tòa nhà, địa chỉ, mã, phường, quận, tỉnh)
         if (!empty($filters['keyword'])) {
             $keyword = trim($filters['keyword']);
             $query->where(function ($q) use ($keyword) {
+                // 1.1 Tìm kiếm trực tiếp nguyên cụm trong các trường chính (bổ sung thêm ward và province)
                 $q->where('name', 'like', "%{$keyword}%")
                   ->orWhere('building_code', 'like', "%{$keyword}%")
                   ->orWhere('address', 'like', "%{$keyword}%")
-                  ->orWhere('district', 'like', "%{$keyword}%");
+                  ->orWhere('ward', 'like', "%{$keyword}%")
+                  ->orWhere('district', 'like', "%{$keyword}%")
+                  ->orWhere('province', 'like', "%{$keyword}%");
+
+                // 1.2 Hỗ trợ từ khóa kết hợp địa giới nhiều cấp (vd: "Phường Bến Nghé Quận 1", "Bến Nghé Quận 1", "Bến Nghé Q.1")
+                if (preg_match('/^(.*?)\s*(quận\s*\d+|quận\s*[^\d\s]+|q\.?\s*\d+|huyện\s+[^\s]+|thành phố\s+[^\s]+|tp\s+[^\s]+)$/ui', $keyword, $m)) {
+                    $part1 = trim($m[1]);
+                    $part2 = trim($m[2]);
+                    if (!empty($part1) && !empty($part2)) {
+                        $q->orWhere(function ($sub) use ($part1, $part2) {
+                            $sub->where(function ($w) use ($part1) {
+                                $w->where('ward', 'like', "%{$part1}%")
+                                  ->orWhere('name', 'like', "%{$part1}%")
+                                  ->orWhere('address', 'like', "%{$part1}%");
+                            })->where(function ($d) use ($part2) {
+                                $d->where('district', 'like', "%{$part2}%")
+                                  ->orWhere('address', 'like', "%{$part2}%");
+                            });
+                        });
+                    }
+                }
             });
         }
 
@@ -63,7 +84,7 @@ class BuildingService
             }
         }
 
-        // 3. Lọc theo Quận / Huyện / Phường (Hỗ trợ địa chỉ sau sáp nhập e.g. "Phường Sài Gòn (Quận 1)")
+        // 3. Lọc theo Quận / Huyện / Phường (Hỗ trợ định dạng kết hợp "Phường (Quận)")
         if (!empty($filters['district_code'])) {
             $query->where('district_code', (int) $filters['district_code']);
         } elseif (!empty($filters['district']) && $filters['district'] !== 'all') {
@@ -71,11 +92,28 @@ class BuildingService
             if (preg_match('/^(.*?)\s*\((.*?)\)$/', $distVal, $m)) {
                 $wardPart = trim($m[1]);
                 $districtPart = trim($m[2]);
-                $query->where(function ($q) use ($districtPart, $wardPart) {
-                    $q->where('district', 'like', "%{$districtPart}%")
-                      ->orWhere('ward', 'like', "%{$wardPart}%")
-                      ->orWhere('address', 'like', "%{$wardPart}%")
-                      ->orWhere('address', 'like', "%{$districtPart}%");
+
+                // Chuẩn hóa viết tắt dạng Q.1, Q1, Q. 1 -> Quận 1
+                if (preg_match('/^Q\.?\s*(\d+)$/ui', $districtPart, $qm)) {
+                    $districtPart = 'Quận ' . $qm[1];
+                }
+
+                $distClean = trim(preg_replace('/^(Quận|Huyện|Thành phố|TX|Thị xã)\s+/ui', '', $districtPart));
+
+                // Bắt buộc kết hợp ĐỒNG THỜI (AND) giữa Phường và Quận để không bị kéo nhầm toàn bộ quận
+                $query->where(function ($q) use ($wardPart, $distClean, $districtPart) {
+                    $q->where(function ($wq) use ($wardPart) {
+                        $wq->where('ward', $wardPart)
+                           ->orWhere('ward', 'like', "%{$wardPart}")
+                           ->orWhere('address', 'like', "%{$wardPart},%")
+                           ->orWhere('address', 'like', "%{$wardPart} %");
+                    })->where(function ($dq) use ($distClean, $districtPart) {
+                        $dq->where('district', $districtPart)
+                           ->orWhere('district', 'like', "%{$districtPart}%")
+                           ->orWhere('district', 'like', "%{$distClean}%")
+                           ->orWhere('address', 'like', "%{$districtPart}%")
+                           ->orWhere('address', 'like', "%{$distClean}%");
+                    });
                 });
             } else {
                 $query->where(function ($q) use ($distVal) {
@@ -114,10 +152,19 @@ class BuildingService
         }
 
         // Sắp xếp
-        $sortBy = $filters['sort_by'] ?? 'created_at';
+        $sortBy = $filters['sort_by'] ?? 'featured';
         $sortOrder = strtolower($filters['sort_order'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
 
-        if (in_array($sortBy, ['created_at', 'name', 'min_rent_price_per_sqm', 'total_leasable_area_sqm'])) {
+        if ($sortBy === 'featured') {
+            $query->orderByRaw("
+                CASE 
+                    WHEN grade = 'A' THEN 1
+                    WHEN grade = 'B' THEN 2
+                    WHEN grade = 'C' THEN 3
+                    ELSE 4
+                END ASC
+            ")->orderBy('created_at', 'desc');
+        } elseif (in_array($sortBy, ['created_at', 'name', 'min_rent_price_per_sqm', 'total_leasable_area_sqm'])) {
             $query->orderBy($sortBy, $sortOrder);
         } else {
             $query->latest();

@@ -1,10 +1,10 @@
 <div class="detail-floors-card">
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-    <div>
-      <h2 style="font-size: 20px; font-weight: 800; color: var(--mo-primary);"><i class="fa-solid fa-table-cells"></i> Danh Sách Mặt Bằng & Diện Tích Cắt Thuê Trống</h2>
-      <p style="font-size: 13.5px; color: #64748b;">Dữ liệu cập nhật theo thời gian thực từ Ban Quản Lý tòa nhà</p>
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+    <h2 style="font-size: 20px; font-weight: 800; color: var(--mo-primary); margin: 0;">DANH SÁCH MẶT BẰNG</h2>
+    <div style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #16a34a;">
+      <span style="display: inline-block; width: 9px; height: 9px; border-radius: 50%; background-color: #16a34a;"></span>
+      <span>Sẵn sàng bàn giao</span>
     </div>
-    <span class="badge-filament success"><i class="fa-solid fa-circle"></i> Sẵn sàng bàn giao</span>
   </div>
 
   <table class="mo-table">
@@ -14,7 +14,6 @@
         <th>Diện tích trống</th>
         <th>Hiện trạng bàn giao</th>
         <th>Đơn giá thuê (VNĐ/m²)</th>
-        <th>Tình trạng lấp đầy</th>
         <th>Thao tác</th>
       </tr>
     </thead>
@@ -28,18 +27,12 @@
               'FULL_FURNISHED' => 'Nội thất cao cấp',
               default => $unit->handover_condition ?: 'Hoàn thiện tiêu chuẩn'
           };
-          $statusLabel = match($unit->status) {
-              'AVAILABLE' => 'Đang trống',
-              'EXPIRING_SOON' => 'Sắp trống',
-              default => 'Sẵn sàng'
-          };
         @endphp
         <tr wire:key="unit-row-{{ $unit->id }}">
           <td><strong>Tầng {{ $unit->floor_number }} ({{ $unit->unit_code }})</strong></td>
           <td><strong style="color:var(--mo-blue-accent);">{{ number_format($unit->area_sqm, 0) }} m²</strong></td>
           <td>{{ $handover }}</td>
           <td><strong style="color:#ea580c;">{{ number_format($priceVnd, 0, ',', '.') }} đ / m²</strong></td>
-          <td><span class="badge-filament success">{{ $statusLabel }}</span></td>
           <td style="white-space:nowrap;">
             <button wire:click="viewUnitDetail('{{ $unit->id }}')" type="button" class="btn-mo-outline" style="padding:4px 10px;font-size:12px;margin-right:6px;color:var(--mo-primary);border-color:#cbd5e1;">
               <i class="fa-solid fa-circle-info"></i> Xem Chi Tiết
@@ -55,7 +48,6 @@
           <td><strong style="color:var(--mo-blue-accent);">180 m²</strong></td>
           <td>Trần sàn thô</td>
           <td><strong style="color:#ea580c;">650.000 đ / m²</strong></td>
-          <td><span class="badge-filament success">Đang trống</span></td>
           <td>
             <button class="btn-mo-orange" style="padding:4px 10px;font-size:12px;" type="button"
                     onclick="bookSpecificFloor('{{ addslashes($building?->name ?? 'Tòa nhà') }}', 'Tầng 5', '180 m²')">
@@ -67,8 +59,7 @@
           <td><strong>Tầng 12</strong></td>
           <td><strong style="color:var(--mo-blue-accent);">350 m²</strong></td>
           <td>Hoàn thiện cơ bản</td>
-          <td><strong style="color:#ea580c;">$50 / m²</strong></td>
-          <td><span class="badge-filament success">Đang trống</span></td>
+          <td><strong style="color:#ea580c;">850.000 đ / m²</strong></td>
           <td>
             <button class="btn-mo-orange" style="padding:4px 10px;font-size:12px;" type="button"
                     onclick="bookSpecificFloor('{{ addslashes($building?->name ?? 'Tòa nhà') }}', 'Tầng 12', '350 m²')">
@@ -80,8 +71,7 @@
           <td><strong>Tầng 18</strong></td>
           <td><strong style="color:var(--mo-blue-accent);">650 m²</strong></td>
           <td>Nội thất cao cấp</td>
-          <td><strong style="color:#ea580c;">$52 / m²</strong></td>
-          <td><span class="badge-filament success">Đang trống</span></td>
+          <td><strong style="color:#ea580c;">1.100.000 đ / m²</strong></td>
           <td>
             <button class="btn-mo-orange" style="padding:4px 10px;font-size:12px;" type="button"
                     onclick="bookSpecificFloor('{{ addslashes($building?->name ?? 'Tòa nhà') }}', 'Tầng 18', '650 m²')">

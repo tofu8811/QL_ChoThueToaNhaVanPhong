@@ -401,4 +401,24 @@ class ContractApprovalAndTenantCredentialQueueTest extends TestCase
             ->call('updateInitialPassword')
             ->assertHasErrors(['new_password']);
     }
+
+    /**
+     * Test 11: Hồi quy lỗi SMTP (535 BadCredentials) không làm ký duyệt hợp đồng trả về HTTP 500.
+     */
+    public function test_sign_contract_succeeds_even_when_smtp_delivery_throws(): void
+    {
+        Notification::shouldReceive('send')
+            ->andThrow(new \RuntimeException('Failed to authenticate on SMTP server: 535 BadCredentials'));
+
+        $token = $this->admin->createToken('admin')->plainTextToken;
+        $res = $this->withHeader('Authorization', "Bearer {$token}")
+            ->postJson("/api/v1/admin/contracts/{$this->contract->id}/sign");
+
+        $res->assertStatus(200)
+            ->assertJsonPath('status', 'success')
+            ->assertJsonPath('data.status', ContractStatus::ACTIVE->value);
+
+        $this->assertEquals(ContractStatus::ACTIVE, $this->contract->fresh()->status);
+        $this->assertEquals(UnitStatus::LEASED, $this->unit->fresh()->status);
+    }
 }

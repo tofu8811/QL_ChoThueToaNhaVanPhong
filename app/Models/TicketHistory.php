@@ -17,6 +17,18 @@ class TicketHistory extends Model
     protected $table = 'ticket_history';
 
     /**
+     * Đảm bảo created_at luôn ghi theo múi giờ ứng dụng (UTC) thay vì phụ thuộc DEFAULT CURRENT_TIMESTAMP của MySQL.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (self $history): void {
+            if (empty($history->created_at)) {
+                $history->created_at = now();
+            }
+        });
+    }
+
+    /**
      * @var list<string>
      */
     protected $fillable = [

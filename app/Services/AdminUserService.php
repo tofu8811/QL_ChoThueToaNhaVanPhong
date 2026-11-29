@@ -62,7 +62,7 @@ class AdminUserService
      */
     public function createAdmin(array $data): Admin
     {
-        return DB::transaction(function () use ($data) {
+        $admin = DB::transaction(function () use ($data) {
             $plainPassword = !empty($data['password'])
                 ? trim((string) $data['password'])
                 : PasswordHelper::generateSecurePassword(10, 'Ad@');
@@ -76,15 +76,6 @@ class AdminUserService
                 'status'         => $data['status'] ?? 'ACTIVE',
             ]);
 
-            // Gửi email thông báo cấp tài khoản Quản trị viên sau khi commit
-            $admin->notify(
-                (new AdminCredentialNotification(
-                    plainPassword: $plainPassword,
-                    isSuperAdmin: (bool) $admin->is_super_admin,
-                    isReset: false
-                ))->afterCommit()
-            );
-
             $admin->plain_password = $plainPassword;
 
             $notif = app(NotificationService::class);
@@ -93,6 +84,18 @@ class AdminUserService
 
             return $admin;
         });
+
+        app(NotificationService::class)->sendSafely(
+            $admin,
+            new AdminCredentialNotification(
+                plainPassword: $admin->plain_password,
+                isSuperAdmin: (bool) $admin->is_super_admin,
+                isReset: false
+            ),
+            'AdminCredentialNotification'
+        );
+
+        return $admin;
     }
 
     /**
@@ -232,7 +235,7 @@ class AdminUserService
      */
     public function adminResetPassword(string $id, Admin $actor): string
     {
-        return DB::transaction(function () use ($id, $actor) {
+        [$admin, $newPassword] = DB::transaction(function () use ($id, $actor) {
             $admin = Admin::findOrFail($id);
 
             $newPassword = PasswordHelper::generateSecurePassword(10, 'Ad@');
@@ -244,20 +247,23 @@ class AdminUserService
             // Thu hồi toàn bộ Sanctum tokens phiên cũ để chặn truy cập trái phép
             $admin->tokens()->delete();
 
-            // Gửi email thông báo cấp lại mật khẩu qua Queue sau khi Commit
-            $admin->notify(
-                (new AdminCredentialNotification(
-                    plainPassword: $newPassword,
-                    isSuperAdmin: (bool) $admin->is_super_admin,
-                    isReset: true
-                ))->afterCommit()
-            );
-
             $notif = app(NotificationService::class);
             $notif->notifyUser(\App\Enums\UserRole::ADMIN->value, (string) $admin->id, 'staff', 'warning', 'Cấp lại mật khẩu', 'Mật khẩu tài khoản Quản trị viên vừa được cấp lại', 'Vui lòng đổi lại mật khẩu sau khi đăng nhập', null, '/admin/dashboard');
             $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'info', 'Bảo mật nhân sự', "Đã cấp lại mật khẩu cho Admin: {$admin->full_name}", $admin->email, null, '/admin/staff');
 
-            return $newPassword;
+            return [$admin, $newPassword];
         });
+
+        app(NotificationService::class)->sendSafely(
+            $admin,
+            new AdminCredentialNotification(
+                plainPassword: $newPassword,
+                isSuperAdmin: (bool) $admin->is_super_admin,
+                isReset: true
+            ),
+            'AdminResetCredentialNotification'
+        );
+
+        return $newPassword;
     }
 }

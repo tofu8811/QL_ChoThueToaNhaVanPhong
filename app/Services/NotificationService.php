@@ -60,6 +60,19 @@ class NotificationService
     ];
 
     /**
+     * Gửi Notification (email/queue) an toàn sau khi DB transaction đã commit.
+     * Bọc try-catch để lỗi cấu hình hoặc kết nối SMTP không làm HTTP 500 cho nghiệp vụ đã lưu.
+     */
+    public function sendSafely(mixed $notifiable, mixed $notification, string $context = 'email'): void
+    {
+        try {
+            $notifiable->notify($notification);
+        } catch (\Throwable $e) {
+            Log::warning("Gửi thông báo ({$context}) thất bại sau commit: " . $e->getMessage());
+        }
+    }
+
+    /**
      * Ghi nhận một thông báo mới vào CSDL (bọc try-catch an toàn để không làm gián đoạn nghiệp vụ chính).
      */
     public function push(array $payload): ?SystemNotification

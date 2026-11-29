@@ -1,10 +1,17 @@
 <div class="detail-floors-card">
   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
     <h2 style="font-size: 20px; font-weight: 800; color: var(--mo-primary); margin: 0;">DANH SÁCH MẶT BẰNG</h2>
-    <div style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #16a34a;">
-      <span style="display: inline-block; width: 9px; height: 9px; border-radius: 50%; background-color: #16a34a;"></span>
-      <span>Sẵn sàng bàn giao</span>
-    </div>
+    @if($units->isNotEmpty())
+      <div style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #16a34a;">
+        <span style="display: inline-block; width: 9px; height: 9px; border-radius: 50%; background-color: #16a34a;"></span>
+        <span>Sẵn sàng bàn giao</span>
+      </div>
+    @else
+      <div style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #64748b;">
+        <span style="display: inline-block; width: 9px; height: 9px; border-radius: 50%; background-color: #94a3b8;"></span>
+        <span>Chưa có sàn trống</span>
+      </div>
+    @endif
   </div>
 
   <table class="mo-table">
@@ -44,39 +51,10 @@
         </tr>
       @empty
         <tr>
-          <td><strong>Tầng 5</strong></td>
-          <td><strong style="color:var(--mo-blue-accent);">180 m²</strong></td>
-          <td>Trần sàn thô</td>
-          <td><strong style="color:#ea580c;">650.000 đ / m²</strong></td>
-          <td>
-            <button class="btn-mo-orange" style="padding:4px 10px;font-size:12px;" type="button"
-                    onclick="bookSpecificFloor('{{ addslashes($building?->name ?? 'Tòa nhà') }}', 'Tầng 5', '180 m²')">
-              Đăng ký xem sàn này
-            </button>
-          </td>
-        </tr>
-        <tr>
-          <td><strong>Tầng 12</strong></td>
-          <td><strong style="color:var(--mo-blue-accent);">350 m²</strong></td>
-          <td>Hoàn thiện cơ bản</td>
-          <td><strong style="color:#ea580c;">850.000 đ / m²</strong></td>
-          <td>
-            <button class="btn-mo-orange" style="padding:4px 10px;font-size:12px;" type="button"
-                    onclick="bookSpecificFloor('{{ addslashes($building?->name ?? 'Tòa nhà') }}', 'Tầng 12', '350 m²')">
-              Đăng ký xem sàn này
-            </button>
-          </td>
-        </tr>
-        <tr>
-          <td><strong>Tầng 18</strong></td>
-          <td><strong style="color:var(--mo-blue-accent);">650 m²</strong></td>
-          <td>Nội thất cao cấp</td>
-          <td><strong style="color:#ea580c;">1.100.000 đ / m²</strong></td>
-          <td>
-            <button class="btn-mo-orange" style="padding:4px 10px;font-size:12px;" type="button"
-                    onclick="bookSpecificFloor('{{ addslashes($building?->name ?? 'Tòa nhà') }}', 'Tầng 18', '650 m²')">
-              Đăng ký xem sàn này
-            </button>
+          <td colspan="5" style="text-align:center;padding:32px 16px;color:#64748b;background:#f8fafc;">
+            <i class="fa-regular fa-building" style="font-size:24px;color:#94a3b8;display:block;margin-bottom:8px;"></i>
+            <div style="font-weight:700;color:#334155;margin-bottom:4px;">Tòa nhà hiện chưa có mặt bằng trống khả dụng</div>
+            <div style="font-size:13px;">Ban Quản lý đang cập nhật danh sách diện tích sàn. Bạn có thể bấm <strong>Nhận Báo Giá &amp; Đặt Lịch Khảo Sát</strong> để được tư vấn trực tiếp.</div>
           </td>
         </tr>
       @endforelse

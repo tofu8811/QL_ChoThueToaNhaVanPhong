@@ -396,7 +396,11 @@
                   <img src="{{ $image }}" alt="{{ $b->name }}">
                   <div class="mo-thumb-badges">
                     <span class="mo-badge-grade">{{ $gradeLabel }}</span>
-                    <span class="mo-badge-status empty"><i class="fa-solid fa-circle" style="font-size:8px;"></i> Đang trống</span>
+                    @if((int) ($b->available_units_count ?? 0) > 0)
+                      <span class="mo-badge-status empty"><i class="fa-solid fa-circle" style="font-size:8px;"></i> Đang trống ({{ (int) $b->available_units_count }})</span>
+                    @else
+                      <span class="mo-badge-status" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;"><i class="fa-solid fa-circle-minus" style="font-size:8px;"></i> Chưa có sàn trống</span>
+                    @endif
                   </div>
                 </div>
               </a>

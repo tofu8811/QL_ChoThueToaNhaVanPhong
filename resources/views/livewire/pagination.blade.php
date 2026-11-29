@@ -21,30 +21,27 @@
         </button>
       @endif
 
-      {{-- Danh sách các số trang --}}
-      @foreach ($elements as $element)
-        {{-- Dấu 3 chấm ngăn cách (...) --}}
-        @if (is_string($element))
-          <span class="mo-page-dots">{{ $element }}</span>
-        @endif
+      {{-- Danh sách 3 số trang linh hoạt --}}
+      @php
+        $currentPage = $paginator->currentPage();
+        $lastPage = max(1, $paginator->lastPage());
+        $startPage = max(1, min($currentPage - 1, $lastPage - 2));
+        $endPage = min($lastPage, $startPage + 2);
+      @endphp
 
-        {{-- Các nút số trang --}}
-        @if (is_array($element))
-          @foreach ($element as $page => $url)
-            @if ($page == $paginator->currentPage())
-              <button class="mo-page-btn active" type="button" wire:key="page-btn-active-{{ $page }}">
-                {{ $page }}
-              </button>
-            @else
-              <button class="mo-page-btn" type="button" wire:key="page-btn-{{ $page }}"
-                      wire:click="gotoPage({{ $page }})"
-                      x-on:click="document.querySelector('.mo-listings-wrapper')?.scrollIntoView({ behavior: 'smooth' })">
-                {{ $page }}
-              </button>
-            @endif
-          @endforeach
+      @for ($page = $startPage; $page <= $endPage; $page++)
+        @if ($page == $currentPage)
+          <button class="mo-page-btn active" type="button" wire:key="page-btn-active-{{ $page }}">
+            {{ $page }}
+          </button>
+        @else
+          <button class="mo-page-btn" type="button" wire:key="page-btn-{{ $page }}"
+                  wire:click="gotoPage({{ $page }})"
+                  x-on:click="document.querySelector('.mo-listings-wrapper')?.scrollIntoView({ behavior: 'smooth' })">
+            {{ $page }}
+          </button>
         @endif
-      @endforeach
+      @endfor
 
       {{-- Nút Trang Kế (Next) --}}
       @if ($paginator->hasMorePages())
@@ -58,17 +55,6 @@
           <i class="fa-solid fa-chevron-right" style="font-size:12px;"></i>
         </button>
       @endif
-    </div>
-
-    <!-- Dropdown tùy chọn số lượng hiển thị trên trang ($perPage) -->
-    <div class="mo-pagination-pagesize">
-      <span>Hiển thị:</span>
-      <select wire:model.live="perPage">
-        <option value="4">4 / trang</option>
-        <option value="8">8 / trang</option>
-        <option value="12">12 / trang</option>
-        <option value="20">20 / trang</option>
-      </select>
     </div>
   </div>
 @endif

@@ -143,7 +143,7 @@
     }, { passive: false });
 
     // Điều hướng & Lọc thông minh từ thanh Header
-    function handleHeaderFilter(event, type, value, fallbackUrl) {
+    function handleHeaderFilter(event, type, value, fallbackUrl, provinceCode) {
       const isHome = window.location.pathname === '/' || window.location.pathname === '';
       const filterSection = document.getElementById('mo-building-filter-section');
 
@@ -155,7 +155,7 @@
         if (type === 'province') {
           Livewire.dispatch('filter-province', { province: value });
         } else if (type === 'district') {
-          Livewire.dispatch('filter-district', { district: value });
+          Livewire.dispatch('filter-district', { district: value, province: provinceCode || null });
         } else if (type === 'grade') {
           Livewire.dispatch('filter-grade', { grade: value });
         } else if (type === 'price') {

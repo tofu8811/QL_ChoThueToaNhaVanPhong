@@ -85,11 +85,11 @@
               </a>
 
               <div class="mo-nav-mega-grid">
-                <!-- Cột 1: Phường / Tuyến Phố -->
+                <!-- Cột 1: Phường / Xã -->
                 <div class="mo-mega-col">
-                  <div class="mo-mega-col-title"><i class="fa-solid fa-map-pin" style="color:#2563eb;margin-right:6px;font-size:12px;"></i> Phường / Tuyến Phố</div>
+                  <div class="mo-mega-col-title"><i class="fa-solid fa-map-pin" style="color:#2563eb;margin-right:6px;font-size:12px;"></i> Phường / Xã</div>
                   @forelse($hnCol1 as $w)
-                    <a href="{{ route('home', ['district' => $w['display_label'], 'province' => '1']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $w['display_label'] }}', '{{ route('home', ['district' => $w['display_label'], 'province' => '1']) }}')">
+                    <a href="{{ route('home', ['district' => $w['display_label'], 'province' => '1']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $w['display_label'] }}', '{{ route('home', ['district' => $w['display_label'], 'province' => '1']) }}', '1')">
                       <span class="mo-mega-item-text" title="{{ $w['display_label'] }}">
                         <span>{{ $w['ward'] }}</span>
                         @if(!empty($w['district']))
@@ -109,7 +109,7 @@
                 <div class="mo-mega-col">
                   <div class="mo-mega-col-title mo-mega-col-sub">&nbsp;</div>
                   @forelse($hnCol2 as $w)
-                    <a href="{{ route('home', ['district' => $w['display_label'], 'province' => '1']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $w['display_label'] }}', '{{ route('home', ['district' => $w['display_label'], 'province' => '1']) }}')">
+                    <a href="{{ route('home', ['district' => $w['display_label'], 'province' => '1']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $w['display_label'] }}', '{{ route('home', ['district' => $w['display_label'], 'province' => '1']) }}', '1')">
                       <span class="mo-mega-item-text" title="{{ $w['display_label'] }}">
                         <span>{{ $w['ward'] }}</span>
                         @if(!empty($w['district']))
@@ -129,7 +129,7 @@
                 <div class="mo-mega-col">
                   <div class="mo-mega-col-title mo-mega-col-sub">&nbsp;</div>
                   @forelse($hnCol3 as $w)
-                    <a href="{{ route('home', ['district' => $w['display_label'], 'province' => '1']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $w['display_label'] }}', '{{ route('home', ['district' => $w['display_label'], 'province' => '1']) }}')">
+                    <a href="{{ route('home', ['district' => $w['display_label'], 'province' => '1']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $w['display_label'] }}', '{{ route('home', ['district' => $w['display_label'], 'province' => '1']) }}', '1')">
                       <span class="mo-mega-item-text" title="{{ $w['display_label'] }}">
                         <span>{{ $w['ward'] }}</span>
                         @if(!empty($w['district']))
@@ -149,7 +149,7 @@
                 <div class="mo-mega-col">
                   <div class="mo-mega-col-title"><i class="fa-solid fa-location-dot" style="color:#2563eb;margin-right:6px;font-size:12px;"></i> Quận / Huyện</div>
                   @forelse($hnDistricts as $d)
-                    <a href="{{ route('home', ['district' => $d['name'], 'province' => '1']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $d['name'] }}', '{{ route('home', ['district' => $d['name'], 'province' => '1']) }}')">
+                    <a href="{{ route('home', ['district' => $d['name'], 'province' => '1']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $d['name'] }}', '{{ route('home', ['district' => $d['name'], 'province' => '1']) }}', '1')">
                       <span class="mo-mega-item-text" title="{{ $d['name'] }}">{{ $d['name'] }}</span>
                       <span class="badge-num" style="background:#dbeafe;color:#1e40af;font-size:11px;">{{ $d['count'] }} tòa</span>
                     </a>
@@ -186,11 +186,11 @@
               </a>
 
               <div class="mo-nav-mega-grid">
-                <!-- Cột 1: Phường / Tuyến Phố -->
+                <!-- Cột 1: Phường / Xã -->
                 <div class="mo-mega-col">
-                  <div class="mo-mega-col-title"><i class="fa-solid fa-map-pin" style="color:#2563eb;margin-right:6px;font-size:12px;"></i> Phường / Tuyến Phố</div>
+                  <div class="mo-mega-col-title"><i class="fa-solid fa-map-pin" style="color:#2563eb;margin-right:6px;font-size:12px;"></i> Phường / Xã</div>
                   @forelse($hcmCol1 as $w)
-                    <a href="{{ route('home', ['district' => $w['display_label'], 'province' => '79']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $w['display_label'] }}', '{{ route('home', ['district' => $w['display_label'], 'province' => '79']) }}')">
+                    <a href="{{ route('home', ['district' => $w['display_label'], 'province' => '79']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $w['display_label'] }}', '{{ route('home', ['district' => $w['display_label'], 'province' => '79']) }}', '79')">
                       <span class="mo-mega-item-text" title="{{ $w['display_label'] }}">
                         <span>{{ $w['ward'] }}</span>
                         @if(!empty($w['district']))
@@ -210,7 +210,7 @@
                 <div class="mo-mega-col">
                   <div class="mo-mega-col-title mo-mega-col-sub">&nbsp;</div>
                   @forelse($hcmCol2 as $w)
-                    <a href="{{ route('home', ['district' => $w['display_label'], 'province' => '79']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $w['display_label'] }}', '{{ route('home', ['district' => $w['display_label'], 'province' => '79']) }}')">
+                    <a href="{{ route('home', ['district' => $w['display_label'], 'province' => '79']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $w['display_label'] }}', '{{ route('home', ['district' => $w['display_label'], 'province' => '79']) }}', '79')">
                       <span class="mo-mega-item-text" title="{{ $w['display_label'] }}">
                         <span>{{ $w['ward'] }}</span>
                         @if(!empty($w['district']))
@@ -230,7 +230,7 @@
                 <div class="mo-mega-col">
                   <div class="mo-mega-col-title mo-mega-col-sub">&nbsp;</div>
                   @forelse($hcmCol3 as $w)
-                    <a href="{{ route('home', ['district' => $w['display_label'], 'province' => '79']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $w['display_label'] }}', '{{ route('home', ['district' => $w['display_label'], 'province' => '79']) }}')">
+                    <a href="{{ route('home', ['district' => $w['display_label'], 'province' => '79']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $w['display_label'] }}', '{{ route('home', ['district' => $w['display_label'], 'province' => '79']) }}', '79')">
                       <span class="mo-mega-item-text" title="{{ $w['display_label'] }}">
                         <span>{{ $w['ward'] }}</span>
                         @if(!empty($w['district']))
@@ -250,7 +250,7 @@
                 <div class="mo-mega-col">
                   <div class="mo-mega-col-title"><i class="fa-solid fa-location-dot" style="color:#2563eb;margin-right:6px;font-size:12px;"></i> Quận / Huyện</div>
                   @forelse($hcmDistricts as $d)
-                    <a href="{{ route('home', ['district' => $d['name'], 'province' => '79']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $d['name'] }}', '{{ route('home', ['district' => $d['name'], 'province' => '79']) }}')">
+                    <a href="{{ route('home', ['district' => $d['name'], 'province' => '79']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $d['name'] }}', '{{ route('home', ['district' => $d['name'], 'province' => '79']) }}', '79')">
                       <span class="mo-mega-item-text" title="{{ $d['name'] }}">{{ $d['name'] }}</span>
                       <span class="badge-num" style="background:#dbeafe;color:#1e40af;font-size:11px;">{{ $d['count'] }} tòa</span>
                     </a>
@@ -287,11 +287,11 @@
               </a>
 
               <div class="mo-nav-mega-grid mo-grid-danang">
-                <!-- Cột 1: Phường / Tuyến Phố -->
+                <!-- Cột 1: Phường / Xã -->
                 <div class="mo-mega-col">
-                  <div class="mo-mega-col-title"><i class="fa-solid fa-map-pin" style="color:#2563eb;margin-right:6px;font-size:12px;"></i> Phường / Tuyến Phố</div>
+                  <div class="mo-mega-col-title"><i class="fa-solid fa-map-pin" style="color:#2563eb;margin-right:6px;font-size:12px;"></i> Phường / Xã</div>
                   @forelse(($dnInfo['wards'] ?? []) as $w)
-                    <a href="{{ route('home', ['district' => $w['display_label'], 'province' => '48']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $w['display_label'] }}', '{{ route('home', ['district' => $w['display_label'], 'province' => '48']) }}')">
+                    <a href="{{ route('home', ['district' => $w['display_label'], 'province' => '48']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $w['display_label'] }}', '{{ route('home', ['district' => $w['display_label'], 'province' => '48']) }}', '48')">
                       <span class="mo-mega-item-text" title="{{ $w['display_label'] }}">
                         <span>{{ $w['ward'] }}</span>
                         @if(!empty($w['district']))
@@ -311,7 +311,7 @@
                 <div class="mo-mega-col">
                   <div class="mo-mega-col-title"><i class="fa-solid fa-location-dot" style="color:#2563eb;margin-right:6px;font-size:12px;"></i> Quận / Huyện</div>
                   @forelse($dnDistricts as $d)
-                    <a href="{{ route('home', ['district' => $d['name'], 'province' => '48']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $d['name'] }}', '{{ route('home', ['district' => $d['name'], 'province' => '48']) }}')">
+                    <a href="{{ route('home', ['district' => $d['name'], 'province' => '48']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $d['name'] }}', '{{ route('home', ['district' => $d['name'], 'province' => '48']) }}', '48')">
                       <span class="mo-mega-item-text" title="{{ $d['name'] }}">{{ $d['name'] }}</span>
                       <span class="badge-num" style="background:#dbeafe;color:#1e40af;font-size:11px;">{{ $d['count'] }} tòa</span>
                     </a>

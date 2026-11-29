@@ -70,7 +70,11 @@
           <div class="mo-input-wrap" style="position:relative;">
             <i class="fa-solid fa-search"></i>
             <input type="text" x-model="keyword" wire:keydown.enter="applySearch" placeholder="Ví dụ: Capital Place, Keangnam, Nexus, Pegasus..." style="padding-right:32px;">
-            <button type="button" x-show="keyword && keyword.trim().length > 0" @click="keyword = ''; $wire.set('keyword', ''); applySearch();" style="display:none; position:absolute; right:10px; top:50%; transform:translateY(-50%); width:19px; height:19px; border-radius:50%; background:#cbd5e1; color:#475569; border:none; align-items:center; justify-content:center; cursor:pointer; font-size:11px; padding:0; z-index:5;" title="Xóa tìm kiếm">
+            <button type="button" 
+                    class="mo-input-clear-btn" 
+                    x-show="keyword && keyword.trim().length > 0" 
+                    @click="keyword = ''; $wire.set('keyword', ''); applySearch();" 
+                    title="Xóa tìm kiếm">
               <i class="fa-solid fa-xmark"></i>
             </button>
           </div>
@@ -88,11 +92,11 @@
           </select>
         </div>
 
-        <!-- District / Quận Huyện (Đọc ĐỘNG 100% từ Database) -->
+        <!-- District / Khu vực / Phường (Đọc ĐỘNG 100% từ Database) -->
         <div class="mo-filter-group">
-          <label class="mo-filter-label"><i class="fa-solid fa-location-dot"></i> Quận / Huyện / Khu vực</label>
+          <label class="mo-filter-label"><i class="fa-solid fa-location-dot"></i> Khu vực / Phường</label>
           <select x-model="district" class="mo-filter-select">
-            <option value="all">Tất cả Quận / Huyện</option>
+            <option value="all">Tất cả khu vực / phường</option>
 
             @if($province === 'all')
               {{-- Toàn quốc: Nhóm động theo từng Tỉnh/Thành trực tiếp từ DB --}}
@@ -117,7 +121,7 @@
             @else
               {{-- Tỉnh/Thành cụ thể: Liệt kê động từ DB --}}
               @if(!empty($dbDistricts))
-                <optgroup label="Khu Vực (Quận / Huyện có văn phòng)">
+                <optgroup label="Khu Vực có văn phòng cho thuê">
                   @foreach($dbDistricts as $d)
                     <option value="{{ $d['name'] }}">{{ $d['name'] }} ({{ $d['count'] }} tòa)</option>
                   @endforeach
@@ -329,9 +333,9 @@
           </div>
         </div>
 
-        <!-- Card 3: Quận / Khu vực nổi bật (Đếm động từ DB) -->
+        <!-- Card 3: Khu vực nổi bật (Đếm động từ DB) -->
         <div class="mo-sidebar-card">
-          <h3 class="mo-sidebar-title"><i class="fa-solid fa-location-crosshairs"></i> Quận & Địa Bàn Tiêu Biểu</h3>
+          <h3 class="mo-sidebar-title"><i class="fa-solid fa-location-crosshairs"></i> Khu Vực & Địa Bàn Tiêu Biểu</h3>
           <div class="mo-filter-list">
             @forelse($stats['top_districts'] ?? [] as $td)
               <div class="mo-filter-item {{ $district === $td['name'] ? 'active' : '' }}" style="cursor:pointer;" wire:click="setDistrict('{{ $td['name'] }}')">

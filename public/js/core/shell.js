@@ -459,6 +459,13 @@
         const totalBldsEl = document.getElementById('dashboard-total-blds');
         const totalBldsSub = document.getElementById('dashboard-total-blds-sub');
         const totalUnitsSub = document.getElementById('dashboard-total-units-sub');
+        const card1FootVal = document.getElementById('dashboard-card1-foot-val');
+
+        [totalBldsEl, totalBldsSub, totalUnitsSub, card1FootVal].forEach(el => {
+          if (el && el.dataset.ssrValue === undefined) {
+            el.dataset.ssrValue = el.innerText.trim();
+          }
+        });
 
         // Tính toán động số lượng tòa nhà và mặt bằng thực tế
         let pmBldCount = 10;
@@ -478,16 +485,15 @@
           }
         }
 
-        if (totalBldsEl) totalBldsEl.innerText = isPmRole ? String(pmBldCount) : '22';
-        if (totalBldsSub) totalBldsSub.innerText = isPmRole ? 'tòa phụ trách' : 'tòa nhà';
-        if (totalUnitsSub) totalUnitsSub.innerText = isPmRole ? `${pmUnitsCount} mặt bằng` : '65 mặt bằng';
+        if (totalBldsEl) totalBldsEl.innerText = isPmRole ? String(pmBldCount) : (totalBldsEl.dataset.ssrValue || totalBldsEl.innerText);
+        if (totalBldsSub) totalBldsSub.innerText = isPmRole ? 'tòa phụ trách' : (totalBldsSub.dataset.ssrValue || 'tòa nhà');
+        if (totalUnitsSub) totalUnitsSub.innerText = isPmRole ? `${pmUnitsCount} mặt bằng` : (totalUnitsSub.dataset.ssrValue || totalUnitsSub.innerText);
 
         const card1Title = document.getElementById('dashboard-card1-title');
         const card1FootLabel = document.getElementById('dashboard-card1-foot-label');
-        const card1FootVal = document.getElementById('dashboard-card1-foot-val');
         if (card1Title) card1Title.innerText = isPmRole ? 'TỔNG SỐ TÒA NHÀ PHỤ TRÁCH' : 'QUY MÔ TÀI SẢN & SÀN';
         if (card1FootLabel) card1FootLabel.innerText = isPmRole ? 'Đang hoạt động:' : 'Tổng diện tích quản lý:';
-        if (card1FootVal) card1FootVal.innerText = isPmRole ? `${pmBldCount}/${pmBldCount} cao ốc` : '428.430 m²';
+        if (card1FootVal) card1FootVal.innerText = isPmRole ? `${pmBldCount}/${pmBldCount} cao ốc` : (card1FootVal.dataset.ssrValue || card1FootVal.innerText);
 
         const dashTitle = document.getElementById('dashboard-page-title');
         const dashSub = document.getElementById('dashboard-page-subtitle');

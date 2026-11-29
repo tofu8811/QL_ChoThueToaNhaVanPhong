@@ -282,7 +282,7 @@ class TenantService
      */
     public function adminResetPassword(Tenant $tenant, mixed $actor): string
     {
-        return DB::transaction(function () use ($tenant, $actor) {
+        [$newPassword, $latestContract] = DB::transaction(function () use ($tenant, $actor) {
             $newPassword = \App\Helpers\PasswordHelper::generateSecurePassword(10);
 
             $tenant->update([
@@ -295,23 +295,26 @@ class TenantService
             // Thu hồi toàn bộ Sanctum tokens phiên cũ để chặn truy cập trái phép
             $tenant->tokens()->delete();
 
-            // Gửi email thông báo cập nhật mật khẩu mới qua Queue
             $latestContract = $tenant->contracts()
                 ->whereIn('status', [ContractStatus::ACTIVE, ContractStatus::EXPIRING_SOON, ContractStatus::DRAFT])
                 ->latest()
                 ->first();
 
-            if ($latestContract) {
-                $tenant->notify(
-                    (new \App\Notifications\Tenant\TenantCredentialNotification($latestContract, $newPassword))->afterCommit()
-                );
-            }
-
             $notif = app(NotificationService::class);
             $notif->notifyUser(\App\Enums\UserRole::TENANT->value, (string) $tenant->id, 'tenant', 'warning', 'Bảo mật tài khoản', 'Mật khẩu đăng nhập Tenant Portal vừa được cấp lại', 'Vui lòng đổi lại mật khẩu mới sau khi đăng nhập', null, '/tenant/portal');
             $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'tenant', 'info', 'Cấp lại mật khẩu', "Đã cấp lại mật khẩu cho {$tenant->company_name}", "Mã KH: {$tenant->tenant_code}", null, '/admin/tenants');
 
-            return $newPassword;
+            return [$newPassword, $latestContract];
         });
+
+        if ($latestContract) {
+            app(NotificationService::class)->sendSafely(
+                $tenant->fresh(),
+                new \App\Notifications\Tenant\TenantCredentialNotification($latestContract, $newPassword),
+                'TenantResetCredentialNotification'
+            );
+        }
+
+        return $newPassword;
     }
 }

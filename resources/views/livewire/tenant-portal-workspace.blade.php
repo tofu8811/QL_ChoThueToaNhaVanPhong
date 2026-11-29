@@ -73,7 +73,11 @@
                         Chào Mừng, {{ $tenant->company_name }}
                     </h1>
                 </div>
-                @if($activeContract)
+                @if($activeContractsCount > 1)
+                    <span class="badge-filament success" style="font-size:13px;padding:6px 12px;">
+                        <i class="fa-solid fa-circle-check"></i> Đang có {{ $activeContractsCount }} Hợp Đồng Hiệu Lực
+                    </span>
+                @elseif($activeContractsCount === 1 || $activeContract)
                     <span class="badge-filament success" style="font-size:13px;padding:6px 12px;">
                         <i class="fa-solid fa-circle-check"></i> Hợp Đồng Đang Có Hiệu Lực
                     </span>
@@ -91,19 +95,27 @@
                     <div class="filament-stat-label" style="font-size:12.5px;color:#64748b;margin-bottom:4px;">Vị trí mặt bằng</div>
                     <div class="filament-stat-value" style="font-size:20px;font-weight:700;color:#0f172a;margin-bottom:4px;">
                         @php
-                            $unitCodes = $activeContract?->contractUnits->map(fn($cu) => $cu->unit?->unit_code)->filter()->toArray() ?? [];
+                            $allUnitCodes = ($allActiveUnits ?? collect())->pluck('unit_code')->filter()->unique()->values()->toArray();
+                            if (empty($allUnitCodes)) {
+                                $allUnitCodes = $activeContract?->contractUnits->map(fn($cu) => $cu->unit?->unit_code)->filter()->toArray() ?? [];
+                            }
                         @endphp
-                        {{ !empty($unitCodes) ? implode(', ', $unitCodes) : 'Tầng văn phòng' }}
+                        {{ !empty($allUnitCodes) ? implode(', ', $allUnitCodes) : 'Tầng văn phòng' }}
                     </div>
                     <div style="font-size:12.5px;color:#64748b;">
-                        <i class="fa-solid fa-building" style="color:var(--mo-primary);"></i> {{ $activeContract?->building?->name ?? 'Tòa nhà văn phòng' }}
+                        <i class="fa-solid fa-building" style="color:var(--mo-primary);"></i>
+                        @if(($activeBuildingsCount ?? 0) > 1)
+                            {{ $activeBuildingsCount }} tòa nhà · {{ $activeContractsCount }} hợp đồng
+                        @else
+                            {{ $activeContract?->building?->name ?? 'Tòa nhà văn phòng' }}
+                        @endif
                     </div>
-                    @if($activeContract?->contractUnits && $activeContract->contractUnits->isNotEmpty())
+                    @if(($allActiveUnits ?? collect())->isNotEmpty())
                         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-                            @foreach($activeContract->contractUnits as $cu)
-                                @if($cu->unit_id)
-                                    <button wire:click="viewUnitDetail('{{ $cu->unit_id }}')" type="button" class="btn-mo-outline" style="padding:2px 8px;font-size:11.5px;color:#0284c7;border-color:#bae6fd;cursor:pointer;">
-                                        <i class="fa-solid fa-map-location-dot"></i> Sơ đồ {{ $cu->unit?->unit_code }}
+                            @foreach($allActiveUnits as $uItem)
+                                @if(!empty($uItem['unit_id']))
+                                    <button wire:click="viewUnitDetail('{{ $uItem['unit_id'] }}')" type="button" class="btn-mo-outline" style="padding:2px 8px;font-size:11.5px;color:#0284c7;border-color:#bae6fd;cursor:pointer;" title="{{ $uItem['building_name'] ?? '' }}">
+                                        <i class="fa-solid fa-map-location-dot"></i> Sơ đồ {{ $uItem['unit_code'] }}
                                     </button>
                                 @endif
                             @endforeach
@@ -113,23 +125,28 @@
 
                 <!-- Stat 2: Diện tích -->
                 <div class="filament-stat-card" style="background:#fff;padding:18px;border-radius:8px;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,0.05);">
-                    <div class="filament-stat-label" style="font-size:12.5px;color:#64748b;margin-bottom:4px;">Diện tích sàn đang thuê</div>
+                    <div class="filament-stat-label" style="font-size:12.5px;color:#64748b;margin-bottom:4px;">Tổng diện tích đang thuê</div>
                     <div class="filament-stat-value" style="font-size:20px;font-weight:700;color:#0f172a;margin-bottom:4px;">
-                        {{ number_format($activeContract?->total_leased_area_sqm ?? 0, 0) }} <span style="font-size:15px;color:#64748b;">m²</span>
+                        {{ number_format($totalLeasedArea ?? ($activeContract?->total_leased_area_sqm ?? 0), 0, ',', '.') }} <span style="font-size:15px;color:#64748b;">m²</span>
                     </div>
                     <div style="font-size:12.5px;color:#10b981;">
-                        <i class="fa-solid fa-users"></i> Đang hoạt động
+                        <i class="fa-solid fa-users"></i>
+                        @if(($activeContractsCount ?? 0) > 1)
+                            Trên {{ $activeContractsCount }} hợp đồng hiệu lực
+                        @else
+                            Đang hoạt động
+                        @endif
                     </div>
                 </div>
 
                 <!-- Stat 3: Thời hạn -->
                 <div class="filament-stat-card" style="background:#fff;padding:18px;border-radius:8px;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,0.05);">
-                    <div class="filament-stat-label" style="font-size:12.5px;color:#64748b;margin-bottom:4px;">Thời hạn hợp đồng</div>
+                    <div class="filament-stat-label" style="font-size:12.5px;color:#64748b;margin-bottom:4px;">Thời hạn hợp đồng đang xem</div>
                     <div class="filament-stat-value" style="font-size:20px;font-weight:700;color:#0f172a;margin-bottom:4px;">
                         {{ $activeContract?->end_date ? max(0, (int) round(abs(\Carbon\Carbon::parse($activeContract->end_date)->diffInMonths(now())))) : 0 }} <span style="font-size:15px;color:#64748b;">tháng còn lại</span>
                     </div>
                     <div style="font-size:12.5px;color:#64748b;">
-                        Hết hạn: {{ $activeContract?->end_date ? \Carbon\Carbon::parse($activeContract->end_date)->format('d/m/Y') : '-' }}
+                        {{ $activeContract?->contract_number ?? '---' }} · Hết hạn: {{ $activeContract?->end_date ? \Carbon\Carbon::parse($activeContract->end_date)->format('d/m/Y') : '-' }}
                     </div>
                 </div>
 
@@ -158,23 +175,112 @@
                 </div>
             </div>
 
+            <!-- Danh sách tất cả Hợp đồng của Khách thuê -->
+            @if(($allContracts ?? collect())->isNotEmpty())
+                <div class="filament-card" style="background:#fff;border-radius:8px;border:1px solid #e2e8f0;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.05);margin-bottom:20px;">
+                    <div style="padding:14px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                        <h3 style="margin:0;font-size:15px;font-weight:700;color:var(--mo-primary);">
+                            <i class="fa-solid fa-folder-open"></i> Danh Sách Hợp Đồng Thuê Của Doanh Nghiệp ({{ $allContracts->count() }})
+                        </h3>
+                        <span style="font-size:12.5px;color:#64748b;">Chọn hợp đồng bên dưới để xem chi tiết từng mặt bằng &amp; điều khoản thanh toán</span>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table class="mo-table" style="width:100%;border-collapse:collapse;text-align:left;font-size:13px;">
+                            <thead>
+                                <tr style="background:#f8fafc;border-bottom:1px solid #e2e8f0;color:#475569;font-weight:600;">
+                                    <th style="padding:10px 16px;">Mã Hợp Đồng</th>
+                                    <th style="padding:10px 16px;">Tòa Nhà</th>
+                                    <th style="padding:10px 16px;">Mặt Bằng &amp; Diện Tích</th>
+                                    <th style="padding:10px 16px;">Thời Hạn</th>
+                                    <th style="padding:10px 16px;">Giá Thuê / Tháng</th>
+                                    <th style="padding:10px 16px;">Trạng Thái</th>
+                                    <th style="padding:10px 16px;text-align:right;">Thao Tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($allContracts as $ct)
+                                    @php
+                                        $ctStatus = $ct->status instanceof \BackedEnum ? $ct->status->value : (string) $ct->status;
+                                        $ctBadge = match($ctStatus) {
+                                            'ACTIVE' => 'success',
+                                            'EXPIRING_SOON' => 'warning',
+                                            'DRAFT', 'RESERVED' => 'info',
+                                            default => 'secondary',
+                                        };
+                                        $ctStatusLabel = match($ctStatus) {
+                                            'ACTIVE' => 'Có Hiệu Lực',
+                                            'EXPIRING_SOON' => 'Sắp Hết Hạn',
+                                            'DRAFT' => 'Dự Thảo',
+                                            'RESERVED' => 'Giữ Chỗ',
+                                            'EXPIRED' => 'Đã Hết Hạn',
+                                            'TERMINATED' => 'Đã Thanh Lý',
+                                            default => $ctStatus,
+                                        };
+                                        $ctUnits = $ct->contractUnits->map(fn($cu) => $cu->unit?->unit_code)->filter()->values()->toArray();
+                                        $isSelected = $activeContract && $ct->id === $activeContract->id;
+                                    @endphp
+                                    <tr wire:key="tenant-contract-row-{{ $ct->id }}" style="border-bottom:1px solid #f1f5f9;{{ $isSelected ? 'background:#eff6ff;' : '' }}">
+                                        <td style="padding:12px 16px;">
+                                            <strong style="font-family:monospace;color:var(--mo-primary);">{{ $ct->contract_number }}</strong>
+                                        </td>
+                                        <td style="padding:12px 16px;font-weight:600;color:#1e293b;">
+                                            {{ $ct->building?->name ?? '---' }}
+                                        </td>
+                                        <td style="padding:12px 16px;">
+                                            <div style="font-weight:600;color:#0284c7;">{{ !empty($ctUnits) ? implode(', ', $ctUnits) : '---' }}</div>
+                                            <div style="font-size:11.5px;color:#64748b;">{{ number_format((float) ($ct->total_leased_area_sqm ?? 0), 0, ',', '.') }} m²</div>
+                                        </td>
+                                        <td style="padding:12px 16px;font-size:12.5px;color:#475569;">
+                                            {{ $ct->formatted_period }}
+                                        </td>
+                                        <td style="padding:12px 16px;font-weight:700;color:#ea580c;">
+                                            {{ $ct->formatted_monthly_rent }}
+                                        </td>
+                                        <td style="padding:12px 16px;">
+                                            <span class="badge-filament {{ $ctBadge }}">{{ $ctStatusLabel }}</span>
+                                        </td>
+                                        <td style="padding:12px 16px;text-align:right;white-space:nowrap;">
+                                            <button type="button" wire:click="selectContract('{{ $ct->id }}')"
+                                                class="{{ $isSelected ? 'btn-mo-primary' : 'btn-mo-outline' }}"
+                                                style="padding:5px 10px;font-size:12px;">
+                                                <i class="fa-solid fa-eye"></i> {{ $isSelected ? 'Đang xem' : 'Xem chi tiết' }}
+                                            </button>
+                                            <a href="{{ route('tenant.contracts.print', $ct->id) }}" target="_blank" class="btn-mo-outline"
+                                                style="padding:5px 10px;font-size:12px;margin-left:4px;color:#dc2626;border-color:#fca5a5;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">
+                                                <i class="fa-solid fa-file-pdf"></i> Tải / In HĐ
+                                            </a>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            @endif
+
             <!-- Two Columns Section -->
             <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:20px;">
                 <!-- Current Contract Box -->
                 <div class="filament-card" style="background:#fff;border-radius:8px;border:1px solid #e2e8f0;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.05);">
-                    <div style="padding:14px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
+                    <div style="padding:14px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:8px;">
                         <h3 style="margin:0;font-size:15px;font-weight:700;color:var(--mo-primary);">
-                            <i class="fa-solid fa-file-contract"></i> Thông Tin Hợp Đồng Hiện Tại
+                            <i class="fa-solid fa-file-contract"></i> Chi Tiết Hợp Đồng: {{ $activeContract?->contract_number ?? 'Chưa có' }}
                         </h3>
-                        <button type="button" class="btn-mo-outline" style="font-size:12px;padding:4px 10px;" onclick="moNotify.info('Đang chuẩn bị bản in / PDF Hợp đồng thuê đầy đủ...', 'Tải hồ sơ hợp đồng')">
-                            <i class="fa-solid fa-download"></i> Tải File HĐ
-                        </button>
+                        @if($activeContract)
+                            <a href="{{ route('tenant.contracts.print', $activeContract->id) }}" target="_blank" class="btn-mo-outline" style="font-size:12px;padding:4px 10px;color:#dc2626;border-color:#fca5a5;text-decoration:none;display:inline-flex;align-items:center;gap:5px;">
+                                <i class="fa-solid fa-file-pdf"></i> Tải File HĐ
+                            </a>
+                        @endif
                     </div>
                     <div style="padding:18px 20px;">
                         <table style="width:100%;border-collapse:collapse;font-size:13.5px;">
                             <tr style="border-bottom:1px solid #f1f5f9;">
                                 <td style="padding:10px 0;color:#64748b;width:180px;">Mã Hợp Đồng:</td>
                                 <td style="padding:10px 0;"><strong style="color:var(--mo-primary);font-family:monospace;">{{ $activeContract?->contract_number ?? 'Chưa có' }}</strong></td>
+                            </tr>
+                            <tr style="border-bottom:1px solid #f1f5f9;">
+                                <td style="padding:10px 0;color:#64748b;">Tòa Nhà Văn Phòng:</td>
+                                <td style="padding:10px 0;"><strong style="color:#0284c7;">{{ $activeContract?->building?->name ?? '---' }}</strong></td>
                             </tr>
                             <tr style="border-bottom:1px solid #f1f5f9;">
                                 <td style="padding:10px 0;color:#64748b;">Mặt Bằng Đang Thuê:</td>
@@ -194,6 +300,14 @@
                                         <span>-</span>
                                     @endif
                                 </td>
+                            </tr>
+                            <tr style="border-bottom:1px solid #f1f5f9;">
+                                <td style="padding:10px 0;color:#64748b;">Tổng Diện Tích Thuê:</td>
+                                <td style="padding:10px 0;"><strong>{{ number_format((float) ($activeContract?->total_leased_area_sqm ?? 0), 0, ',', '.') }} m²</strong></td>
+                            </tr>
+                            <tr style="border-bottom:1px solid #f1f5f9;">
+                                <td style="padding:10px 0;color:#64748b;">Giá Thuê Hàng Tháng:</td>
+                                <td style="padding:10px 0;"><strong style="color:#ea580c;">{{ $activeContract?->formatted_monthly_rent ?? '---' }}</strong></td>
                             </tr>
                             <tr style="border-bottom:1px solid #f1f5f9;">
                                 <td style="padding:10px 0;color:#64748b;">Đại diện ký kết:</td>
@@ -523,7 +637,7 @@
                                         @endif
                                     </td>
                                     <td style="padding:14px 16px;font-size:12.5px;color:#64748b;">
-                                        {{ $tk->created_at ? $tk->created_at->format('d/m/Y H:i') : 'Vừa xong' }}
+                                        {{ $tk->created_at ? $tk->created_at->timezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i') : 'Vừa xong' }}
                                     </td>
                                     <td style="padding:14px 16px;">
                                         <span style="font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;{{ $priBadge }}">

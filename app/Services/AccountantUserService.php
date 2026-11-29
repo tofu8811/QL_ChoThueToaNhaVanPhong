@@ -75,7 +75,7 @@ class AccountantUserService
      */
     public function createAccountant(array $data, Admin $admin): Accountant
     {
-        return DB::transaction(function () use ($data, $admin) {
+        [$accountant, $buildingNames] = DB::transaction(function () use ($data, $admin) {
             // 1. Tự động sinh mã nhân viên nếu chưa có (VD: NV-KT-001)
             $code = $data['employee_code'] ?? null;
             if (empty($code)) {
@@ -122,28 +122,27 @@ class AccountantUserService
                 $buildingNames = $accountant->buildings()->pluck('name')->toArray();
             }
 
-            // 4. Gửi email thông báo cấp tài khoản Kế toán sau khi commit
-            $accountant->notify(
-                (new AccountantCredentialNotification(
-                    plainPassword: $plainPassword,
-                    accountant: $accountant,
-                    assignedBuildings: $buildingNames,
-                    isReset: false
-                ))->afterCommit()
-            );
-
             $accountant->plain_password = $plainPassword;
 
             $notif = app(NotificationService::class);
             $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'success', 'Nhân sự Kế toán', "Tạo tài khoản Kế toán: {$accountant->full_name}", "{$accountant->employee_code} • {$accountant->email}", null, '/admin/staff');
             $notif->notifyUser(\App\Enums\UserRole::ACCOUNTANT->value, (string) $accountant->id, 'staff', 'success', 'Chào mừng Kế toán', 'Tài khoản Kế toán công nợ của bạn đã sẵn sàng', $accountant->email, null, '/accountant/billing');
 
-            $notif = app(NotificationService::class);
-            $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'info', 'Cập nhật Kế toán', "Cập nhật Kế toán: {$accountant->full_name}", "Trạng thái: {$accountant->status}", null, '/admin/staff');
-            $notif->notifyUser(\App\Enums\UserRole::ACCOUNTANT->value, (string) $accountant->id, 'staff', 'info', 'Hồ sơ Kế toán', 'Thông tin & phạm vi phụ trách của bạn vừa được cập nhật', "Trạng thái: {$accountant->status}", null, '/accountant/billing');
-
-            return $accountant->load(['buildings']);
+            return [$accountant->load(['buildings']), $buildingNames];
         });
+
+        app(NotificationService::class)->sendSafely(
+            $accountant,
+            new AccountantCredentialNotification(
+                plainPassword: $accountant->plain_password,
+                accountant: $accountant,
+                assignedBuildings: $buildingNames,
+                isReset: false
+            ),
+            'AccountantCredentialNotification'
+        );
+
+        return $accountant;
     }
 
     /**
@@ -262,7 +261,7 @@ class AccountantUserService
      */
     public function adminResetPassword(string $id, Admin $actor): string
     {
-        return DB::transaction(function () use ($id, $actor) {
+        [$accountant, $newPassword, $buildingNames] = DB::transaction(function () use ($id, $actor) {
             $accountant = Accountant::findOrFail($id);
 
             $newPassword = PasswordHelper::generateSecurePassword(10, 'Ac@');
@@ -277,21 +276,24 @@ class AccountantUserService
             // Lấy danh sách tên các tòa nhà phụ trách
             $buildingNames = $accountant->buildings()->pluck('name')->toArray();
 
-            // Gửi email thông báo cấp lại mật khẩu qua Queue sau khi Commit
-            $accountant->notify(
-                (new AccountantCredentialNotification(
-                    plainPassword: $newPassword,
-                    accountant: $accountant,
-                    assignedBuildings: $buildingNames,
-                    isReset: true
-                ))->afterCommit()
-            );
-
             $notif = app(NotificationService::class);
             $notif->notifyUser(\App\Enums\UserRole::ACCOUNTANT->value, (string) $accountant->id, 'staff', 'warning', 'Cấp lại mật khẩu', 'Mật khẩu tài khoản Kế toán của bạn vừa được cấp lại', 'Vui lòng đổi lại mật khẩu sau khi đăng nhập', null, '/accountant/billing');
             $notif->notifyRole(\App\Enums\UserRole::ADMIN->value, 'staff', 'info', 'Bảo mật nhân sự', "Đã cấp lại mật khẩu cho Kế toán: {$accountant->full_name}", $accountant->email, null, '/admin/staff');
 
-            return $newPassword;
+            return [$accountant, $newPassword, $buildingNames];
         });
+
+        app(NotificationService::class)->sendSafely(
+            $accountant,
+            new AccountantCredentialNotification(
+                plainPassword: $newPassword,
+                accountant: $accountant,
+                assignedBuildings: $buildingNames,
+                isReset: true
+            ),
+            'AccountantResetCredentialNotification'
+        );
+
+        return $newPassword;
     }
 }

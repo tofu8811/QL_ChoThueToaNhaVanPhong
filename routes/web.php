@@ -88,6 +88,7 @@ Route::prefix('accountant')->middleware(['role.web:accountant'])->group(function
 // ==========================================================================
 Route::prefix('tenant')->middleware(['role.web:tenant'])->group(function () {
     Route::get('portal', [PortalWebController::class, 'tenantPortalPage'])->name('tenant-portal.page');
+    Route::get('contracts/{id}/print', [PortalWebController::class, 'printTenantContract'])->name('tenant.contracts.print');
 });
 Route::redirect('tenant-portal', '/tenant/portal');
 

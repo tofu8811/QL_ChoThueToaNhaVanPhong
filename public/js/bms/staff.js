@@ -5,6 +5,12 @@
     let cachedStaffBuildings = [];
     let isStaffPreloaded = false;
 
+    function renderAdminRoleBadge(isSuper) {
+      return isSuper
+        ? '<span class="staff-badge-super"><i class="fa-solid fa-crown"></i> Admin</span>'
+        : '<span class="staff-badge-admin">Admin</span>';
+    }
+
     // Helper render HTML danh sách Admins
     function renderStaffAdminsHtml(admins) {
       if (!admins || admins.length === 0) {
@@ -31,9 +37,7 @@
             <td><span style="font-family:monospace; color:#2563eb;">${escapeHtml(a.email)}</span></td>
             <td>${escapeHtml(a.phone || '---')}</td>
             <td>
-              ${isSuper 
-                ? '<span class="staff-badge-super"><i class="fa-solid fa-crown"></i> Admin</span>' 
-                : '<span class="staff-badge-admin">Admin Thường</span>'}
+              ${renderAdminRoleBadge(isSuper)}
             </td>
             <td><span class="badge-filament ${statusClass}">${statusText}</span></td>
             <td><span style="color:#64748b; font-size:12px;">${createdDate}</span></td>
@@ -469,9 +473,7 @@
               <td><span style="font-family:monospace; color:#2563eb;">${escapeHtml(a.email)}</span></td>
               <td>${escapeHtml(a.phone || '---')}</td>
               <td>
-                ${isSuper 
-                  ? '<span class="staff-badge-super"><i class="fa-solid fa-crown"></i> Admin</span>' 
-                  : '<span class="staff-badge-admin">Admin Thường</span>'}
+                ${renderAdminRoleBadge(isSuper)}
               </td>
               <td><span class="badge-filament ${statusClass}">${statusText}</span></td>
               <td><span style="color:#64748b; font-size:12px;">${createdDate}</span></td>
@@ -514,7 +516,7 @@
                 </td>
                 <td><span style="font-family:monospace; color:#2563eb;">${escapeHtml(a.email)}</span></td>
                 <td>${escapeHtml(a.phone || '---')}</td>
-                <td>${isSuper ? '<span class="staff-badge-super"><i class="fa-solid fa-crown"></i> Admin</span>' : '<span class="staff-badge-admin">Admin Thường</span>'}</td>
+                <td>${renderAdminRoleBadge(isSuper)}</td>
                 <td><span class="badge-filament ${statusClass}">${statusText}</span></td>
                 <td><span style="color:#64748b; font-size:12px;">${createdDate}</span></td>
                 <td style="text-align: right; white-space: nowrap;">
@@ -848,7 +850,7 @@
             </div>
             <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
               <span style="color:#64748b; font-size:12.5px;">Cấp bậc quyền hạn:</span>
-              <span>${a.is_super_admin ? '<span class="staff-badge-super"><i class="fa-solid fa-crown"></i> Admin</span>' : '<span class="staff-badge-admin">Admin Thường</span>'}</span>
+              <span>${renderAdminRoleBadge(!!a.is_super_admin)}</span>
             </div>
             <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
               <span style="color:#64748b; font-size:12.5px;">Trạng thái tài khoản:</span>

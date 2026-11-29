@@ -56,6 +56,26 @@
       }
     }
 
+    function formatTicketDateTimeVi(value, dateOnly = false, fallback = 'Vừa xong') {
+      if (!value) return fallback;
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) return fallback;
+      const opts = { timeZone: 'Asia/Ho_Chi_Minh' };
+      return dateOnly ? d.toLocaleDateString('vi-VN', opts) : d.toLocaleString('vi-VN', opts);
+    }
+
+    function refreshTicketViews(viewType = 'all') {
+      if (typeof loadTicketsList === 'function') {
+        loadTicketsList(viewType);
+      }
+      if (typeof Livewire !== 'undefined') {
+        document.querySelectorAll('[wire\\:id]').forEach(comp => {
+          const id = comp.getAttribute('wire:id');
+          if (id) Livewire.find(id)?.$refresh();
+        });
+      }
+    }
+
     // 57. GET /api/v1/tickets: Tải danh sách phiếu yêu cầu sự cố
     async function loadTicketsList(viewType = 'all') {
       const token = localStorage.getItem('auth_token');
@@ -189,7 +209,7 @@
         const code = t.ticket_code || ('#TK-' + (t.id || '2026'));
         const catLabel = getTicketCategoryLabel(t.category?.value || t.category);
         const title = t.title || 'Sự cố bảo trì';
-        const time = t.created_at ? new Date(t.created_at).toLocaleDateString('vi-VN') : (t.time || 'Vừa xong');
+        const time = formatTicketDateTimeVi(t.created_at, true, t.time || 'Vừa xong');
         const stRaw = t.status?.value || t.status;
         const stMeta = getTicketStatusMeta(stRaw);
         const prMeta = getTicketPriorityMeta(t.priority?.value || t.priority);
@@ -388,11 +408,7 @@
             moNotify.fromAlert(successMsg);
           }
 
-          if (typeof loadTicketsList === 'function') loadTicketsList('tenant');
-          if (typeof Livewire !== 'undefined') {
-            const comp = document.querySelector('[wire\\:id]');
-            if (comp) Livewire.find(comp.getAttribute('wire:id'))?.$refresh();
-          }
+          refreshTicketViews('tenant');
         } else {
           if (json.errors && typeof moMapServerErrors === 'function') {
             moMapServerErrors(json.errors, {
@@ -482,8 +498,8 @@
       setSafeText("td-tenant-name", ticket.tenant?.company_name || ticket.tenant?.representative_name || ticket.tenant || 'Khách thuê');
       setSafeText("td-category-name", getTicketCategoryLabel(ticket.category?.value || ticket.category));
       setSafeText("td-pm-name", ticket.assigned_pm?.full_name ? (ticket.assigned_pm.full_name + ` (` + (ticket.assigned_pm.employee_code || '') + `)`) : 'Chưa phân công');
-      setSafeText("td-expected-date", ticket.expected_completion_at ? new Date(ticket.expected_completion_at).toLocaleString('vi-VN') : 'Chưa xác định');
-      setSafeText("td-created-at", ticket.created_at ? new Date(ticket.created_at).toLocaleString('vi-VN') : 'Vừa xong');
+      setSafeText("td-expected-date", formatTicketDateTimeVi(ticket.expected_completion_at, false, 'Chưa xác định'));
+      setSafeText("td-created-at", formatTicketDateTimeVi(ticket.created_at, false, 'Vừa xong'));
       setSafeText("td-description", ticket.description || '-');
 
       // Resolution Summary
@@ -539,7 +555,7 @@
       if (timelineList) {
         if (histories.length > 0) {
           timelineList.innerHTML = histories.map(h => {
-            const dateStr = h.created_at ? new Date(h.created_at).toLocaleString('vi-VN') : 'Vừa xong';
+            const dateStr = formatTicketDateTimeVi(h.created_at, false, 'Vừa xong');
             const actorName = h.pm_actor?.full_name || h.admin_actor?.name || h.tenant_actor?.company_name || h.actor_type || 'Hệ thống';
             const toSt = h.to_status?.value || h.to_status || '';
             let dotClass = '';
@@ -565,7 +581,7 @@
             <div class="ticket-timeline-item">
               <div class="timeline-dot"></div>
               <div class="timeline-content">
-                <div class="timeline-header"><strong>Khách thuê</strong><span style="color:#94a3b8;font-size:11px;">` + (ticket.created_at ? new Date(ticket.created_at).toLocaleString('vi-VN') : 'Hôm nay') + `</span></div>
+                <div class="timeline-header"><strong>Khách thuê</strong><span style="color:#94a3b8;font-size:11px;">` + formatTicketDateTimeVi(ticket.created_at, false, 'Hôm nay') + `</span></div>
                 <div style="color:#475569;">Khởi tạo phiếu yêu cầu hỗ trợ mới.</div>
               </div>
             </div>
@@ -661,7 +677,7 @@
           moNotify.fromAlert("Cập nhật thông tin phiếu yêu cầu hỗ trợ thành công!");
           closeTicketEditModal();
           openTicketDetail(id);
-          loadTicketsList();
+          refreshTicketViews();
         } else {
           moNotify.fromAlert("Lỗi cập nhật: " + (json.message || 'Không thể lưu thay đổi'));
         }
@@ -692,7 +708,7 @@
         if (res.ok && json.status === 'success') {
           moNotify.fromAlert("Đã xóa mềm phiếu yêu cầu hỗ trợ thành công.");
           closeTicketDetailModal();
-          loadTicketsList();
+          refreshTicketViews();
         } else {
           moNotify.fromAlert("Lỗi khi xóa ticket: " + (json.message || 'Chỉ Quản trị viên Admin mới có quyền xóa.'));
         }
@@ -737,7 +753,7 @@
             moNotify.fromAlert("Tiếp nhận và phân công nhân viên xử lý thành công!\nTrạng thái chuyển sang: IN_PROGRESS.");
             closeTicketAssignModal();
             openTicketDetail(id);
-            loadTicketsList();
+            refreshTicketViews();
           } else {
             moNotify.fromAlert("Lỗi phân công: " + (json.message || 'Yêu cầu quyền BQL / Admin'));
           }
@@ -803,7 +819,7 @@
             moNotify.fromAlert("Cập nhật tiến độ xử lý ticket thành công!");
             closeTicketStatusModal();
             openTicketDetail(id);
-            loadTicketsList();
+            refreshTicketViews();
           } else {
             moNotify.fromAlert("Lỗi cập nhật tiến độ: " + (json.message || 'Không thành công'));
           }
@@ -852,7 +868,7 @@
           moNotify.fromAlert("Tải lên hình ảnh bằng chứng thành công!");
           closeUploadProofModal();
           openTicketDetail(id);
-          loadTicketsList();
+          refreshTicketViews();
         } else {
           moNotify.fromAlert("Lỗi tải ảnh: " + (json.message || 'Không thành công'));
         }
@@ -898,7 +914,7 @@
             moNotify.fromAlert(json.message || (isConfirmed ? "Đã nghiệm thu hoàn tất phiếu hỗ trợ!" : "Đã gửi phản hồi yêu cầu BQL khắc phục lại!"));
             closeTicketConfirmModal();
             openTicketDetail(id);
-            loadTicketsList();
+            refreshTicketViews('tenant');
           } else {
             moNotify.fromAlert("Lỗi nghiệm thu: " + (json.message || 'Yêu cầu tài khoản Khách thuê (Tenant)'));
           }
@@ -965,7 +981,7 @@
             moNotify.fromAlert("Cảm ơn bạn đã gửi đánh giá chất lượng phục vụ cho Ban Quản Lý!");
             closeTicketRateModal();
             openTicketDetail(id);
-            loadTicketsList();
+            refreshTicketViews('tenant');
           } else {
             moNotify.fromAlert("Lỗi gửi đánh giá: " + (json.message || 'Yêu cầu tài khoản Khách thuê'));
           }

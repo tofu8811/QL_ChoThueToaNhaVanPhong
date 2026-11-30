@@ -130,10 +130,14 @@ class BuildingSearchFilter extends Component
     }
 
     #[On('filter-district')]
-    public function setDistrict(string $district): void
+    public function setDistrict(string $district, ?string $province = null): void
     {
         $this->district = $district;
         $this->appliedDistrict = $district;
+        if (!empty($province) && $province !== 'all') {
+            $this->province = (string) $province;
+            $this->appliedProvince = (string) $province;
+        }
         $this->resetPage();
         $this->dispatch('scroll-to-listings');
     }
@@ -229,7 +233,7 @@ class BuildingSearchFilter extends Component
         }
 
         // 3. Chuyển đổi sắp xếp
-        $sortCol = 'created_at';
+        $sortCol = 'featured';
         $sortOrder = 'desc';
         if ($this->sortBy === 'price-asc') {
             $sortCol = 'min_rent_price_per_sqm';

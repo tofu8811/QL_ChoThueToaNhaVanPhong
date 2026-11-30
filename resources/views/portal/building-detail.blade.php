@@ -26,6 +26,44 @@
         }
     }
     $galleryImages = $galleryImages->unique()->values();
+
+    // Danh sách các diện tích cắt thuê thực tế từ units
+    $availableAreas = collect();
+    if (isset($building->units)) {
+        $availableAreas = $building->units
+            ->whereIn('status', ['AVAILABLE', 'EXPIRING_SOON'])
+            ->pluck('area_sqm')
+            ->filter()
+            ->map(fn($a) => (int)$a == $a ? (int)$a : round((float)$a, 1))
+            ->unique()
+            ->sort()
+            ->values();
+
+        if ($availableAreas->isEmpty()) {
+            $availableAreas = $building->units
+                ->pluck('area_sqm')
+                ->filter()
+                ->map(fn($a) => (int)$a == $a ? (int)$a : round((float)$a, 1))
+                ->unique()
+                ->sort()
+                ->values();
+        }
+    }
+
+    // Khu vực tỉnh / thành phố hiển thị thay cho quận
+    $provinceRaw = $building->province ?: ($building->provinceRelation?->name ?? 'TP. Hồ Chí Minh');
+    $areaDisplay = 'TP.HCM';
+    if (!empty($provinceRaw)) {
+        if (str_contains(mb_strtolower($provinceRaw), 'hồ chí minh') || str_contains(mb_strtoupper($provinceRaw), 'HCM')) {
+            $areaDisplay = 'TP.HCM';
+        } elseif (str_contains(mb_strtolower($provinceRaw), 'hà nội')) {
+            $areaDisplay = 'Hà Nội';
+        } elseif (str_contains(mb_strtolower($provinceRaw), 'đà nẵng')) {
+            $areaDisplay = 'Đà Nẵng';
+        } else {
+            $areaDisplay = $provinceRaw;
+        }
+    }
   @endphp
   <meta property="og:image" content="{{ $heroImg }}">
   <!-- Schema.org Product / Place -->
@@ -51,18 +89,11 @@
     @include('components.header')
 
     <main id="page-detail" class="page-section active" style="display:block;">
-      <div class="container" style="padding-top: 24px; padding-bottom: 50px;">
-        <div class="mo-breadcrumbs">
-          <a href="{{ route('home') }}">Trang chủ</a>
-          <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
-          <a href="{{ route('home') }}">Văn phòng cho thuê TP.HCM</a>
-          <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
-          <span>{{ $building->name ?? 'Tòa nhà văn phòng' }}</span>
-        </div>
+      <div class="container" style="padding-top: 28px; padding-bottom: 50px;">
 
-        <!-- Detail Hero Grid -->
+        <!-- Detail Hero Grid (Hiển thị trọn vẹn trong 1 màn hình) -->
         <div class="detail-hero-grid">
-          <!-- Gallery ảnh bằng Alpine.js (0ms delay) -->
+          <!-- Cột Trái: Gallery ảnh bằng Alpine.js (0ms delay) -->
           <div class="detail-gallery" x-data="{
               activeImg: '{{ $heroImg }}',
               canScrollPrev: false,
@@ -122,100 +153,181 @@
             </div>
           </div>
 
-          <!-- Quick Specs & Action -->
-          @php
-            $availableUnitCount = $building->units
-                ? $building->units->filter(function ($unit) {
-                    $status = $unit->status instanceof \BackedEnum ? $unit->status->value : (string) $unit->status;
-                    return in_array($status, ['AVAILABLE', 'EXPIRING_SOON'], true);
-                })->count()
-                : 0;
-          @endphp
+          <!-- Cột Phải: Thông tin cơ bản & Bảng phí & Nút Nhận báo giá -->
           <div class="detail-info-card">
-            <span class="badge-filament info"><i class="fa-solid fa-award"></i> Tòa nhà Hạng {{ $building->grade ?? 'A' }}</span>
-            @if($availableUnitCount > 0)
-              <span class="badge-filament success" style="margin-left: 6px;"><i class="fa-solid fa-circle-check"></i> Đang trống ({{ $availableUnitCount }} sàn)</span>
-            @else
-              <span class="badge-filament" style="margin-left: 6px; background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;"><i class="fa-solid fa-clock"></i> Chưa có sàn trống</span>
-            @endif
-            <h1 style="font-size: 26px; font-weight: 800; color: var(--mo-primary); margin-top: 10px;">{{ $building->name ?? 'Tòa nhà' }}</h1>
-            <p style="font-size: 14px; color: #64748b; margin-top: 4px;">
-              <i class="fa-solid fa-location-dot" style="color:#ea580c;"></i> {{ $building->address ?? 'TP. Hồ Chí Minh' }}
-            </p>
+            <!-- Breadcrumbs chuẩn theo bố cục ảnh -->
+            <div class="detail-breadcrumb-top">
+              <a href="{{ route('home') }}">TRANG CHỦ</a>
+              <span class="bc-sep">/</span>
+              <a href="{{ route('home') }}">VĂN PHÒNG CHO THUÊ</a>
+              <span class="bc-sep">/</span>
+              <span>VĂN PHÒNG {{ mb_strtoupper($areaDisplay) }}</span>
+            </div>
 
-            <div class="detail-price-highlight">
-              <div style="font-size: 13px; color: #64748b; font-weight: 500;">Giá chào thuê chính thức:</div>
-              <div style="font-size: 26px; font-weight: 800; color: #ea580c;">
-                {{ number_format($minPriceVnd, 0, ',', '.') }} đ
-                @if($maxPriceVnd > $minPriceVnd)
-                  - {{ number_format($maxPriceVnd, 0, ',', '.') }} đ
+            <!-- Tên tòa nhà & Giá thuê tiếng Việt -->
+            <h1 class="detail-building-title">{{ mb_strtoupper($building->name ?? 'TÒA NHÀ VĂN PHÒNG') }}</h1>
+            <div class="detail-building-price">
+              <span class="price-val">
+                @if($minPriceVnd > 0)
+                  {{ number_format($minPriceVnd, 0, ',', '.') }} đ
+                  @if($maxPriceVnd > $minPriceVnd)
+                    - {{ number_format($maxPriceVnd, 0, ',', '.') }} đ
+                  @endif
+                @else
+                  Liên hệ báo giá
                 @endif
-                <span style="font-size: 16px; font-weight: 600; color: #64748b;">/ m²</span>
+              </span>
+              @if($minPriceVnd > 0)
+                <span class="price-unit">/ m²</span>
+              @endif
+            </div>
+
+            <!-- Danh sách thông tin cơ bản -->
+            <div class="detail-quick-specs">
+              <div class="spec-row">
+                <div class="spec-label"><i class="fa-regular fa-building"></i> Tên tòa nhà:</div>
+                <div class="spec-value">{{ $building->name ?? '---' }}</div>
               </div>
-              <div style="font-size: 12px; color: #94a3b8;">
-                (Đơn giá áp dụng theo diện tích sàn thuê thực tế - Chưa bao gồm VAT & PQL)
+              <div class="spec-row">
+                <div class="spec-label"><i class="fa-solid fa-location-dot"></i> Vị trí:</div>
+                <div class="spec-value">{{ $building->address }}{{ $building->ward ? ', ' . $building->ward : '' }} ({{ $areaDisplay }})</div>
+              </div>
+              <div class="spec-row">
+                <div class="spec-label"><i class="fa-solid fa-layer-group"></i> Kết cấu:</div>
+                <div class="spec-value">{{ $building->total_basements > 0 ? $building->total_basements . ' hầm - ' : '' }}{{ $building->total_floors }} tầng</div>
+              </div>
+              <div class="spec-row">
+                <div class="spec-label"><i class="fa-solid fa-maximize"></i> Diện Tích (m2):</div>
+                <div class="spec-value">
+                  @if($availableAreas->isNotEmpty())
+                    {{ $availableAreas->implode(', ') }}
+                  @elseif($building->total_leasable_area_sqm > 0)
+                    {{ number_format($building->total_leasable_area_sqm, 0, ',', '.') }}
+                  @else
+                    Đang cập nhật
+                  @endif
+                </div>
+              </div>
+              <div class="spec-row">
+                <div class="spec-label"><i class="fa-solid fa-compass"></i> Hướng:</div>
+                <div class="spec-value">{{ $building->direction ?: 'Đang cập nhật' }}</div>
+              </div>
+              <div class="spec-row">
+                <div class="spec-label"><i class="fa-solid fa-award"></i> Xếp Hạng:</div>
+                <div class="spec-value">{{ $building->grade ?? 'A' }}</div>
+              </div>
+              @if($building->ceiling_height_meters > 0 || $building->elevators_count > 0)
+                <div class="spec-row">
+                  <div class="spec-label"><i class="fa-solid fa-ruler-vertical"></i> Chiều cao trần:</div>
+                  <div class="spec-value">
+                    {{ $building->ceiling_height_meters ? $building->ceiling_height_meters . ' m' : 'Đang cập nhật' }}
+                    @if($building->elevators_count > 0)
+                      <span style="font-weight: 500; color: #64748b; margin-left: 10px;"><i class="fa-solid fa-elevator"></i> {{ $building->elevators_count }} thang máy</span>
+                    @endif
+                  </div>
+                </div>
+              @endif
+            </div>
+
+            <!-- Các loại phí (2 cột) -->
+            <div class="detail-fees-heading">Các loại phí:</div>
+            <div class="detail-fees-grid">
+              <div class="fee-col">
+                <div class="fee-item">
+                  <span class="fee-arrow"><i class="fa-solid fa-chevron-right"></i></span>
+                  <span class="fee-label">Phí quản lý:</span>
+                  <span class="fee-val">{{ $building->default_service_fee_per_sqm > 0 ? number_format($building->default_service_fee_per_sqm, 0, ',', '.') . ' VNĐ/m²' : 'Đã bao gồm' }}</span>
+                </div>
+                <div class="fee-item">
+                  <span class="fee-arrow"><i class="fa-solid fa-chevron-right"></i></span>
+                  <span class="fee-label">Gửi xe máy:</span>
+                  <span class="fee-val">{{ $building->motorbike_parking_fee > 0 ? number_format($building->motorbike_parking_fee, 0, ',', '.') . ' VNĐ/xe/tháng' : 'Thoả thuận' }}</span>
+                </div>
+                <div class="fee-item">
+                  <span class="fee-arrow"><i class="fa-solid fa-chevron-right"></i></span>
+                  <span class="fee-label">Gửi ô tô:</span>
+                  <span class="fee-val">{{ $building->car_parking_fee > 0 ? number_format($building->car_parking_fee, 0, ',', '.') . ' VNĐ/xe/tháng' : 'Thoả thuận' }}</span>
+                </div>
+                <div class="fee-item">
+                  <span class="fee-arrow"><i class="fa-solid fa-chevron-right"></i></span>
+                  <span class="fee-label">Tiền điện:</span>
+                  <span class="fee-val">{{ $building->electricity_unit_price > 0 ? number_format($building->electricity_unit_price, 0, ',', '.') . ' VNĐ/kWh' : 'Giá kinh doanh nhà nước' }}</span>
+                </div>
+                <div class="fee-item">
+                  <span class="fee-arrow"><i class="fa-solid fa-chevron-right"></i></span>
+                  <span class="fee-label">Điện máy lạnh:</span>
+                  <span class="fee-val" title="{{ $building->air_conditioner_spec ?? 'Đã bao gồm' }}">
+                    {{ (!empty($building->air_conditioner_spec) && mb_strlen($building->air_conditioner_spec) <= 22) ? $building->air_conditioner_spec : 'Đã bao gồm' }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="fee-col">
+                <div class="fee-item">
+                  <span class="fee-arrow"><i class="fa-solid fa-chevron-right"></i></span>
+                  <span class="fee-label">Phí ngoài giờ:</span>
+                  <span class="fee-val">{{ $building->overtime_fee_per_hour > 0 ? number_format($building->overtime_fee_per_hour, 0, ',', '.') . ' VNĐ/giờ' : 'Thoả thuận' }}</span>
+                </div>
+                <div class="fee-item">
+                  <span class="fee-arrow"><i class="fa-solid fa-chevron-right"></i></span>
+                  <span class="fee-label">Thời hạn thuê:</span>
+                  <span class="fee-val">3 năm</span>
+                </div>
+                <div class="fee-item">
+                  <span class="fee-arrow"><i class="fa-solid fa-chevron-right"></i></span>
+                  <span class="fee-label">Đặt cọc:</span>
+                  <span class="fee-val">{{ $building->deposit_term_months ?: 3 }} tháng tiền thuê</span>
+                </div>
+                <div class="fee-item">
+                  <span class="fee-arrow"><i class="fa-solid fa-chevron-right"></i></span>
+                  <span class="fee-label">Thanh toán:</span>
+                  <span class="fee-val">{{ $building->payment_term_months == 3 ? 'Theo quý' : ($building->payment_term_months == 1 ? 'Theo tháng' : 'Mỗi ' . ($building->payment_term_months ?: 3) . ' tháng') }}</span>
+                </div>
+                <div class="fee-item">
+                  <span class="fee-arrow"><i class="fa-solid fa-chevron-right"></i></span>
+                  <span class="fee-label">Thuế VAT:</span>
+                  <span class="fee-val">10%</span>
+                </div>
               </div>
             </div>
 
-            <!-- Specs Table -->
-            <table class="detail-specs-table">
-              <tr>
-                <td><i class="fa-solid fa-layer-group"></i> Kết cấu tòa nhà</td>
-                <td>{{ $building->total_floors }} Tầng nổi - {{ $building->total_basements > 0 ? $building->total_basements . ' Tầng hầm' : 'Không có hầm' }}</td>
-              </tr>
-              <tr>
-                <td><i class="fa-solid fa-expand"></i> Diện tích sàn khả dụng</td>
-                <td>{{ number_format($building->total_leasable_area_sqm ?: 0, 0, ',', '.') }} m²</td>
-              </tr>
-              <tr>
-                <td><i class="fa-solid fa-compass"></i> Hướng chính diện</td>
-                <td>{{ $building->direction ?: 'Đang cập nhật' }}</td>
-              </tr>
-              <tr>
-                <td><i class="fa-solid fa-ruler-vertical"></i> Chiều cao trần tiêu chuẩn</td>
-                <td>{{ $building->ceiling_height_meters ? $building->ceiling_height_meters . ' m' : 'Đang cập nhật' }}</td>
-              </tr>
-              <tr>
-                <td><i class="fa-solid fa-elevator"></i> Hệ thống thang máy</td>
-                <td>{{ $building->elevators_count > 0 ? $building->elevators_count . ' Thang máy' : 'Thang bộ' }}</td>
-              </tr>
-              <tr>
-                <td><i class="fa-solid fa-snowflake"></i> Hệ thống điều hòa</td>
-                <td>{{ $building->air_conditioner_spec ?: 'Đang cập nhật' }}</td>
-              </tr>
-              <tr>
-                <td><i class="fa-solid fa-bolt"></i> Máy phát điện dự phòng</td>
-                <td>{{ $building->backup_generator_spec ?: 'Đang cập nhật' }}</td>
-              </tr>
-              <tr>
-                <td><i class="fa-solid fa-clock"></i> Giờ làm việc tiêu chuẩn</td>
-                <td>{{ $building->working_hours_desc ?: 'Đang cập nhật' }}</td>
-              </tr>
-            </table>
+            <!-- Ngày cập nhật -->
+            <div class="detail-updated-at">
+              Ngày cập nhật: {{ $building->updated_at ? $building->updated_at->translatedFormat('j \\T\\h\\á\\n\\g n, Y') : date('d/m/Y') }}
+            </div>
 
-            @if(!empty($building->description))
-              <div style="margin-top: 14px; padding: 12px 14px; background: #f8fafc; border-left: 3px solid var(--mo-blue-accent); border-radius: 4px; font-size: 13.5px; line-height: 1.6; color: #334155;">
-                <div style="font-weight: 700; color: var(--mo-primary); margin-bottom: 4px;"><i class="fa-solid fa-circle-info"></i> Giới thiệu tòa nhà:</div>
-                <div style="white-space: pre-line;">{{ $building->description }}</div>
-              </div>
-            @endif
-
-            <div style="margin-top: 20px;">
-              <a href="{{ route('quote.page', ['building_id' => $building->id]) }}" class="btn-mo-orange" style="width: 100%; justify-content: center; text-decoration: none; padding: 12px 20px; font-size: 15px; font-weight: 700; border-radius: 8px; box-sizing: border-box;">
-                <i class="fa-solid fa-file-invoice-dollar"></i> Nhận Báo Giá & Đặt Lịch Khảo Sát
+            <!-- Nút hành động duy nhất: Nhận báo giá -->
+            <div class="detail-cta-row">
+              <a href="{{ route('quote.page', ['building_id' => $building->id]) }}" class="btn-quote-primary">
+                NHẬN BÁO GIÁ
               </a>
             </div>
           </div>
         </div>
+
+        <!-- Dòng ghi chú chân layout hero -->
+        <div class="detail-disclaimer-note">
+          <strong>Lưu ý:</strong> Giá thuê và diện tích sẽ thay đổi theo từng thời điểm, vui lòng liên hệ để nhận báo giá chi tiết. Dịch vụ tư vấn, đưa đón khảo sát, đàm phán hoàn toàn miễn phí.
+        </div>
+
+        <!-- Giới thiệu tòa nhà (Hiển thị phía dưới khi cuộn trang) -->
+        @if(!empty($building->description))
+          @php
+            $cleanBuildingName = preg_replace('/^tòa nhà\s+/ui', '', $building->name ?? '');
+          @endphp
+          <div class="detail-description-card">
+            <h2 class="section-title">GIỚI THIỆU TÒA NHÀ {{ mb_strtoupper($cleanBuildingName) }}</h2>
+            <div class="description-content">{!! nl2br(e($building->description)) !!}</div>
+          </div>
+        @endif
 
         <!-- Nhúng Livewire 3 Component: Bảng Mặt Bằng & Diện Tích Cắt Thuê Trống -->
         <livewire:floor-vacancy-list :buildingId="$building->id ?? ''" />
 
         <!-- Bản đồ vị trí tòa nhà -->
         <div class="detail-floors-card">
-          <h2 style="font-size: 20px; font-weight: 800; color: var(--mo-primary);"><i class="fa-solid fa-map-pin"></i> Vị Trí Tòa Nhà Trên Bản Đồ TP. Hồ Chí Minh</h2>
-          <p style="font-size: 13.5px; color: #64748b;">Tọa lạc tại vị trí đắc địa, giao thông thuận tiện kết nối các tuyến đường huyết mạch</p>
-          <div class="detail-map-mock">
+          <h2 style="font-size: 20px; font-weight: 800; color: var(--mo-primary); margin-bottom: 14px;">BẢN ĐỒ</h2>
+          <div class="detail-map-mock" style="margin-top: 0;">
             <iframe src="https://maps.google.com/maps?q={{ urlencode($building->address ?? 'Quận 1 TP.HCM') }}&t=&z=15&ie=UTF8&iwloc=&output=embed" loading="lazy"></iframe>
           </div>
         </div>

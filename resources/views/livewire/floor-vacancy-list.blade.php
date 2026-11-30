@@ -1,13 +1,16 @@
 <div class="detail-floors-card">
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-    <div>
-      <h2 style="font-size: 20px; font-weight: 800; color: var(--mo-primary);"><i class="fa-solid fa-table-cells"></i> Danh Sách Mặt Bằng & Diện Tích Cắt Thuê Trống</h2>
-      <p style="font-size: 13.5px; color: #64748b;">Dữ liệu cập nhật theo thời gian thực từ Ban Quản Lý tòa nhà</p>
-    </div>
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+    <h2 style="font-size: 20px; font-weight: 800; color: var(--mo-primary); margin: 0;">DANH SÁCH MẶT BẰNG</h2>
     @if($units->isNotEmpty())
-      <span class="badge-filament success"><i class="fa-solid fa-circle"></i> Sẵn sàng bàn giao ({{ $units->count() }} sàn)</span>
+      <div style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #16a34a;">
+        <span style="display: inline-block; width: 9px; height: 9px; border-radius: 50%; background-color: #16a34a;"></span>
+        <span>Sẵn sàng bàn giao</span>
+      </div>
     @else
-      <span class="badge-filament" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;"><i class="fa-solid fa-circle-minus"></i> Chưa có sàn trống</span>
+      <div style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #64748b;">
+        <span style="display: inline-block; width: 9px; height: 9px; border-radius: 50%; background-color: #94a3b8;"></span>
+        <span>Chưa có sàn trống</span>
+      </div>
     @endif
   </div>
 
@@ -18,7 +21,6 @@
         <th>Diện tích trống</th>
         <th>Hiện trạng bàn giao</th>
         <th>Đơn giá thuê (VNĐ/m²)</th>
-        <th>Tình trạng lấp đầy</th>
         <th>Thao tác</th>
       </tr>
     </thead>
@@ -32,18 +34,12 @@
               'FULL_FURNISHED' => 'Nội thất cao cấp',
               default => $unit->handover_condition ?: 'Hoàn thiện tiêu chuẩn'
           };
-          $statusLabel = match($unit->status) {
-              'AVAILABLE' => 'Đang trống',
-              'EXPIRING_SOON' => 'Sắp trống',
-              default => 'Sẵn sàng'
-          };
         @endphp
         <tr wire:key="unit-row-{{ $unit->id }}">
           <td><strong>Tầng {{ $unit->floor_number }} ({{ $unit->unit_code }})</strong></td>
           <td><strong style="color:var(--mo-blue-accent);">{{ number_format($unit->area_sqm, 0) }} m²</strong></td>
           <td>{{ $handover }}</td>
           <td><strong style="color:#ea580c;">{{ number_format($priceVnd, 0, ',', '.') }} đ / m²</strong></td>
-          <td><span class="badge-filament success">{{ $statusLabel }}</span></td>
           <td style="white-space:nowrap;">
             <button wire:click="viewUnitDetail('{{ $unit->id }}')" type="button" class="btn-mo-outline" style="padding:4px 10px;font-size:12px;margin-right:6px;color:var(--mo-primary);border-color:#cbd5e1;">
               <i class="fa-solid fa-circle-info"></i> Xem Chi Tiết
@@ -55,7 +51,7 @@
         </tr>
       @empty
         <tr>
-          <td colspan="6" style="text-align:center;padding:32px 16px;color:#64748b;background:#f8fafc;">
+          <td colspan="5" style="text-align:center;padding:32px 16px;color:#64748b;background:#f8fafc;">
             <i class="fa-regular fa-building" style="font-size:24px;color:#94a3b8;display:block;margin-bottom:8px;"></i>
             <div style="font-weight:700;color:#334155;margin-bottom:4px;">Tòa nhà hiện chưa có mặt bằng trống khả dụng</div>
             <div style="font-size:13px;">Ban Quản lý đang cập nhật danh sách diện tích sàn. Bạn có thể bấm <strong>Nhận Báo Giá &amp; Đặt Lịch Khảo Sát</strong> để được tư vấn trực tiếp.</div>

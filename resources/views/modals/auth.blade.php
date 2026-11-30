@@ -31,7 +31,7 @@
                   <i class="fa-solid fa-crown"></i>
                 </div>
                 <div class="sample-role-meta" style="flex:1;">
-                  <strong>Admin</strong>
+                  <strong>Quản Lý Hệ Thống</strong>
                   <small>Toàn quyền hệ thống</small>
                 </div>
                 <button type="button" class="btn-pill-direct-login" onclick="event.stopPropagation(); selectSampleRole('admin', document.getElementById('chip-role-admin'), true);" title="Đăng nhập ngay">
@@ -67,22 +67,8 @@
                 </button>
               </div>
 
-              <!-- Role 4: Kế Toán Công Nợ -->
-              <div class="sample-role-pill" id="chip-role-accountant" onclick="selectSampleRole('accountant', this)" ondblclick="selectSampleRole('accountant', this, true)">
-                <div class="sample-role-icon" style="background:#d1fae5; color:#047857;">
-                  <i class="fa-solid fa-file-invoice-dollar"></i>
-                </div>
-                <div class="sample-role-meta" style="flex:1;">
-                  <strong>Kế Toán (Acc)</strong>
-                  <small>Công nợ & Thanh toán</small>
-                </div>
-                <button type="button" class="btn-pill-direct-login" onclick="event.stopPropagation(); selectSampleRole('accountant', document.getElementById('chip-role-accountant'), true);" title="Đăng nhập ngay">
-                  Vào ngay
-                </button>
-              </div>
-
-              <!-- Role 5: Doanh Nghiệp Khách Thuê -->
-              <div class="sample-role-pill" id="chip-role-tenant" style="grid-column: 1 / -1;" onclick="selectSampleRole('tenant', this)" ondblclick="selectSampleRole('tenant', this, true)">
+              <!-- Role 4: Doanh Nghiệp Khách Thuê -->
+              <div class="sample-role-pill" id="chip-role-tenant" onclick="selectSampleRole('tenant', this)" ondblclick="selectSampleRole('tenant', this, true)">
                 <div class="sample-role-icon" style="background:#ede9fe; color:#6d28d9;">
                   <i class="fa-solid fa-building"></i>
                 </div>

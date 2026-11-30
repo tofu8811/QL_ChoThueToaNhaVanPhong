@@ -51,6 +51,7 @@
       <span id="sidebar-badge-tickets" class="filament-nav-badge" style="background:rgba(239,68,68,0.18);color:#f87171;border:1px solid rgba(239,68,68,0.3);">{{ $stats['open_tickets'] ?? 1 }}</span>
     </a>
 
+    {{-- Ẩn chức năng Chỉ số Điện Nước & Dịch vụ trên sidebar PM
     <a href="{{ route('pm.utilities') }}" class="filament-link {{ request()->routeIs('pm.utilities') ? 'active' : '' }}">
       <div class="filament-link-content">
         <i class="fa-solid fa-bolt"></i>
@@ -58,6 +59,7 @@
       </div>
       <span id="sidebar-badge-billing" data-hide-zero="1" class="filament-nav-badge" style="background:rgba(56,189,248,0.16);color:#38bdf8;border:1px solid rgba(56,189,248,0.3);{{ ($stats['pending_debit_notes'] ?? 0) > 0 ? '' : 'display:none;' }}">{{ $stats['pending_debit_notes'] ?? 0 }}</span>
     </a>
+    --}}
   </div>
 
   <!-- Sidebar Bottom Action -->

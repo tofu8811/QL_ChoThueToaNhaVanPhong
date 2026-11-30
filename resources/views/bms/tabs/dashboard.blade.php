@@ -91,10 +91,6 @@
           <span class="bms-kpi-pill" id="dashboard-total-units-sub" style="background:#eff6ff;color:#1d4ed8;">{{ $totalU }} mặt bằng</span>
         </div>
       </div>
-      <div class="bms-kpi-foot">
-        <span id="dashboard-card1-foot-label">{{ $isPmView ? 'Tổng diện tích sàn (GFA):' : 'Tổng diện tích quản lý:' }}</span>
-        <strong id="dashboard-card1-foot-val">{{ number_format($stats['total_leasable_area'] ?? 428430, 0, ',', '.') }} m²</strong>
-      </div>
     </div>
 
     <!-- KPI 2: Khách thuê doanh nghiệp (Admin) / Tổng diện tích cho thuê NLA (PM) -->
@@ -113,10 +109,6 @@
             <span class="bms-kpi-pill" style="background:#eff6ff;color:#1d4ed8;">{{ $stats['active_contracts_count'] ?? count($recentContracts ?? []) }} HĐ hiệu lực</span>
           </div>
         </div>
-        <div class="bms-kpi-foot">
-          <span>Diện tích đang khai thác:</span>
-          <strong>{{ number_format($rentedArea, 0, ',', '.') }} m²</strong>
-        </div>
       </div>
       <div class="kpi-pm-content" style="display:none;flex-direction:column;justify-content:space-between;height:100%;">
         <div>
@@ -131,13 +123,6 @@
             <span style="font-size:13.5px;font-weight:600;color:#64748b;">m²</span>
             <span class="bms-kpi-pill" style="background:#eff6ff;color:#1d4ed8;">Khả dụng cho thuê</span>
           </div>
-        </div>
-        <div class="bms-kpi-foot" style="font-size:12px;">
-          <span>Đã khai thác:</span>
-          <strong id="pm-kpi-exploiting-area">{{ number_format($rentedArea, 0, ',', '.') }} m²</strong>
-          <span style="color:#cbd5e1;margin:0 4px;">|</span>
-          <span>Còn trống:</span>
-          <strong id="pm-kpi-vacant-area" style="color:#0284c7;">{{ number_format($availArea, 0, ',', '.') }} m²</strong>
         </div>
       </div>
     </div>
@@ -157,10 +142,6 @@
             <span class="bms-kpi-pill" style="background:#eff6ff;color:#1d4ed8;">Đã thu {{ $stats['billing_paid_pct'] ?? 50.2 }}%</span>
           </div>
         </div>
-        <div class="bms-kpi-foot">
-          <span>Đã đối soát:</span>
-          <strong>{{ number_format(($stats['billing_paid'] ?? 445720000) / 1000000, 1, ',', '.') }} Tr ({{ count($recentDebitNotes ?? []) }} phiếu)</strong>
-        </div>
       </div>
       <div class="kpi-pm-content" style="display:none;flex-direction:column;justify-content:space-between;height:100%;">
         <div>
@@ -174,11 +155,6 @@
             <span class="bms-kpi-number" id="pm-kpi-occupancy-rate" style="color:#059669;">{{ number_format($rentedPctArea, 1, ',', '.') }}%</span>
             <span class="bms-kpi-pill" style="background:#ecfdf5;color:#047857;">+4,2% so tháng trước</span>
           </div>
-        </div>
-        <div class="bms-kpi-foot" style="font-size:12px;">
-          <span>Theo số sàn:</span>
-          <strong id="pm-kpi-floors-ratio">{{ $rentedU }}/{{ $totalU }} sàn</strong>
-          <span style="color:#64748b;font-size:11.5px;margin-left:4px;">({{ round(($rentedU / max(1, $totalU)) * 100, 1) }}%)</span>
         </div>
       </div>
     </div>
@@ -199,10 +175,6 @@
             <span class="bms-kpi-pill" style="background:#fef3c7;color:#b45309;">{{ $stats['pending_leads'] ?? 0 }} chờ phân bổ</span>
           </div>
         </div>
-        <div class="bms-kpi-foot">
-          <span>Mặt bằng sẵn sàng:</span>
-          <strong>{{ $availU }} sàn ({{ number_format($availArea, 0, ',', '.') }} m²)</strong>
-        </div>
       </div>
       <div class="kpi-pm-content" style="display:none;flex-direction:column;justify-content:space-between;height:100%;">
         <div>
@@ -218,10 +190,6 @@
             <span class="bms-kpi-pill" style="background:#fee2e2;color:#b91c1c;">Xử lý trong ngày</span>
           </div>
         </div>
-        <div class="bms-kpi-foot" style="font-size:12px;">
-          <span>Mặt bằng cần chú ý:</span>
-          <strong>{{ $expU }} sàn ({{ number_format($expArea, 0, ',', '.') }} m²)</strong>
-        </div>
       </div>
     </div>
   </div>
@@ -230,7 +198,7 @@
   <div id="dashboard-section-pm" style="display:none;margin-top:20px;">
     <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:24px;margin-bottom:24px;">
       <!-- Khối trái: Biểu đồ cột Tỷ Lệ Lấp Đầy & Diện Tích Thuê 6 Tháng Gần Nhất -->
-      <div class="bms-panel-card">
+      <div class="bms-panel-card" style="min-width:0;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
           <div>
             <h3 style="font-size:16px;font-weight:800;color:#0f172a;margin:0 0 4px 0;display:flex;align-items:center;gap:8px;">
@@ -247,13 +215,14 @@
           <span class="badge-filament info" style="font-weight:700;">Năm 2026</span>
         </div>
 
-        <div style="padding:10px 0 16px;">
-          <div style="display:flex;align-items:flex-end;gap:16px;height:210px;padding-top:20px;border-bottom:1px solid #e2e8f0;justify-content:center;">
+        @php $bpCount = count($stats['building_performances'] ?? []); @endphp
+        <div style="padding:10px 0 8px;overflow-x:auto;">
+          <div style="display:flex;align-items:flex-end;gap:12px;height:210px;padding-top:20px;border-bottom:1px solid #e2e8f0;justify-content:{{ $bpCount <= 6 ? 'center' : 'flex-start' }};{{ $bpCount > 6 ? 'width:max-content;min-width:100%;' : '' }}">
             @forelse($stats['building_performances'] ?? [] as $bp)
-              <div style="flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;{{ count($stats['building_performances'] ?? []) === 1 ? 'max-width:240px;' : '' }}">
-                <div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:4px;">{{ $bp['occupancy_pct'] }}%</div>
+              <div style="flex:{{ $bpCount <= 6 ? '1' : '0 0 64px' }};display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;{{ $bpCount === 1 ? 'max-width:240px;' : '' }}">
+                <div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:4px;white-space:nowrap;">{{ $bp['occupancy_pct'] }}%</div>
                 <div style="width:100%;height:{{ max(12, $bp['occupancy_pct']) }}%;background:linear-gradient(180deg,#bfdbfe,{{ $bp['bar_color'] }});border-radius:6px 6px 0 0;"></div>
-                <div style="font-size:11px;margin-top:8px;color:#0f172a;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:{{ count($stats['building_performances'] ?? []) === 1 ? '220px' : '90px' }};" title="{{ $bp['name'] }}">{{ Str::limit($bp['name'], count($stats['building_performances'] ?? []) === 1 ? 26 : 10) }}</div>
+                <div style="font-size:11px;margin-top:8px;color:#0f172a;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:{{ $bpCount === 1 ? '220px' : '64px' }};" title="{{ $bp['name'] }}">{{ Str::limit($bp['name'], $bpCount === 1 ? 26 : 9) }}</div>
               </div>
             @empty
               <div style="width:100%;text-align:center;color:#94a3b8;padding:40px 0;">Chưa có dữ liệu thống kê lấp đầy.</div>
@@ -310,7 +279,7 @@
     <div class="bms-panel-card">
       <div style="margin-bottom:16px;">
         <h3 style="font-size:16px;font-weight:800;color:#0f172a;margin:0 0 4px 0;">Quản Lý Trạng Thái Mặt Bằng</h3>
-        <p style="font-size:12px;color:#64748b;margin:0;line-height:1.4;">Phân bổ {{ $totalU }} mặt bằng ({{ number_format($totalUnitsArea, 0, ',', '.') }} m²) trên {{ $totalBlds }} tòa nhà</p>
+        <p style="font-size:12px;color:#64748b;margin:0;line-height:1.4;">Phân bổ {{ $totalU }} mặt bằng trên {{ $totalBlds }} tòa nhà</p>
       </div>
 
       <!-- Biểu đồ Donut tỷ lệ lấp đầy mặt bằng -->
@@ -332,28 +301,28 @@
         </div>
       </div>
 
-      <!-- Chú thích 3 trạng thái mặt bằng (kèm số căn và diện tích m²) -->
+      <!-- Chú thích 3 trạng thái mặt bằng (kèm số căn) -->
       <div style="border-top:1px solid #f1f5f9;padding-top:14px;display:flex;flex-direction:column;gap:10px;font-size:12.5px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <span style="display:flex;align-items:center;gap:8px;color:#475569;">
             <span style="width:8px;height:8px;border-radius:50%;background:#2563eb;display:inline-block;"></span>
             Đang thuê ổn định
           </span>
-          <strong style="color:#0f172a;">{{ $rentedU }} căn • {{ number_format($rentedArea, 0, ',', '.') }} m² ({{ $rentedPct }}%)</strong>
+          <strong style="color:#0f172a;">{{ $rentedU }} căn ({{ $rentedPct }}%)</strong>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <span style="display:flex;align-items:center;gap:8px;color:#475569;">
             <span style="width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;"></span>
             Trống sẵn sàng bàn giao
           </span>
-          <strong style="color:#0f172a;">{{ $availU }} căn • {{ number_format($availArea, 0, ',', '.') }} m² ({{ $availPct }}%)</strong>
+          <strong style="color:#0f172a;">{{ $availU }} căn ({{ $availPct }}%)</strong>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <span style="display:flex;align-items:center;gap:8px;color:#475569;">
             <span style="width:8px;height:8px;border-radius:50%;background:#e11d48;display:inline-block;"></span>
             Sắp hết hạn / Bảo trì
           </span>
-          <strong style="color:#0f172a;">{{ $expU }} căn • {{ number_format($expArea, 0, ',', '.') }} m² ({{ $expPct }}%)</strong>
+          <strong style="color:#0f172a;">{{ $expU }} căn ({{ $expPct }}%)</strong>
         </div>
       </div>
     </div>
@@ -420,18 +389,18 @@
     </div>
   </div>
 
-  <!-- HÀNG 3: THEO DÕI TRỌNG ĐIỂM TỪ 3 PHÂN HỆ (MẶT BẰNG - CÔNG NỢ - LEADS CRM) -->
+  <!-- HÀNG 3: THEO DÕI TRỌNG ĐIỂM (MẶT BẰNG - LEADS CRM) -->
   <div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
       <div style="display:flex;align-items:center;gap:10px;">
-        <h3 style="font-size:16px;font-weight:800;color:#0f172a;margin:0;">Theo Dõi Trọng Điểm: Mặt Bằng • Công Nợ • Leads CRM</h3>
+        <h3 style="font-size:16px;font-weight:800;color:#0f172a;margin:0;">Theo Dõi Trọng Điểm: Mặt Bằng • Leads CRM</h3>
       </div>
       <a href="{{ route('admin.buildings') }}" style="font-size:12.5px;font-weight:700;color:#2563eb;text-decoration:none;">
         Xem tài nguyên mặt bằng <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
       </a>
     </div>
 
-    <div class="bms-alerts-grid">
+    <div class="bms-alerts-grid" style="grid-template-columns:repeat(2, minmax(0, 1fr));">
       <!-- Card 1: Mặt bằng trọng điểm (Từ bảng buildings/units) -->
       @php
         $topBld = !empty($buildingPerfs) ? $buildingPerfs[0] : null;
@@ -459,34 +428,6 @@
           <a href="{{ route('admin.buildings') }}" class="btn-mo-outline" style="padding:5px 12px;font-size:12px;border-radius:7px;text-decoration:none;">
             Quản lý sàn
           </a>
-        </div>
-      </div>
-
-      <!-- Card 2: Thông báo phí chờ thanh toán (Từ bảng debitnotes) -->
-      <div class="bms-alert-card">
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <span style="background:#fef3c7;color:#b45309;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;">
-              ● Công nợ chờ thanh toán
-            </span>
-            <span style="font-family:monospace;font-size:11.5px;color:#64748b;font-weight:700;">{{ $pendingDebit?->debit_note_code ?? '---' }}</span>
-          </div>
-          <h4 style="font-size:14.5px;font-weight:800;color:#0f172a;margin:0 0 4px 0;">{{ $pendingDebit?->tenant?->company_name ?? 'Không có công nợ tồn đọng' }}</h4>
-          <p style="font-size:12.5px;color:#64748b;margin:0;">
-            @if($pendingDebit)
-              Cần thu: <strong style="color:#ea580c;">{{ number_format($pendingDebit->total_amount ?? 0, 0, ',', '.') }} đ</strong>
-              • Kỳ {{ $pendingDebit->billing_period ?? 'Hiện tại' }}
-              • {{ $pendingDebit->building?->name ?? 'Tòa nhà' }}
-            @else
-              Tất cả các khoản phí kỳ này đã được thanh toán đối soát hoàn tất.
-            @endif
-          </p>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid #f1f5f9;font-size:12px;">
-          <span style="color:#64748b;">Hạn đóng: <strong style="color:#d97706;">{{ $pendingDebit?->due_date ? \Carbon\Carbon::parse($pendingDebit->due_date)->format('d/m/Y') : 'Trong kỳ' }}</strong></span>
-          <button type="button" style="background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-weight:700;padding:5px 12px;font-size:12px;border-radius:7px;cursor:pointer;" onclick="if(window.location.pathname.startsWith('/admin')){ window.location.href='{{ route('admin.billing') }}'; } else { switchFilamentTab('tab-admin-billing', document.getElementById('nav-item-billing')); }">
-            Xem công nợ
-          </button>
         </div>
       </div>
 

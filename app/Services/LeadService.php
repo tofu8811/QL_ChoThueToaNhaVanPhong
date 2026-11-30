@@ -42,17 +42,12 @@ class LeadService
     public function storePortalLead(array $data): Lead
     {
         $buildingId = $data['building_id'] ?? null;
+        $unitId = $data['unit_id'] ?? null;
         $phone = trim($data['phone']);
         $email = trim($data['email']);
 
-        // 1. Kiểm tra chống trùng lặp 30 ngày (Anti-duplicate 30 days)
-        $existingLead = Lead::query()
-            ->when($buildingId, fn($q) => $q->where('building_id', $buildingId), fn($q) => $q->whereNull('building_id'))
-            ->where('created_at', '>=', now()->subDays(30))
-            ->where(function ($q) use ($phone, $email) {
-                $q->where('phone', $phone)->orWhere('email', $email);
-            })
-            ->first();
+        // 1. Kiểm tra chống trùng lặp 30 ngày theo tòa nhà + mặt bằng (bỏ qua Lead đã chốt WON)
+        $existingLead = $this->findRecentDuplicateLead($buildingId, $unitId, $phone, $email, excludeWon: true, matchUnit: true);
 
         if ($existingLead) {
             $isReopened = false;
@@ -324,20 +319,13 @@ class LeadService
     public function storeCrmLead(array $data, mixed $user = null): Lead
     {
         $buildingId = $data['building_id'] ?? null;
+        $unitId = $data['unit_id'] ?? null;
         $phone = trim((string) ($data['phone'] ?? ''));
         $email = trim((string) ($data['email'] ?? ''));
 
-        // Kiểm tra chống trùng lặp 30 ngày trên kênh CRM (Anti-duplicate 30 days)
+        // Kiểm tra chống trùng lặp 30 ngày trên kênh CRM theo tòa nhà (bảo vệ quyền lợi Sales kể cả Lead đã WON)
         if ($phone || $email) {
-            $existingLead = Lead::query()
-                ->when($buildingId, fn($q) => $q->where('building_id', $buildingId), fn($q) => $q->whereNull('building_id'))
-                ->where('created_at', '>=', now()->subDays(30))
-                ->where(function ($q) use ($phone, $email) {
-                    if ($phone) $q->where('phone', $phone);
-                    if ($email) $q->orWhere('email', $email);
-                })
-                ->with('assignedSales')
-                ->first();
+            $existingLead = $this->findRecentDuplicateLead($buildingId, $unitId, $phone, $email, withSales: true, excludeWon: false, matchUnit: false);
 
             if ($existingLead) {
                 $assignedName = $existingLead->assignedSales?->full_name ?? 'Chưa phân bổ';
@@ -748,5 +736,36 @@ class LeadService
 
             return $tenant;
         });
+    }
+
+    /**
+     * Tìm Lead trùng lặp trong 30 ngày gần nhất theo cùng tòa nhà, cùng mặt bằng và SĐT/Email,
+     * loại trừ các Lead đã chốt thành công (WON) để khách thuê cũ hỏi thuê thêm sàn vẫn tạo Lead NEW mới.
+     */
+    private function findRecentDuplicateLead(
+        ?string $buildingId,
+        ?string $unitId,
+        string $phone,
+        string $email,
+        bool $withSales = false,
+        bool $excludeWon = true,
+        bool $matchUnit = true
+    ): ?Lead {
+        return Lead::query()
+            ->when($buildingId, fn($q) => $q->where('building_id', $buildingId), fn($q) => $q->whereNull('building_id'))
+            ->when($matchUnit && $unitId, fn($q) => $q->where('unit_id', $unitId))
+            ->when($excludeWon, fn($q) => $q->where('status', '!=', LeadStatus::WON->value))
+            ->where('created_at', '>=', now()->subDays(30))
+            ->where(function ($q) use ($phone, $email) {
+                if ($phone !== '' && $email !== '') {
+                    $q->where('phone', $phone)->orWhere('email', $email);
+                } elseif ($phone !== '') {
+                    $q->where('phone', $phone);
+                } elseif ($email !== '') {
+                    $q->where('email', $email);
+                }
+            })
+            ->when($withSales, fn($q) => $q->with('assignedSales'))
+            ->first();
     }
 }

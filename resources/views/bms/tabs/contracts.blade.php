@@ -42,6 +42,7 @@
             <option value="RESERVED">Giữ chỗ (RESERVED)</option>
             <option value="ACTIVE">Hiệu lực (ACTIVE)</option>
             <option value="EXPIRING_SOON">Sắp hết hạn (EXPIRING_SOON)</option>
+            <option value="EXPIRED">Đã hết hạn (EXPIRED)</option>
             <option value="TERMINATED">Đã thanh lý (TERMINATED)</option>
           </select>
         </div>

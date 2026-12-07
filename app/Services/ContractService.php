@@ -821,31 +821,28 @@ class ContractService
 
     /**
      * Thanh lý hợp đồng & Phân định tiền cọc (Terminate).
-     * Phân quyền: Admin hoặc Property Manager phụ trách tòa nhà.
+     * Phân quyền: Chỉ Property Manager phụ trách tòa nhà.
      */
     public function terminateContract(Contract $contract, array $data, mixed $user): Contract
     {
+        if (!($user instanceof PropertyManager)) {
+            throw new BusinessException('Chỉ Ban quản lý tòa nhà (PM) phụ trách mới có quyền thực hiện thanh lý hợp đồng.', 403);
+        }
+
+        $this->ensurePmAssignedToBuilding($user, $contract->building_id);
+
         // Idempotency Guard: Nếu hợp đồng đã thanh lý trước đó (do request retry hoặc duplicate submit)
         if ($contract->status === ContractStatus::TERMINATED) {
-            if ($user instanceof PropertyManager) {
-                $this->ensurePmAssignedToBuilding($user, $contract->building_id);
-            }
             return $contract->fresh(['contractUnits.unit', 'building', 'tenant']);
         }
 
-        if (!in_array($contract->status, [ContractStatus::ACTIVE, ContractStatus::EXPIRING_SOON])) {
-            throw new BusinessException('Chỉ có thể thanh lý hợp đồng đang có hiệu lực hoặc sắp hết hạn.', 422);
+        if (!in_array($contract->status, [ContractStatus::ACTIVE, ContractStatus::EXPIRING_SOON, ContractStatus::EXPIRED])) {
+            throw new BusinessException('Chỉ có thể thanh lý hợp đồng đang hiệu lực, sắp hết hạn hoặc đã hết hạn chờ quyết toán.', 422);
         }
 
-        if ($user instanceof PropertyManager) {
-            $this->ensurePmAssignedToBuilding($user, $contract->building_id);
-        } elseif ($user instanceof \App\Models\Accountant) {
-            $this->ensureAccountantAssignedToBuilding($user, $contract->building_id);
-            if (in_array($contract->status, [ContractStatus::DRAFT, ContractStatus::RESERVED], true)) {
-                throw new BusinessException('Bộ phận Kế toán không có quyền xem hợp đồng dự thảo hoặc giữ chỗ chưa ký duyệt.', 403);
-            }
-        } elseif ($user instanceof \App\Models\Sale) {
-            $this->ensureSaleAssignedToContract($user, $contract);
+        $terminatedAt = $data['terminated_at'] ?? now()->toDateString();
+        if ($contract->start_date && $terminatedAt < $contract->start_date->toDateString()) {
+            throw new BusinessException('Ngày thanh lý không được nhỏ hơn ngày bắt đầu hiệu lực của hợp đồng.', 422);
         }
 
         $refund = (float) $data['refund_deposit_amount'];
@@ -856,33 +853,33 @@ class ContractService
             throw new BusinessException(sprintf('Tổng tiền cọc hoàn lại (%s) và tiền phạt vi phạm (%s) không được vượt quá số tiền cọc ban đầu (%s).', number_format($refund), number_format($penalty), number_format($deposit)), 422);
         }
 
+        $releaseStatus = ($data['release_unit_status'] ?? 'AVAILABLE') === 'MAINTENANCE'
+            ? UnitStatus::MAINTENANCE
+            : UnitStatus::AVAILABLE;
+
         $oldStatus = $contract->status instanceof \BackedEnum ? $contract->status->value : (string) $contract->status;
 
-        $terminatedContract = DB::transaction(function () use ($contract, $data, $user, $refund, $penalty) {
+        $terminatedContract = DB::transaction(function () use ($contract, $data, $user, $terminatedAt, $refund, $penalty, $releaseStatus) {
             $updateData = [
                 'status' => ContractStatus::TERMINATED,
-                'terminated_at' => $data['terminated_at'] ?? now()->toDateString(),
+                'terminated_at' => $terminatedAt,
                 'termination_note' => $data['termination_note'],
                 'refund_deposit_amount' => $refund,
                 'penalty_deposit_amount' => $penalty,
+                'terminated_by_pm_id' => $user->id,
+                'terminated_by_admin_id' => null,
             ];
-
-            if ($user instanceof Admin) {
-                $updateData['terminated_by_admin_id'] = $user->id;
-                $updateData['terminated_by_pm_id'] = null;
-            } elseif ($user instanceof PropertyManager) {
-                $updateData['terminated_by_pm_id'] = $user->id;
-                $updateData['terminated_by_admin_id'] = null;
-            }
 
             $contract->update($updateData);
 
-            // Tự động giải phóng toàn bộ các mặt bằng trong hợp đồng về AVAILABLE
+            // Tự động giải phóng toàn bộ các mặt bằng trong hợp đồng về AVAILABLE hoặc MAINTENANCE
             $unitIds = $contract->contractUnits()->pluck('unit_id')->toArray();
-            Unit::whereIn('id', $unitIds)->update([
-                'status' => UnitStatus::AVAILABLE,
-                'last_status_changed_at' => now(),
-            ]);
+            if (!empty($unitIds)) {
+                Unit::whereIn('id', $unitIds)->update([
+                    'status' => $releaseStatus,
+                    'last_status_changed_at' => now(),
+                ]);
+            }
 
             return $contract->fresh(['contractUnits.unit', 'building', 'tenant']);
         });
@@ -900,6 +897,42 @@ class ContractService
         }
 
         return $terminatedContract;
+    }
+
+    /**
+     * Lập và lưu Biên bản bàn giao mặt bằng (Handover Minutes).
+     * Phân quyền: Chỉ Property Manager phụ trách tòa nhà.
+     */
+    public function recordHandover(Contract $contract, array $data, ?UploadedFile $file, mixed $user): Contract
+    {
+        if (!($user instanceof PropertyManager)) {
+            throw new BusinessException('Chỉ Ban quản lý tòa nhà (PM) phụ trách mới có quyền lập biên bản bàn giao mặt bằng.', 403);
+        }
+
+        $this->ensurePmAssignedToBuilding($user, $contract->building_id);
+
+        if (!in_array($contract->status, [ContractStatus::ACTIVE, ContractStatus::EXPIRING_SOON, ContractStatus::EXPIRED, ContractStatus::TERMINATED])) {
+            throw new BusinessException('Chỉ có thể lập biên bản bàn giao cho hợp đồng đã kích hoạt hoặc đã kết thúc.', 422);
+        }
+
+        if ($file instanceof UploadedFile) {
+            $this->uploadContractFiles($contract, $file, 'HANDOVER_MINUTES');
+        }
+
+        $handoverSummary = sprintf(
+            '[BÀN GIAO %s | %s] %s',
+            $data['handover_date'],
+            $data['handover_condition'],
+            trim((string) ($data['handover_notes'] ?? 'Đã kiểm tra và bàn giao hiện trạng mặt bằng.'))
+        );
+
+        $existingNote = trim((string) ($contract->termination_note ?? ''));
+        $newNote = $existingNote !== '' ? ($existingNote . "\n" . $handoverSummary) : $handoverSummary;
+        $contract->update([
+            'termination_note' => Str::limit($newNote, 500, ''),
+        ]);
+
+        return $contract->fresh(['contractUnits.unit', 'images', 'building', 'tenant']);
     }
 
     /**
@@ -935,9 +968,11 @@ class ContractService
                 'document_type' => $documentType,
             ]);
 
-            // Nếu là bản scan hợp đồng chính và hợp đồng chưa có path chính, cập nhật luôn
+            // Nếu là bản scan hợp đồng chính hoặc biên bản bàn giao, cập nhật đường dẫn trên hợp đồng
             if ($documentType === 'SIGNED_CONTRACT_SCAN' && empty($contract->contract_pdf_private_path)) {
                 $contract->update(['contract_pdf_private_path' => $path]);
+            } elseif ($documentType === 'HANDOVER_MINUTES') {
+                $contract->update(['handover_minutes_private_path' => $path]);
             }
 
             $uploadedRecords[] = $imageRecord;

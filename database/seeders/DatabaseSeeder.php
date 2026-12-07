@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             BuildingAndUnitSeeder::class,
             OperationalBusinessSeeder::class,
             DemoAccountsSeeder::class,
+            PrepareDemoWorkflowSeeder::class,
         ]);
     }
 }

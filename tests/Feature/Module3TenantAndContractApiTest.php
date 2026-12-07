@@ -548,8 +548,19 @@ class Module3TenantAndContractApiTest extends TestCase
         ]);
         $this->unitA->update(['status' => UnitStatus::LEASED]);
 
+        // 8.0. Admin không có quyền thanh lý hợp đồng (chỉ PM phụ trách tòa nhà) -> 403
+        \Illuminate\Support\Facades\Auth::forgetGuards();
+        $adminDeniedResponse = $this->withHeader('Authorization', "Bearer {$this->adminToken}")
+            ->postJson("/api/v1/admin/contracts/{$contract->id}/terminate", [
+                'refund_deposit_amount' => 100000000,
+                'penalty_deposit_amount' => 0,
+                'termination_note' => 'Admin thử thanh lý',
+            ]);
+        $adminDeniedResponse->assertStatus(403);
+
         // 8.1. Cố tình nhập hoàn cọc + phạt vượt quá số tiền cọc -> BỊ CHẶN HTTP 422
-        $invalidDepositResponse = $this->withHeader('Authorization', "Bearer {$this->adminToken}")
+        \Illuminate\Support\Facades\Auth::forgetGuards();
+        $invalidDepositResponse = $this->withHeader('Authorization', "Bearer {$this->pmToken}")
             ->postJson("/api/v1/admin/contracts/{$contract->id}/terminate", [
                 'refund_deposit_amount' => 80000000,
                 'penalty_deposit_amount' => 40000000, // 80 + 40 = 120tr > 100tr
@@ -557,8 +568,8 @@ class Module3TenantAndContractApiTest extends TestCase
             ]);
         $invalidDepositResponse->assertStatus(422);
 
-        // 8.2. Nhập đúng phân định cọc -> THÀNH CÔNG
-        $validResponse = $this->withHeader('Authorization', "Bearer {$this->adminToken}")
+        // 8.2. PM nhập đúng phân định cọc -> THÀNH CÔNG
+        $validResponse = $this->withHeader('Authorization', "Bearer {$this->pmToken}")
             ->postJson("/api/v1/admin/contracts/{$contract->id}/terminate", [
                 'refund_deposit_amount' => 70000000,
                 'penalty_deposit_amount' => 30000000,

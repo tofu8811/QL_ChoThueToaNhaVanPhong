@@ -343,12 +343,25 @@
           <div id="terminate-deposit-held" style="font-weight:700;color:#16a34a;padding-top:6px;">$0</div>
         </div>
       </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div class="form-field">
+          <label style="font-size:12px;font-weight:600;color:#334155;">Số Tiền Cọc Hoàn Trả Khách Hàng (VNĐ) <span style="color:#ef4444;">*</span></label>
+          <input type="number" step="1000" min="0" id="terminate-refund-amount" class="filament-input-sm" placeholder="VD: 15000000">
+        </div>
+        <div class="form-field">
+          <label style="font-size:12px;font-weight:600;color:#334155;">Tiền Khấu Trừ Hư Hỏng / Vi Phạm (nếu có)</label>
+          <input type="number" step="1000" min="0" value="0" id="terminate-penalty-amount" class="filament-input-sm" oninput="recalcTerminateRefundAmount()" placeholder="0">
+        </div>
+      </div>
       <div class="form-field" style="margin-bottom:12px;">
-        <label style="font-size:12px;font-weight:600;color:#334155;">Số Tiền Cọc Hoàn Trả Khách Hàng ($)</label>
-        <input type="number" step="0.01" id="terminate-refund-amount" class="filament-input-sm" placeholder="VD: 15000">
+        <label style="font-size:12px;font-weight:600;color:#334155;">Trạng Thái Mặt Bằng Sau Khi Trả Phòng</label>
+        <select id="terminate-release-status" class="filament-input-sm">
+          <option value="AVAILABLE">Trống - Sẵn sàng cho thuê (AVAILABLE)</option>
+          <option value="MAINTENANCE">Đang bảo trì / Sửa chữa (MAINTENANCE)</option>
+        </select>
       </div>
       <div class="form-field" style="margin-bottom:16px;">
-        <label style="font-size:12px;font-weight:600;color:#334155;">Lý Do Thanh Lý & Hiện Trạng Bàn Giao</label>
+        <label style="font-size:12px;font-weight:600;color:#334155;">Lý Do Thanh Lý &amp; Hiện Trạng Bàn Giao <span style="color:#ef4444;">*</span></label>
         <textarea id="terminate-reason" rows="3" class="filament-input-sm" style="width:100%;resize:vertical;box-sizing:border-box;" placeholder="Khách hết hạn hợp đồng không gia hạn, đã nghiệm thu hoàn trả hiện trạng..."></textarea>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
@@ -387,6 +400,7 @@
       <button type="button" onclick="closeModal('modal-contract-handover')" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;">&times;</button>
     </div>
     <form onsubmit="handleSaveHandover(event)" style="padding:20px;">
+      <input type="hidden" id="handover-contract-id">
       <div style="margin-bottom:12px;">
         <label style="font-size:12px;font-weight:700;color:#334155;display:block;margin-bottom:4px;">HỢP ĐỒNG THUÊ</label>
         <input type="text" id="handover-contract-code" class="filament-input" readonly style="width:100%;background:#f1f5f9;font-weight:700;">
@@ -411,7 +425,7 @@
       </div>
       <div style="margin-bottom:16px;">
         <label style="font-size:12px;font-weight:700;color:#334155;display:block;margin-bottom:4px;">TẢI LÊN BẢN QUÉT BIÊN BẢN KÝ TAY (.PDF / .JPG)</label>
-        <input type="file" accept=".pdf,image/*" class="filament-input" style="width:100%;">
+        <input type="file" id="handover-file-input" accept=".pdf,image/*" class="filament-input" style="width:100%;">
       </div>
       <div style="display:flex;justify-content:flex-end;gap:10px;">
         <button type="button" class="btn-mo-outline" onclick="closeModal('modal-contract-handover')">Hủy</button>

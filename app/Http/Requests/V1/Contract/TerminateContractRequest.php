@@ -16,6 +16,7 @@ class TerminateContractRequest extends BaseApiRequest
             'refund_deposit_amount' => ['required', 'numeric', 'min:0'],
             'penalty_deposit_amount' => ['required', 'numeric', 'min:0'],
             'terminated_at' => ['nullable', 'date'],
+            'release_unit_status' => ['nullable', 'string', 'in:AVAILABLE,MAINTENANCE'],
         ];
     }
 

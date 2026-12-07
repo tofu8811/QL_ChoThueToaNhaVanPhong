@@ -7,10 +7,53 @@
    1. BAN QUẢN LÝ TÒA NHÀ (BUILDING MANAGEMENT - BQL)
    ========================================================================== */
 
-function handleSaveHandover(e) {
+async function handleSaveHandover(e) {
   if (e) e.preventDefault();
-  moNotify.fromAlert('Đã cập nhật Biên bản bàn giao mặt bằng và hiện trạng kỹ thuật thành công!\nMặt bằng chính thức chuyển sang trạng thái "Đang thuê" theo hợp đồng.');
-  closeModal('modal-contract-handover');
+  const contractId = document.getElementById('handover-contract-id')?.value;
+  if (!contractId) {
+    moToast('Không xác định được hợp đồng cần bàn giao.', 'warning');
+    return;
+  }
+
+  const handoverDate = document.getElementById('handover-actual-date')?.value;
+  const handoverCondition = document.getElementById('handover-standard')?.value || 'BASIC';
+  const handoverNotes = document.getElementById('handover-notes')?.value?.trim() || '';
+  const fileInput = document.getElementById('handover-file-input');
+
+  const formData = new FormData();
+  formData.append('handover_date', handoverDate || '');
+  formData.append('handover_condition', handoverCondition);
+  formData.append('handover_notes', handoverNotes);
+  if (fileInput && fileInput.files && fileInput.files[0]) {
+    formData.append('file', fileInput.files[0]);
+  }
+
+  const headers = typeof getAuthHeaders === 'function' ? { ...getAuthHeaders() } : {};
+  delete headers['Content-Type'];
+
+  try {
+    const res = await fetch(`/api/v1/admin/contracts/${contractId}/handover`, {
+      method: 'POST',
+      headers,
+      body: formData,
+    });
+    const json = await res.json();
+    if (res.ok) {
+      if (typeof moToast === 'function') {
+        moToast('Đã lưu Biên bản bàn giao mặt bằng thành công!', 'success');
+      }
+      closeModal('modal-contract-handover');
+      if (typeof loadContractsList === 'function') loadContractsList();
+    } else {
+      if (typeof moToast === 'function') {
+        moToast('Lỗi lưu bàn giao: ' + (json.message || 'Không thể lưu biên bản'), 'error');
+      }
+    }
+  } catch (err) {
+    if (typeof moToast === 'function') {
+      moToast('Lỗi kết nối khi lưu biên bản bàn giao: ' + (err.message || 'Lỗi mạng'), 'error');
+    }
+  }
 }
 
 // Nhập chỉ số điện, nước, gửi xe

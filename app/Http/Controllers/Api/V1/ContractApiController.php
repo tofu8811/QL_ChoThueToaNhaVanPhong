@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Requests\V1\Contract\AttachContractUnitRequest;
+use App\Http\Requests\V1\Contract\HandoverContractRequest;
 use App\Http\Requests\V1\Contract\RenewContractRequest;
 use App\Http\Requests\V1\Contract\ReserveContractRequest;
 use App\Http\Requests\V1\Contract\StoreContractRequest;
@@ -256,10 +257,27 @@ class ContractApiController extends BaseApiController
     public function terminate(TerminateContractRequest $request, string $id): JsonResponse
     {
         $contract = Contract::findOrFail($id);
-        $user = auth('sanctum')->user() ?? $request->user() ?? auth()->user();
+        $user = $request->user() ?? auth('sanctum')->user() ?? auth()->user();
         $terminatedContract = $this->contractService->terminateContract($contract, $request->validated(), $user);
 
         return $this->successResponse($terminatedContract, 'Thanh lý hợp đồng và nghiệm thu trả phòng thành công.');
+    }
+
+    /**
+     * Lập và lưu Biên bản bàn giao mặt bằng (Handover Minutes).
+     */
+    public function handover(HandoverContractRequest $request, string $id): JsonResponse
+    {
+        $contract = Contract::findOrFail($id);
+        $user = $request->user() ?? auth('sanctum')->user() ?? auth()->user();
+        $updatedContract = $this->contractService->recordHandover(
+            $contract,
+            $request->validated(),
+            $request->file('file'),
+            $user
+        );
+
+        return $this->successResponse($updatedContract, 'Lưu biên bản bàn giao mặt bằng thành công.');
     }
 
     /**

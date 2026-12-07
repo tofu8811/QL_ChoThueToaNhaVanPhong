@@ -235,6 +235,11 @@
                 <button class="btn-mo-outline" style="padding:4px 8px;font-size:12px;color:#0284c7;border-color:#bae6fd;margin-left:4px;" onclick="openRenewContractModal('${c.id}', '${escapeHtml(contractCode)}', '${c.end_date}')" title="Gia hạn hợp đồng">
                   <i class="fa-solid fa-calendar-plus"></i> Gia hạn
                 </button>
+              ` : ''}
+              ${(!isContractSalesRole() && !isContractAccountantRole() && (c.status === 'ACTIVE' || c.status === 'EXPIRING_SOON' || c.status === 'EXPIRED')) ? `
+                <button class="btn-mo-outline" style="padding:4px 8px;font-size:12px;color:#0f766e;border-color:#99f6e4;margin-left:4px;" onclick="openContractHandoverModal('${c.id}', '${escapeHtml(contractCode)}')" title="Lập biên bản bàn giao mặt bằng">
+                  <i class="fa-solid fa-clipboard-check"></i> Bàn giao
+                </button>
                 <button class="btn-mo-outline" style="padding:4px 8px;font-size:12px;color:#dc2626;border-color:#fecaca;margin-left:4px;" onclick="openTerminateContractModal('${c.id}', '${escapeHtml(contractCode)}', ${c.deposit_amount || 0})" title="Thanh lý hợp đồng">
                   <i class="fa-solid fa-file-circle-xmark"></i> Thanh lý
                 </button>
@@ -1707,19 +1712,55 @@
 
     // 10. Thanh lý hợp đồng & Trả phòng: POST /api/v1/admin/contracts/{id}/terminate
     let currentTerminateContractId = null;
+    let currentTerminateDepositHeld = 0;
+
+    function openContractHandoverModal(contractId, code) {
+      if (isContractSalesRole()) {
+        showMoToast('warning', 'Từ chối quyền hạn', 'Chuyên viên Sales không có thẩm quyền lập biên bản bàn giao.');
+        return;
+      }
+      const modal = document.getElementById('modal-contract-handover');
+      if (!modal) return;
+      const idEl = document.getElementById('handover-contract-id');
+      if (idEl) idEl.value = contractId;
+      const codeEl = document.getElementById('handover-contract-code');
+      if (codeEl) codeEl.value = code;
+      const dateEl = document.getElementById('handover-actual-date');
+      if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
+      const fileEl = document.getElementById('handover-file-input');
+      if (fileEl) fileEl.value = '';
+      modal.style.display = 'flex';
+    }
+
+    function recalcTerminateRefundAmount() {
+      const penaltyEl = document.getElementById('terminate-penalty-amount');
+      const refundEl = document.getElementById('terminate-refund-amount');
+      if (!penaltyEl || !refundEl) return;
+      const penalty = Math.max(0, parseFloat(penaltyEl.value) || 0);
+      refundEl.value = Math.max(0, currentTerminateDepositHeld - penalty);
+    }
+
     function openTerminateContractModal(contractId, code, depositAmount) {
       if (isContractSalesRole()) {
         showMoToast('warning', 'Từ chối quyền hạn', 'Chuyên viên Sales không có thẩm quyền thanh lý hợp đồng.');
         return;
       }
       currentTerminateContractId = contractId;
+      currentTerminateDepositHeld = Number(depositAmount) || 0;
       const modal = document.getElementById('modal-terminate-contract');
       if (!modal) return;
       const termCodeEl = document.getElementById('terminate-contract-code');
       if (termCodeEl) termCodeEl.innerText = code;
       const termDepositEl = document.getElementById('terminate-deposit-held');
-      if (termDepositEl) termDepositEl.innerText = `$${depositAmount.toLocaleString()}`;
-      document.getElementById('terminate-refund-amount').value = depositAmount;
+      if (termDepositEl) termDepositEl.innerText = `${currentTerminateDepositHeld.toLocaleString('vi-VN')} đ`;
+      const dateEl = document.getElementById('terminate-date');
+      if (dateEl) dateEl.value = new Date().toISOString().slice(0, 10);
+      const penaltyEl = document.getElementById('terminate-penalty-amount');
+      if (penaltyEl) penaltyEl.value = 0;
+      const refundEl = document.getElementById('terminate-refund-amount');
+      if (refundEl) refundEl.value = currentTerminateDepositHeld;
+      const releaseEl = document.getElementById('terminate-release-status');
+      if (releaseEl) releaseEl.value = 'AVAILABLE';
       modal.style.display = 'flex';
     }
 
@@ -1727,16 +1768,23 @@
       const modal = document.getElementById('modal-terminate-contract');
       if (modal) modal.style.display = 'none';
       currentTerminateContractId = null;
+      currentTerminateDepositHeld = 0;
     }
 
     async function submitTerminateContract() {
       if (!currentTerminateContractId) return;
-      const terminationDate = document.getElementById('terminate-date').value;
-      const refund = parseFloat(document.getElementById('terminate-refund-amount').value) || 0;
-      const reason = document.getElementById('terminate-reason').value.trim();
+      const terminationDate = document.getElementById('terminate-date')?.value;
+      const refund = parseFloat(document.getElementById('terminate-refund-amount')?.value) || 0;
+      const penalty = parseFloat(document.getElementById('terminate-penalty-amount')?.value) || 0;
+      const reason = document.getElementById('terminate-reason')?.value?.trim() || '';
+      const releaseStatus = document.getElementById('terminate-release-status')?.value || 'AVAILABLE';
 
       if (!terminationDate) {
         moToast('Vui lòng chọn ngày thanh lý hợp đồng.', 'warning');
+        return;
+      }
+      if (!reason) {
+        moToast('Vui lòng nhập lý do thanh lý và hiện trạng bàn giao.', 'warning');
         return;
       }
 
@@ -1746,15 +1794,17 @@
             method: 'POST',
             headers: getAuthHeaders(),
             body: JSON.stringify({
-              termination_date: terminationDate,
+              terminated_at: terminationDate,
               refund_deposit_amount: refund,
-              termination_reason: reason || null
+              penalty_deposit_amount: penalty,
+              termination_note: reason,
+              release_unit_status: releaseStatus
             })
           });
 
           const json = await res.json();
           if (res.ok) {
-            moToast('Thanh lý hợp đồng thành công! Mặt bằng đã được giải phóng sang trạng thái bảo trì/trống.', 'success');
+            moToast('Thanh lý hợp đồng thành công! Mặt bằng đã được giải phóng.', 'success');
             closeTerminateContractModal();
             loadContractsList();
           } else {

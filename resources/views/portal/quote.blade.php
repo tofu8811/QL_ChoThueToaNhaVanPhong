@@ -34,11 +34,11 @@
     @include('components.header')
 
     <main class="page-section active">
-      <div class="container" style="padding-top: 35px; padding-bottom: 60px;">
+      <div class="container portal-page-container">
         <!-- Breadcrumb chuẩn SEO -->
         <div class="mo-breadcrumbs">
           <a href="{{ route('home') }}">Trang chủ</a>
-          <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
+          <i class="fa-solid fa-chevron-right mo-breadcrumb-sep"></i>
           <span>Đăng ký nhận báo giá văn phòng</span>
         </div>
 

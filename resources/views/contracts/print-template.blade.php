@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <link rel="stylesheet" href="{{ asset('css/contracts-print.css') }}">
+    @vite('resources/css/print.css')
 </head>
 <body>
 
@@ -43,9 +44,9 @@
             </div>
             <div class="contract-number">Số: <strong>{{ $contract->contract_number }}</strong>
                 @if($is_booking ?? false)
-                    <span style="font-size:10pt;font-weight:normal;color:#b45309;margin-left:8px;">[ĐẶT CỌC GIỮ CHỖ]</span>
+                    <span class="contract-status-tag contract-status-tag--booking">[ĐẶT CỌC GIỮ CHỖ]</span>
                 @elseif(($contract->status?->value ?? $contract->status) === 'DRAFT')
-                    <span style="font-size:10pt;font-weight:normal;color:#0284c7;margin-left:8px;">[DỰ THẢO TRÌNH DUYỆT]</span>
+                    <span class="contract-status-tag contract-status-tag--draft">[DỰ THẢO TRÌNH DUYỆT]</span>
                 @endif
             </div>
         </div>
@@ -75,7 +76,7 @@
             <div class="party-row"><strong>Số điện thoại:</strong> {{ $party_b['phone'] }} &nbsp;&nbsp;&nbsp;&nbsp; <strong>Email nhận hóa đơn:</strong> {{ $party_b['email'] }}</div>
         </div>
 
-        <div class="clause-p-no-indent" style="margin-bottom: 14px;">
+        <div class="clause-p-no-indent clause-p-no-indent--spaced">
             Sau khi thỏa thuận trên tinh thần tự nguyện, bình đẳng và cùng có lợi, hai Bên thống nhất ký kết Hợp đồng thuê văn phòng (sau đây gọi tắt là "Hợp đồng") với các điều khoản và điều kiện cụ thể sau đây:
         </div>
 
@@ -91,12 +92,12 @@
         <table class="contract-table">
             <thead>
                 <tr>
-                    <th style="width: 8%;">STT</th>
-                    <th style="width: 20%;">Mã Mặt Bằng</th>
-                    <th style="width: 14%;">Vị Trí Tầng</th>
-                    <th style="width: 18%;">Diện Tích (m²)</th>
-                    <th style="width: 20%;">Đơn Giá Thuê (VNĐ/m²)</th>
-                    <th style="width: 20%;">Phí Quản Lý DV (VNĐ/m²)</th>
+                    <th class="contract-col-stt">STT</th>
+                    <th class="contract-col-code">Mã Mặt Bằng</th>
+                    <th class="contract-col-floor">Vị Trí Tầng</th>
+                    <th class="contract-col-area">Diện Tích (m²)</th>
+                    <th class="contract-col-price">Đơn Giá Thuê (VNĐ/m²)</th>
+                    <th class="contract-col-service">Phí Quản Lý DV (VNĐ/m²)</th>
                 </tr>
             </thead>
             <tbody>
@@ -110,10 +111,10 @@
                         <td class="text-right">{{ number_format($cu->agreed_service_fee_per_sqm, 0, ',', '.') }}</td>
                     </tr>
                 @endforeach
-                <tr style="background:#f8fafc;">
+                <tr class="contract-table-total-row">
                     <td colspan="3" class="font-bold text-center">TỔNG CỘNG DIỆN TÍCH THUÊ</td>
                     <td class="font-bold text-right">{{ number_format($contract->total_leased_area_sqm, 2) }} m²</td>
-                    <td colspan="2" class="text-center font-bold" style="font-size:11pt;color:#334155;">Đã chốt thỏa thuận</td>
+                    <td colspan="2" class="text-center font-bold contract-table-total-note">Đã chốt thỏa thuận</td>
                 </tr>
             </tbody>
         </table>
@@ -170,7 +171,7 @@
         <!-- ĐIỀU 4 -->
         <div class="section-title">ĐIỀU 4: TIỀN ĐẶT CỌC & GIỮ CHỖ MẶT BẰNG</div>
         @if(($is_booking ?? false) && ($booking_deposit_amount ?? 0) > 0)
-        <div class="clause-p" style="background:#fffbeb;border:1px solid #fef3c7;padding:10px 14px;border-radius:4px;margin-bottom:10px;">
+        <div class="clause-p contract-booking-callout">
             <strong>4.1. Tiền đặt cọc giữ chỗ tạm thời (Booking Deposit):</strong> 
             Bên B đã nộp số tiền đặt cọc giữ chỗ là: <strong>{{ number_format($booking_deposit_amount, 0, ',', '.') }} VNĐ</strong> 
             <br>

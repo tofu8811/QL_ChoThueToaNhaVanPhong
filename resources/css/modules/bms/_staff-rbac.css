@@ -2,10 +2,6 @@
    BMS MODULE: STAFF & RBAC (QUẢN TRỊ NHÂN SỰ & PHÂN QUYỀN)
    ========================================================================== */
 
-.bms-staff-card {
-  margin-bottom: 20px;
-}
-
 .bms-staff-card--lg {
   margin-bottom: 24px;
 }
@@ -28,12 +24,6 @@
   gap: 10px;
 }
 
-.bms-staff-subtitle {
-  font-size: 13.5px;
-  color: var(--color-slate-500);
-  margin: 0;
-}
-
 .bms-staff-refresh-btn {
   font-size: 13px;
   padding: 7px 14px;
@@ -41,16 +31,6 @@
 
 .bms-staff-subtab-bar {
   margin-top: 18px;
-}
-
-.bms-staff-subtab-icon--red { color: var(--color-red-500); }
-.bms-staff-subtab-icon--blue { color: var(--color-blue-500); }
-.bms-staff-subtab-icon--amber { color: var(--color-amber); }
-.bms-staff-subtab-icon--emerald { color: var(--color-emerald); }
-.bms-staff-subtab-icon--indigo { color: #6366f1; }
-
-.bms-staff-badge-icon {
-  font-size: 11px;
 }
 
 .bms-staff-toolbar {
@@ -162,26 +142,6 @@
   font-size: 12px;
 }
 
-.bms-staff-actions-td {
-  text-align: right;
-  white-space: nowrap;
-}
-
-.bms-staff-act-btn {
-  padding: 4px 8px;
-  font-size: 12px;
-}
-
-.bms-staff-act-btn--warn {
-  color: var(--color-amber-600);
-  border-color: var(--color-amber-200);
-}
-
-.bms-staff-act-btn--danger {
-  color: var(--color-danger);
-  border-color: var(--color-red-300);
-}
-
 .bms-staff-empty-td {
   text-align: center;
   padding: 25px;
@@ -195,23 +155,9 @@
   align-items: center;
 }
 
-.bms-staff-page-info {
-  font-size: 12px;
-  color: var(--color-slate-500);
-}
-
 .bms-staff-page-btns {
   display: flex;
   gap: 6px;
-}
-
-.bms-staff-page-btn {
-  padding: 4px 10px;
-  font-size: 12px;
-}
-
-.bms-staff-nowrap {
-  white-space: nowrap;
 }
 
 .bms-staff-code-pill {
@@ -240,11 +186,6 @@
 .bms-staff-email-link {
   font-size: 12.5px;
   color: var(--color-primary);
-}
-
-.bms-staff-phone-sub {
-  font-size: 11.5px;
-  color: var(--color-slate-500);
 }
 
 .bms-staff-bld-list {
@@ -296,15 +237,6 @@
   font-weight: 600;
 }
 
-.bms-staff-leads-val {
-  font-weight: 700;
-  color: var(--color-slate-900);
-}
-
-.bms-staff-leads-max {
-  color: var(--color-slate-500);
-}
-
 .bms-staff-commission {
   color: var(--color-orange);
   font-weight: 700;
@@ -331,11 +263,6 @@
   font-weight: 700;
   padding: 2px 8px;
   border-radius: var(--radius-full);
-}
-
-.bms-staff-adjust-no {
-  color: var(--color-slate-400);
-  font-size: 11.5px;
 }
 
 /* Assignments subpanel */
@@ -392,11 +319,6 @@
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin-bottom: 4px;
-}
-
-.bms-staff-assign-picker {
-  position: relative;
-  width: 100%;
 }
 
 .bms-staff-assign-trigger {
@@ -481,11 +403,6 @@
   padding: 6px;
 }
 
-.bms-staff-assign-reload-wrap {
-  display: flex;
-  gap: 10px;
-}
-
 .bms-staff-assign-reload-btn {
   height: 42px;
   padding: 0 16px;
@@ -503,11 +420,6 @@
   color: var(--color-slate-700);
 }
 
-.bms-staff-assign-info-name {
-  font-weight: 700;
-  color: var(--color-slate-900);
-}
-
 .bms-staff-assign-h4 {
   margin: 0 0 4px 0;
   font-size: 16px;
@@ -516,10 +428,6 @@
   align-items: center;
   gap: 8px;
 }
-
-.bms-staff-assign-h4--sales { color: var(--color-blue-900); }
-.bms-staff-assign-h4--pm { color: var(--color-amber-800); }
-.bms-staff-assign-h4--acc { color: var(--color-emerald-800); }
 
 .bms-staff-assign-p {
   margin: 0;
@@ -530,14 +438,4 @@
 .bms-staff-assign-btn {
   font-size: 12.5px;
   padding: 7px 14px;
-}
-
-.bms-staff-assign-btn--pm {
-  background: var(--color-amber-600);
-  border-color: var(--color-amber-600);
-}
-
-.bms-staff-assign-btn--acc {
-  background: var(--color-emerald-dark);
-  border-color: var(--color-emerald-dark);
 }

@@ -12,6 +12,8 @@
 
     --color-orange: #ea580c;
     --color-orange-light: #f97316;
+    --color-orange-700: #c2410c;
+    --color-orange-100: #ffedd5;
     --color-amber: #f59e0b;
     --color-amber-800: #92400e;
     --color-amber-700: #b45309;
@@ -26,6 +28,7 @@
     --color-emerald-text: #047857;
     --color-emerald-800: #065f46;
     --color-emerald-200: #a7f3d0;
+    --color-emerald-100: #d1fae5;
     --color-emerald-soft: #ecfdf5;
 
     --color-green-800: #166534;
@@ -47,6 +50,8 @@
     --color-sky-dark: #0284c7;
     --color-sky-200: #bae6fd;
     --color-violet: #8b5cf6;
+    --color-violet-700: #6d28d9;
+    --color-violet-100: #ede9fe;
     --color-purple-700: #7e22ce;
     --color-indigo: #6366f1;
 

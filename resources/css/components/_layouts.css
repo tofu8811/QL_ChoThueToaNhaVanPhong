@@ -1,4 +1,4 @@
-/* Layout base & shell resets */
+﻿/* Layout base & shell resets */
 body.layout-body-reset {
     margin: 0 !important;
     padding: 0 !important;
@@ -12,10 +12,6 @@ body.layout-body-admin {
 body.layout-body-tenant {
     background: var(--color-slate-50);
     color: var(--color-slate-800);
-}
-
-.bms-admin-wrapper {
-    display: block;
 }
 
 .bms-filament-body {
@@ -61,12 +57,6 @@ body.layout-body-tenant {
     justify-content: space-between;
     align-items: center;
     height: 64px;
-}
-
-.tenant-header-brand-wrap {
-    display: flex;
-    align-items: center;
-    gap: 12px;
 }
 
 .tenant-header-brand-link {

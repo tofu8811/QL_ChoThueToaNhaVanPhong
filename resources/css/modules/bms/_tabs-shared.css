@@ -18,35 +18,6 @@
     gap: 10px;
 }
 
-.bms-btn-emerald {
-    background: var(--color-emerald-dark);
-}
-
-.bms-card-mt20 {
-    margin-top: 20px;
-}
-
-.bms-card-title-row {
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--color-slate-900);
-    margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.bms-card-sub-row {
-    font-size: 12.5px;
-    color: var(--color-slate-500);
-    margin: 3px 0 0 0;
-}
-
-.bms-sub-text {
-    font-size: 12px;
-    color: var(--color-slate-500);
-}
-
 .bms-empty-cell {
     text-align: center;
     padding: 32px;
@@ -74,10 +45,6 @@
 
 /* KPI Icon & Number Variants */
 .bms-kpi-icon--blue { background: var(--color-primary-soft); color: var(--color-primary); }
-.bms-kpi-icon--emerald { background: var(--color-emerald-soft); color: var(--color-emerald); }
-.bms-kpi-icon--amber { background: var(--color-amber-100); color: var(--color-amber-600); }
-.bms-kpi-icon--danger { background: var(--color-red-50); color: var(--color-red-500); }
-.bms-kpi-icon--purple { background: #f3e8ff; color: var(--color-purple-700); }
 
 .bms-kpi-number--slate { color: var(--color-slate-900); font-size: 26px; }
 .bms-kpi-number--emerald { color: var(--color-emerald); font-size: 26px; }
@@ -86,18 +53,9 @@
 .bms-kpi-number--danger { color: var(--color-red-500); font-size: 26px; }
 .bms-kpi-number--purple { color: var(--color-purple-700); font-size: 26px; }
 
-.bms-kpi-pill--blue { background: var(--color-primary-soft); color: var(--color-primary-dark); }
-.bms-kpi-pill--emerald { background: var(--color-emerald-soft); color: var(--color-emerald-text); }
-.bms-kpi-pill--amber { background: var(--color-amber-100); color: var(--color-amber-700); }
-.bms-kpi-pill--danger { background: var(--color-red-50); color: var(--color-red-700); }
-.bms-kpi-pill--purple { background: #f3e8ff; color: #6d28d9; }
+.bms-kpi-pill--purple { background: #f3e8ff; color: var(--color-violet-700); }
 
 /* Mail Settings */
-.bms-mail-actions {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-}
 
 .bms-mail-toggle-box {
     display: flex;
@@ -167,10 +125,6 @@
     margin-bottom: 26px;
 }
 
-.bms-mail-grid-2--compact {
-    margin-bottom: 20px;
-}
-
 .bms-mail-label {
     display: block;
     font-size: 13px;
@@ -178,12 +132,6 @@
     color: var(--color-slate-700);
     margin-bottom: 6px;
 }
-
-.bms-mail-label--sm {
-    font-size: 12.5px;
-}
-
-.bms-req-danger { color: var(--color-danger); }
 
 .bms-mail-input {
     width: 100%;
@@ -307,18 +255,10 @@
 }
 
 /* Billing Tab & Modals */
-.billing-dn-code {
-    font-family: monospace;
-    color: var(--color-primary-dark);
-}
 
 .billing-dn-total {
     font-size: 14px;
     color: var(--color-orange);
-}
-
-.billing-dn-total--paid {
-    color: var(--color-slate-900);
 }
 
 .billing-unc-btn {
@@ -328,19 +268,10 @@
     font-weight: 700;
 }
 
-.billing-unc-none {
-    color: var(--color-slate-400);
-    font-size: 11.5px;
-}
-
 .billing-reconcile-btn {
     padding: 4px 10px;
     font-size: 12px;
     background: var(--color-emerald-dark);
-}
-
-.mo-modal-dialog--620 {
-    max-width: 620px;
 }
 
 .mo-modal-dialog--560-border {
@@ -361,10 +292,6 @@
     border-radius: var(--radius-md);
     padding: 12px;
     margin-bottom: 12px;
-}
-
-.billing-util-box--last {
-    margin-bottom: 16px;
 }
 
 .billing-util-box-title {
@@ -420,12 +347,6 @@
     justify-content: space-between;
 }
 
-.billing-rec-preview-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
 .billing-rec-preview-icon {
     font-size: 24px;
     color: var(--color-primary);
@@ -454,12 +375,6 @@
     margin-bottom: 6px;
 }
 
-.billing-rec-radios {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
 .billing-rec-radio-item {
     display: flex;
     align-items: center;
@@ -468,30 +383,15 @@
     cursor: pointer;
 }
 
-.badge-filament--purple {
-    background: #f3e8ff;
-    color: var(--color-purple-700);
-}
-
 /* Sales Tab & Pipeline */
-.sales-price-val {
-    color: var(--color-primary);
-}
 
-.sales-view-btn-sm {
-    padding: 4px 10px;
-    font-size: 12px;
-}
-
-.sales-badge--won { background: var(--color-emerald-soft); color: var(--color-emerald-text); }
-.sales-badge--lost { background: var(--color-red-50); color: var(--color-red-700); }
 .sales-badge--neg { background: var(--color-amber-50); color: var(--color-amber-700); }
-.sales-badge--pend { background: var(--color-amber-100); color: var(--color-amber-700); }
+
 .sales-badge--new { background: var(--color-slate-100); color: var(--color-slate-600); }
 
 .sales-pipe--neg { background: #f3e8ff; color: var(--color-purple-700); border: 1px solid #e9d5ff; }
 .sales-pipe--won { background: var(--color-emerald-soft); color: var(--color-emerald-text); border: 1px solid var(--color-emerald-200); }
-.sales-pipe--lost { background: var(--color-red-50); color: var(--color-red-700); border: 1px solid var(--color-red-200); }
+
 .sales-pipe--pend { background: var(--color-amber-100); color: var(--color-amber-700); border: 1px solid var(--color-amber-200); }
 .sales-pipe--new { background: var(--color-primary-soft); color: var(--color-primary); border: 1px solid var(--color-blue-200); }
 
@@ -525,10 +425,6 @@
     min-width: 190px;
 }
 
-.crm-kanban-wrap {
-    margin-top: 10px;
-}
-
 .crm-kanban-grid-scroll {
     overflow-x: auto;
     padding-bottom: 12px;
@@ -555,10 +451,8 @@
 .crm-kanban-col-head--won { border-bottom-color: var(--color-emerald); }
 .crm-kanban-col-head--lost { border-bottom-color: var(--color-red-500); }
 
-.crm-kanban-col-title { font-size: 13px; }
-.crm-kanban-col-title--new { color: var(--color-blue-900); }
 .crm-kanban-col-title--neg { color: #5b21b6; }
-.crm-kanban-col-title--won { color: var(--color-emerald-800); }
+
 .crm-kanban-col-title--lost { color: #991b1b; }
 
 .crm-kanban-list {
@@ -592,10 +486,6 @@
     margin-bottom: 20px;
 }
 
-.sales-quote-table-head-row {
-    background: var(--color-slate-50);
-}
-
 .sales-quote-col-item { width: 35%; }
 .sales-quote-col-formula { width: 40%; }
 .sales-quote-col-total { text-align: right; width: 25%; }
@@ -615,10 +505,6 @@
     background: var(--color-green-50);
 }
 
-.sales-quote-deposit-text {
-    color: var(--color-emerald-text);
-}
-
 .sales-quote-banner {
     background: var(--color-slate-50);
     border: 1px solid var(--color-slate-200);
@@ -634,9 +520,4 @@
 .sales-quote-banner-note {
     font-size: 13px;
     color: var(--color-slate-600);
-}
-
-.sales-quote-banner-icon {
-    color: var(--color-emerald);
-    margin-right: 6px;
 }

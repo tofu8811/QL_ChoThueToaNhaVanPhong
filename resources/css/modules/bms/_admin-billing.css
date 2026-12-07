@@ -2,31 +2,6 @@
    BMS MODULE: ADMIN BILLING (BÁO CÁO DOANH THU & CÔNG NỢ)
    ========================================================================== */
 
-.bms-ab-header {
-  align-items: center;
-}
-
-.bms-ab-title {
-  font-size: 23px;
-  margin-bottom: 4px;
-}
-
-.bms-ab-subtitle {
-  font-size: 13.5px;
-  color: var(--color-slate-500);
-  margin: 0;
-}
-
-.bms-ab-header-actions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.bms-ab-btn-white {
-  background: var(--color-white);
-}
-
 .bms-ab-kpi-icon--slate {
   background: var(--color-slate-50);
   color: var(--color-slate-700);
@@ -35,67 +10,6 @@
 .bms-ab-kpi-pill--slate {
   background: var(--color-slate-100);
   color: var(--color-slate-700);
-}
-
-.bms-ab-kpi-icon--overdue {
-  background: var(--color-red-50);
-  color: var(--color-red-500);
-}
-
-.bms-ab-kpi-icon--warn {
-  background: var(--color-amber-100);
-  color: var(--color-amber-600);
-}
-
-.bms-ab-kpi-number--overdue { color: var(--color-red-500); }
-.bms-ab-kpi-number--warn { color: var(--color-amber-600); }
-
-.bms-ab-kpi-pill--overdue {
-  background: var(--color-red-50);
-  color: var(--color-red-700);
-}
-
-.bms-ab-kpi-pill--warn {
-  background: var(--color-amber-100);
-  color: var(--color-amber-700);
-}
-
-.bms-ab-overdue-val {
-  color: var(--color-danger);
-}
-
-.bms-ab-card-mt16 {
-  margin-top: 16px;
-}
-
-.bms-ab-card-head-wrap {
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.bms-ab-card-h3 {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--color-slate-900);
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.bms-ab-card-p {
-  font-size: 12.5px;
-  color: var(--color-slate-500);
-  margin: 3px 0 0 0;
-}
-
-.bms-ab-count-label {
-  font-size: 12.5px;
-  color: var(--color-slate-500);
-}
-
-.bms-ab-count-val {
-  color: var(--color-slate-900);
 }
 
 .bms-ab-search-bar {
@@ -112,86 +26,12 @@
   padding: 14px 18px;
 }
 
-.bms-ab-filter-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
-}
-
 .bms-ab-search-left {
   display: flex;
   gap: 10px;
   align-items: center;
   flex: 1;
   min-width: 280px;
-}
-
-.bms-ab-search-box {
-  position: relative;
-  flex: 1;
-  display: flex;
-  align-items: center;
-}
-
-.bms-ab-search-icon {
-  position: absolute;
-  left: 12px;
-  color: var(--color-slate-400);
-  font-size: 13px;
-  pointer-events: none;
-}
-
-.bms-ab-search-input {
-  width: 100%;
-  padding-left: 34px;
-  padding-right: 32px;
-  height: 38px;
-  font-size: 13px;
-  border-radius: var(--radius-sm);
-}
-
-.bms-ab-search-btn {
-  background: var(--color-primary);
-  height: 38px;
-  padding: 0 16px;
-  font-size: 13px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  border: none;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-}
-
-.bms-ab-controls-right {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.bms-ab-reset-btn {
-  height: 38px;
-  padding: 0 14px;
-  font-size: 12.5px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  background: var(--color-white);
-}
-
-.bms-ab-total-label {
-  font-size: 13px;
-  color: var(--color-slate-500);
-  margin-left: 4px;
-  white-space: nowrap;
 }
 
 .bms-ab-select {
@@ -202,37 +42,14 @@
 }
 
 .bms-ab-select--bld { min-width: 200px; }
-.bms-ab-select--status { min-width: 170px; }
-
-.bms-ab-th-nowrap {
-  text-align: right;
-  white-space: nowrap;
-}
 
 .bms-ab-th-rate {
   min-width: 140px;
 }
 
-.bms-ab-row-clickable {
-  cursor: pointer;
-}
-
-.bms-ab-cell-nowrap {
-  white-space: nowrap;
-}
-
 .bms-ab-cell-center {
   text-align: center;
   white-space: nowrap;
-}
-
-.bms-ab-bld-name {
-  color: var(--color-slate-900);
-}
-
-.bms-ab-sub-sm {
-  font-size: 11.5px;
-  color: var(--color-slate-500);
 }
 
 .bms-ab-sub-xs {
@@ -275,20 +92,10 @@
   white-space: nowrap;
 }
 
-.bms-ab-val-rem--has-debt {
-  color: var(--color-amber-600);
-}
-
 .bms-ab-overdue-sub {
   font-size: 11px;
   font-weight: 600;
   color: var(--color-danger);
-}
-
-.bms-ab-progress-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .bms-ab-progress-track {
@@ -318,10 +125,6 @@
   color: var(--color-slate-500);
 }
 
-.bms-ab-empty-td--sm {
-  padding: 24px;
-}
-
 .bms-ab-empty-td--lg {
   padding: 30px;
 }
@@ -334,11 +137,6 @@
   padding: 12px 18px;
   border-top: 1px solid var(--color-slate-200);
   background: var(--color-slate-50);
-}
-
-.bms-ab-code-mono {
-  font-family: monospace;
-  color: var(--color-primary-dark);
 }
 
 .bms-ab-due-sub {
@@ -374,20 +172,6 @@
   font-weight: 700;
 }
 
-.bms-ab-rem-line {
-  color: var(--color-slate-400);
-  font-size: 11.5px;
-}
-
-.bms-ab-rem-line--debt {
-  color: var(--color-amber-600);
-}
-
-.bms-ab-detail-btn {
-  padding: 4px 10px;
-  font-size: 12px;
-}
-
 .bms-ab-ct-badge-wrap {
   margin-top: 3px;
 }
@@ -395,11 +179,6 @@
 .bms-ab-ct-bld {
   font-weight: 600;
   color: var(--color-slate-900);
-}
-
-.bms-ab-ct-period {
-  font-size: 12.5px;
-  color: var(--color-slate-600);
 }
 
 .bms-ab-ct-rent {
@@ -491,10 +270,6 @@
   font-size: 12.5px;
 }
 
-.bms-ab-modal-lbl {
-  color: var(--color-slate-500);
-}
-
 .bms-ab-modal-sec-title {
   font-size: 13.5px;
   font-weight: 700;
@@ -508,10 +283,6 @@
   margin-bottom: 16px;
 }
 
-.bms-ab-modal-table {
-  margin: 0;
-}
-
 .bms-ab-modal-summary-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -522,17 +293,6 @@
   padding: 12px 14px;
   margin-bottom: 16px;
   font-size: 13px;
-}
-
-.bms-ab-modal-sum-lbl { color: var(--color-slate-600); }
-.bms-ab-modal-sum-lbl--navy { color: var(--color-blue-900); }
-.bms-ab-modal-sum-lbl--emerald { color: var(--color-emerald-text); }
-.bms-ab-modal-sum-val--blue { color: var(--color-primary-dark); }
-.bms-ab-modal-sum-val--emerald { color: var(--color-emerald-dark); }
-
-.bms-ab-modal-payments {
-  font-size: 12.5px;
-  color: var(--color-slate-500);
 }
 
 .bms-ab-modal-foot {

@@ -6,21 +6,10 @@
     padding-bottom: 16px;
 }
 
-.bms-brand-left {
-    cursor: pointer;
-    text-decoration: none;
-}
-
 .bms-brand-title {
     font-size: 18px;
     font-weight: 800;
     letter-spacing: 0.2px;
-}
-
-.bms-brand-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
 }
 
 .bms-brand-icon--pm {
@@ -36,12 +25,6 @@
 .bms-brand-icon--accountant {
     background: var(--color-emerald-dark);
     color: var(--color-white);
-}
-
-.filament-badge-role--admin {
-    background: rgba(239, 68, 68, 0.18);
-    color: var(--color-danger-light);
-    border: 1px solid rgba(239, 68, 68, 0.3);
 }
 
 .filament-badge-role--pm {
@@ -101,12 +84,6 @@
     border: 1px solid rgba(56, 189, 248, 0.3);
 }
 
-.filament-nav-badge--danger {
-    background: rgba(239, 68, 68, 0.18);
-    color: var(--color-danger-light);
-    border: 1px solid rgba(239, 68, 68, 0.3);
-}
-
 .bms-sidebar-footer {
     margin-top: auto;
     padding: 12px 14px 16px;
@@ -134,11 +111,6 @@
 /* ==========================================================================
    BMS Topbar
    ========================================================================== */
-.bms-topbar-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
 
 .bms-topbar-home-link {
     color: var(--color-slate-500);
@@ -149,10 +121,6 @@
 .bms-topbar-sep {
     font-size: 9px;
     color: var(--color-slate-300);
-}
-
-.bms-topbar-search-wrapper {
-    position: relative;
 }
 
 .bms-topbar-search-box {
@@ -261,11 +229,6 @@
     font-size: 13.5px;
 }
 
-.bms-admin-dropdown-email {
-    font-size: 11.5px;
-    color: var(--color-slate-500);
-}
-
 .bms-admin-dropdown-role-wrap {
     margin-top: 6px;
 }
@@ -273,9 +236,6 @@
 /* ==========================================================================
    User Dropdown Menu
    ========================================================================== */
-.user-logged-box {
-    position: relative;
-}
 
 .user-dropdown-name {
     font-weight: 700;
@@ -283,37 +243,17 @@
     font-size: 13px;
 }
 
-.user-dropdown-email {
-    font-size: 11.5px;
-    color: var(--color-slate-500);
-}
-
 .user-dropdown-role-wrap {
     margin-top: 5px;
-}
-
-.dropdown-icon--amber {
-    color: var(--color-amber);
 }
 
 .dropdown-icon--indigo {
     color: var(--color-indigo);
 }
 
-.dropdown-icon--orange {
-    color: var(--color-orange);
-}
-
-.dropdown-icon--danger {
-    color: var(--color-danger);
-}
-
 /* ==========================================================================
    Notification Bell
    ========================================================================== */
-.bms-notif-wrapper {
-    position: relative;
-}
 
 .bms-notif-dropdown {
     position: absolute;
@@ -336,12 +276,6 @@
     justify-content: space-between;
     align-items: center;
     background: var(--color-slate-50);
-}
-
-.bms-notif-header-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
 }
 
 .bms-notif-title {
@@ -472,10 +406,6 @@
 /* ==========================================================================
    Portal Header & Mobile Drawer
    ========================================================================== */
-.mo-logo--link {
-    cursor: pointer;
-    text-decoration: none;
-}
 
 .mo-nav-item--link {
     text-decoration: none;
@@ -540,14 +470,14 @@
 }
 
 .badge-num--grade-c {
-    background: #d1fae5;
+    background: var(--color-emerald-100);
     color: var(--color-emerald-text);
     font-size: 11px;
 }
 
 .badge-num--grade-budget {
-    background: #ede9fe;
-    color: #6d28d9;
+    background: var(--color-violet-100);
+    color: var(--color-violet-700);
     font-size: 11px;
 }
 
@@ -560,11 +490,6 @@
 .mo-dropdown-link--propose {
     color: var(--color-orange);
     font-weight: 600;
-}
-
-.mo-dropdown-icon--other {
-    color: var(--color-emerald);
-    margin-right: 6px;
 }
 
 .mo-dropdown-icon--grade-all {
@@ -612,10 +537,6 @@
     box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
 }
 
-.mo-drawer-brand-title {
-    font-size: 18px;
-}
-
 .mo-drawer-quote-btn {
     width: 100%;
     justify-content: center;
@@ -628,40 +549,8 @@
     width: 18px;
 }
 
-.mo-drawer-icon--primary {
-    color: var(--color-primary);
-}
-
-.mo-drawer-icon--emerald {
-    color: var(--color-emerald);
-}
-
-.mo-drawer-icon--violet {
-    color: var(--color-violet);
-}
-
 .mo-drawer-icon--orange {
     color: var(--color-orange-light);
-}
-
-.mo-drawer-subicon {
-    margin-right: 6px;
-}
-
-.mo-drawer-subicon--yellow {
-    color: #eab308;
-}
-
-.mo-drawer-subicon--blue {
-    color: var(--color-blue-500);
-}
-
-.mo-drawer-subicon--emerald {
-    color: var(--color-emerald);
-}
-
-.mo-drawer-subicon--violet {
-    color: var(--color-violet);
 }
 
 .mo-drawer-empty {
@@ -686,10 +575,6 @@
     text-decoration: none;
 }
 
-.mo-drawer-hotline-icon {
-    color: var(--color-orange);
-}
-
 /* ==========================================================================
    Portal Footer
    ========================================================================== */
@@ -702,17 +587,9 @@
     background: var(--color-orange);
 }
 
-.mo-footer-logo-title {
-    color: var(--color-white);
-}
-
 .mo-footer-desc {
     line-height: 1.6;
     margin-bottom: 14px;
-}
-
-.mo-footer-loc-icon {
-    color: var(--color-orange);
 }
 
 .mo-footer-bottom--center {

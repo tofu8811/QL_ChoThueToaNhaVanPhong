@@ -1,9 +1,6 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    Portal Pages & Tenant Portal Shell
    ========================================================================== */
-.mo-breadcrumb-sep {
-    font-size: 10px;
-}
 
 .mo-breadcrumb-sep--muted {
     font-size: 10px;
@@ -13,10 +10,6 @@
 .portal-page-container {
     padding-top: 35px;
     padding-bottom: 60px;
-}
-
-.portal-detail-main {
-    display: block;
 }
 
 .portal-detail-container {

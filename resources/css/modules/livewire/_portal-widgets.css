@@ -4,9 +4,6 @@
    ========================================================================== */
 
 /* Pagination */
-.lw-page-chevron {
-  font-size: 12px;
-}
 
 /* Lead Quotation Form */
 .lw-quote-result-wrap {
@@ -23,11 +20,6 @@
   justify-content: center;
   font-size: 32px;
   margin-bottom: 20px;
-}
-
-.lw-quote-result-icon--success {
-  background: var(--color-emerald-soft);
-  color: var(--color-emerald);
 }
 
 .lw-quote-result-icon--info {
@@ -114,10 +106,6 @@
   font-weight: 600;
 }
 
-.lw-required-star {
-  color: var(--color-red-500);
-}
-
 .lw-input-readonly {
   background-color: var(--color-slate-50);
   cursor: not-allowed;
@@ -157,10 +145,6 @@
   font-size: 12px;
 }
 
-.lw-select-empty-icon {
-  margin-right: 6px;
-}
-
 .lw-quote-submit-wrap {
   margin-top: 24px;
   text-align: center;
@@ -195,9 +179,6 @@
   font-weight: 600;
 }
 
-.lw-fv-status-pill--avail { color: var(--color-green-600); }
-.lw-fv-status-pill--empty { color: var(--color-slate-500); }
-
 .lw-fv-dot {
   display: inline-block;
   width: 9px;
@@ -210,14 +191,6 @@
 
 .lw-fv-area {
   color: var(--mo-blue-accent, var(--color-primary));
-}
-
-.lw-fv-price {
-  color: var(--color-orange);
-}
-
-.lw-fv-actions-td {
-  white-space: nowrap;
 }
 
 .lw-fv-btn-detail {
@@ -255,10 +228,6 @@
   margin-bottom: 4px;
 }
 
-.lw-fv-empty-sub {
-  font-size: 13px;
-}
-
 .lw-fv-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -284,35 +253,6 @@
   flex-direction: column;
 }
 
-.lw-fv-modal-head {
-  background: var(--mo-primary, var(--color-primary-navy));
-  color: var(--color-white);
-  padding: 16px 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.lw-fv-modal-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.lw-fv-modal-close {
-  background: none;
-  border: none;
-  color: var(--color-white);
-  font-size: 18px;
-  cursor: pointer;
-}
-
-.lw-fv-modal-body {
-  padding: 20px;
-  overflow-y: auto;
-  flex: 1;
-}
-
 .lw-fv-modal-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -325,11 +265,6 @@
   padding: 12px 16px;
   border-radius: var(--radius-md);
   border: 1px solid var(--color-slate-200);
-}
-
-.lw-fv-info-lbl {
-  font-size: 12px;
-  color: var(--color-slate-500);
 }
 
 .lw-fv-info-lbl--mt {
@@ -352,16 +287,6 @@
   font-size: 16px;
   font-weight: 700;
   color: var(--color-orange);
-}
-
-.lw-fv-info-cond {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-slate-800);
-}
-
-.lw-fv-album-wrap {
-  margin-bottom: 16px;
 }
 
 .lw-fv-album-title {
@@ -430,10 +355,6 @@
   padding-top: 14px;
 }
 
-.lw-fv-modal-btn-close {
-  padding: 6px 16px;
-}
-
 .lw-fv-modal-btn-quote {
   padding: 6px 18px;
   text-decoration: none;
@@ -443,16 +364,9 @@
 }
 
 /* Building Search Filter */
-.lw-bsf-input-wrap {
-  position: relative;
-}
 
 .lw-bsf-keyword-input {
   padding-right: 32px;
-}
-
-.lw-bsf-chip-icon {
-  font-size: 11px;
 }
 
 .lw-bsf-chip-icon--filter { color: var(--mo-orange, var(--color-orange)); }
@@ -462,17 +376,6 @@
 .lw-bsf-chip-icon--amber { color: var(--color-amber); font-size: 11px; }
 .lw-bsf-chip-icon--violet { color: var(--color-violet); font-size: 11px; }
 .lw-bsf-chip-icon--sky { color: var(--color-sky-dark); font-size: 11px; }
-
-.lw-bsf-filter-item {
-  cursor: pointer;
-}
-
-.lw-bsf-icon--blue { color: var(--color-primary); }
-.lw-bsf-icon--orange { color: var(--color-orange); }
-.lw-bsf-icon--emerald { color: var(--color-emerald); }
-.lw-bsf-icon--indigo { color: #6366f1; }
-.lw-bsf-icon--amber { color: var(--color-amber); }
-.lw-bsf-icon--blue-500 { color: var(--color-blue-500); }
 
 .lw-bsf-empty-districts {
   font-size: 13px;
@@ -502,19 +405,10 @@
   margin-left: 8px;
 }
 
-.lw-bsf-sort-label {
-  font-size: 13px;
-  color: var(--color-slate-500);
-}
-
 .lw-bsf-card-link {
   display: block;
   text-decoration: none;
   color: inherit;
-}
-
-.lw-bsf-card-thumb {
-  cursor: pointer;
 }
 
 .lw-bsf-badge-dot {

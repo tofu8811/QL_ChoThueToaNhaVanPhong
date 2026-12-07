@@ -1,27 +1,9 @@
 ﻿/* ==========================================================================
    Shared Form Grids, Labels, Inputs & Error Slots
    ========================================================================== */
-.mo-form-grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 12px;
-}
 
 .mo-form-group {
     margin-bottom: 12px;
-}
-
-.mo-form-group--md {
-    margin-bottom: 14px;
-}
-
-.mo-form-group--lg {
-    margin-bottom: 16px;
-}
-
-.mo-form-group--xl {
-    margin-bottom: 20px;
 }
 
 .mo-form-group--sm {
@@ -56,21 +38,6 @@
     font-weight: 600;
     color: var(--color-slate-700);
     margin-bottom: 5px;
-}
-
-.mo-form-label--13 {
-    display: block;
-    font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 6px;
-}
-
-.mo-req {
-    color: var(--color-red-500);
-}
-
-.mo-input-wrap {
-    position: relative;
 }
 
 .mo-input-icon {
@@ -120,10 +87,6 @@
     line-height: 18px;
     color: var(--color-red-500);
     margin-top: 3px;
-}
-
-.mo-select-full {
-    width: 100%;
 }
 
 .mo-select-control {

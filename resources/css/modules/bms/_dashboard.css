@@ -59,10 +59,6 @@
   text-decoration: none;
 }
 
-.bms-kpi-card--clickable {
-  cursor: pointer;
-}
-
 .bms-kpi-content-col {
   display: flex;
   flex-direction: column;
@@ -84,17 +80,9 @@
   font-size: 28px;
 }
 
-.bms-kpi-foot--sm {
-  font-size: 12px;
-}
-
 .bms-kpi-foot-sep {
   color: var(--color-slate-300);
   margin: 0 4px;
-}
-
-.bms-kpi-vacant-val {
-  color: var(--color-sky-dark);
 }
 
 .bms-kpi-floors-pct {
@@ -117,26 +105,11 @@
   color: var(--color-red-700);
 }
 
-.bms-dash-pm-section {
-  margin-top: 20px;
-}
-
 .bms-dash-pm-grid {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
   gap: 24px;
   margin-bottom: 24px;
-}
-
-.bms-dash-panel-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 18px;
-}
-
-.bms-dash-panel-head--sm {
-  margin-bottom: 16px;
 }
 
 .bms-dash-panel-head--wrap {
@@ -243,14 +216,6 @@
   color: var(--color-slate-500);
 }
 
-.bms-dash-chart-foot-icon {
-  color: var(--color-green-600);
-}
-
-.bms-dash-chart-foot-val {
-  color: var(--color-slate-900);
-}
-
 .bms-dash-ticket-list {
   display: flex;
   flex-direction: column;
@@ -288,11 +253,6 @@
 
 .bms-dash-ticket-item--urgent .bms-dash-ticket-title {
   color: var(--color-amber-800);
-}
-
-.bms-dash-ticket-meta {
-  font-size: 11.5px;
-  color: var(--color-slate-500);
 }
 
 .bms-dash-ticket-item--urgent .bms-dash-ticket-meta {
@@ -368,23 +328,6 @@
   font-size: 12.5px;
 }
 
-.bms-dash-legend-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.bms-dash-legend-key {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--color-slate-600);
-}
-
-.bms-dash-legend-val {
-  color: var(--color-slate-900);
-}
-
 .bms-dash-dot {
   width: 8px;
   height: 8px;
@@ -392,7 +335,6 @@
   display: inline-block;
 }
 
-.bms-dash-dot--blue { background: var(--color-primary); }
 .bms-dash-dot--emerald { background: var(--color-emerald); }
 .bms-dash-dot--rose { background: #e11d48; }
 
@@ -417,7 +359,6 @@
   display: inline-block;
 }
 
-.bms-dash-square--blue { background: var(--color-primary); }
 .bms-dash-square--amber { background: var(--color-amber); }
 
 .bms-dash-perf-item {
@@ -431,20 +372,6 @@
 
 .bms-dash-perf-item:hover {
   background: var(--color-slate-50);
-}
-
-.bms-dash-perf-item--last {
-  margin-bottom: 4px;
-}
-
-.bms-dash-perf-title-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.bms-dash-perf-bld-name {
-  color: var(--color-slate-900);
 }
 
 .bms-dash-perf-unit-pill {
@@ -462,10 +389,6 @@
   margin-right: 6px;
 }
 
-.bms-dash-perf-pct {
-  font-size: 13px;
-}
-
 .bms-dash-perf-empty {
   padding: 20px;
   text-align: center;
@@ -481,13 +404,6 @@
   align-items: center;
   gap: 12px;
   font-size: 12.5px;
-}
-
-.bms-dash-perf-note {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--color-slate-600);
 }
 
 .bms-dash-perf-note-icon {
@@ -509,12 +425,6 @@
   margin-bottom: 12px;
 }
 
-.bms-dash-alerts-title-wrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 .bms-dash-alerts-title {
   font-size: 16px;
   font-weight: 800;
@@ -529,17 +439,6 @@
   text-decoration: none;
 }
 
-.bms-dash-link-chevron {
-  font-size: 10px;
-}
-
-.bms-dash-alert-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
 .bms-dash-alert-tag {
   font-size: 11px;
   font-weight: 700;
@@ -547,29 +446,10 @@
   border-radius: 6px;
 }
 
-.bms-dash-alert-tag--emerald {
-  background: var(--color-emerald-soft);
-  color: var(--color-emerald-text);
-}
-
-.bms-dash-alert-tag--amber {
-  background: var(--color-amber-100);
-  color: var(--color-amber-700);
-}
-
-.bms-dash-alert-tag--blue {
-  background: var(--color-primary-soft);
-  color: var(--color-primary-dark);
-}
-
 .bms-dash-alert-meta {
   font-size: 11.5px;
   color: var(--color-slate-500);
   font-weight: 700;
-}
-
-.bms-dash-alert-meta--mono {
-  font-family: monospace;
 }
 
 .bms-dash-alert-heading {
@@ -585,10 +465,6 @@
   margin: 0;
 }
 
-.bms-dash-alert-amt {
-  color: var(--color-orange);
-}
-
 .bms-dash-alert-foot {
   display: flex;
   justify-content: space-between;
@@ -597,14 +473,6 @@
   border-top: 1px solid var(--color-slate-100);
   font-size: 12px;
 }
-
-.bms-dash-alert-foot-lbl {
-  color: var(--color-slate-500);
-}
-
-.bms-dash-alert-foot-val--emerald { color: var(--color-emerald-dark); }
-.bms-dash-alert-foot-val--amber { color: var(--color-amber-600); }
-.bms-dash-alert-foot-val--blue { color: var(--color-primary-dark); }
 
 .bms-dash-alert-btn {
   padding: 5px 12px;

@@ -2,16 +2,16 @@
       <div class="container">
         <div class="mo-footer-grid">
           <div class="mo-footer-col">
-            <div class="mo-logo" style="margin-bottom: 14px; cursor: pointer;" onclick="return handlePublicLogoClick(event);" title="Về trang chủ Cổng thông tin">
-              <div class="mo-logo-icon" style="background:#ea580c;">
+            <div class="mo-logo mo-footer-logo" onclick="return handlePublicLogoClick(event);" title="Về trang chủ Cổng thông tin">
+              <div class="mo-logo-icon mo-footer-logo-icon">
                 <i class="fa-solid fa-building-wheat"></i>
               </div>
               <div class="mo-logo-text">
-                <h1 style="color:#ffffff;">Office</h1>
+                <h1 class="mo-footer-logo-title">Office</h1>
               </div>
             </div>
-            <p style="line-height: 1.6; margin-bottom: 14px;">Office - Nền tảng quản lý và tư vấn cho thuê cao ốc văn phòng hàng đầu TP.HCM. Cung cấp giải pháp tìm kiếm mặt bằng thông minh và số hóa quy trình quản trị tòa nhà trọn gói.</p>
-            <p><i class="fa-solid fa-location-dot" style="color:#ea580c;"></i> Văn phòng TP.HCM: 65 Huỳnh Thúc Kháng, Bến Nghé, Quận 1, TP.HCM</p>
+            <p class="mo-footer-desc">Office - Nền tảng quản lý và tư vấn cho thuê cao ốc văn phòng hàng đầu TP.HCM. Cung cấp giải pháp tìm kiếm mặt bằng thông minh và số hóa quy trình quản trị tòa nhà trọn gói.</p>
+            <p><i class="fa-solid fa-location-dot mo-footer-loc-icon"></i> Văn phòng TP.HCM: 65 Huỳnh Thúc Kháng, Bến Nghé, Quận 1, TP.HCM</p>
           </div>
 
           @php
@@ -53,7 +53,7 @@
           </div>
         </div>
 
-        <div class="mo-footer-bottom" style="justify-content: center; text-align: center;">
+        <div class="mo-footer-bottom mo-footer-bottom--center">
           <div>Hệ thống Quản lý và Cho thuê Văn phòng</div>
         </div>
       </div>

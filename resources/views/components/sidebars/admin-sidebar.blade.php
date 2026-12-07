@@ -1,23 +1,23 @@
 <!-- VIETOFFICE BMS - SIDEBAR ADMIN -->
 <aside class="filament-sidebar" id="bms-main-sidebar">
   <!-- Brand Header -->
-  <div class="bms-brand-header" style="border-bottom:1px solid #1e293b;padding-bottom:16px;">
-    <a href="{{ route('admin.dashboard') }}" class="bms-brand-left" style="cursor:pointer;text-decoration:none;" title="Về trang Tổng quan Admin">
+  <div class="bms-brand-header">
+    <a href="{{ route('admin.dashboard') }}" class="bms-brand-left" title="Về trang Tổng quan Admin">
       <div class="bms-brand-icon">
         <i class="fa-solid fa-building-shield"></i>
       </div>
-      <div class="bms-brand-title" style="font-size:18px;font-weight:800;letter-spacing:0.2px;">
+      <div class="bms-brand-title">
         <span>Office</span>
       </div>
     </a>
-    <div style="display:flex;align-items:center;gap:8px;">
-      <span class="filament-badge-role" style="background:rgba(239,68,68,0.18);color:#f87171;border:1px solid rgba(239,68,68,0.3);">{{ $roleBadge ?? 'Admin' }}</span>
+    <div class="bms-brand-right">
+      <span class="filament-badge-role filament-badge-role--admin">{{ $roleBadge ?? 'Admin' }}</span>
       <button type="button" class="bms-sidebar-close-btn" onclick="closeBmsMobileSidebar()" title="Đóng menu">&times;</button>
     </div>
   </div>
 
   <!-- Section 1: QUẢN TRỊ & VẬN HÀNH TOÀN CÔNG TY -->
-  <div class="filament-nav-section" style="padding-top:12px;">
+  <div class="filament-nav-section bms-nav-section-top">
     <div class="filament-section-heading">QUẢN TRỊ VẬN HÀNH</div>
 
     <a href="{{ route('admin.dashboard') }}" class="filament-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
@@ -32,7 +32,7 @@
         <i class="fa-solid fa-building"></i>
         <span>Tài nguyên mặt bằng</span>
       </div>
-      <span id="sidebar-badge-buildings" class="filament-nav-badge" style="background:rgba(148,163,184,0.14);color:#cbd5e1;border:1px solid rgba(148,163,184,0.22);">{{ $stats['total_buildings'] ?? 22 }}</span>
+      <span id="sidebar-badge-buildings" class="filament-nav-badge filament-nav-badge--slate">{{ $stats['total_buildings'] ?? 22 }}</span>
     </a>
 
     <a href="{{ route('admin.leads') }}" class="filament-link {{ request()->routeIs('admin.leads') ? 'active' : '' }}">
@@ -40,7 +40,7 @@
         <i class="fa-solid fa-filter-circle-dollar"></i>
         <span>Quản lý Leads CRM</span>
       </div>
-      <span id="sidebar-badge-leads" data-hide-zero="1" class="filament-nav-badge" style="background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);font-weight:700;{{ ($stats['pending_leads'] ?? 0) > 0 ? '' : 'display:none;' }}" title="{{ $stats['pending_leads'] ?? 0 }} leads đang chờ phân bổ">{{ $stats['pending_leads'] ?? 0 }}</span>
+      <span id="sidebar-badge-leads" data-hide-zero="1" class="filament-nav-badge filament-nav-badge--amber" style="{{ ($stats['pending_leads'] ?? 0) > 0 ? '' : 'display:none;' }}" title="{{ $stats['pending_leads'] ?? 0 }} leads đang chờ phân bổ">{{ $stats['pending_leads'] ?? 0 }}</span>
     </a>
 
     <a href="{{ route('admin.tenants') }}" class="filament-link {{ request()->routeIs('admin.tenants') ? 'active' : '' }}">
@@ -48,7 +48,7 @@
         <i class="fa-solid fa-building-user"></i>
         <span>Quản lý khách thuê</span>
       </div>
-      <span id="sidebar-badge-tenants" class="filament-nav-badge" style="background:rgba(56,189,248,0.14);color:#38bdf8;border:1px solid rgba(56,189,248,0.25);">{{ $stats['total_tenants'] ?? 10 }}</span>
+      <span id="sidebar-badge-tenants" class="filament-nav-badge filament-nav-badge--sky">{{ $stats['total_tenants'] ?? 10 }}</span>
     </a>
 
     <a href="{{ route('admin.billing') }}" class="filament-link {{ request()->routeIs('admin.billing') ? 'active' : '' }}">
@@ -60,7 +60,7 @@
   </div>
 
   <!-- Section 2: HỆ THỐNG & CÀI ĐẶT -->
-  <div class="filament-nav-section" style="padding-top:8px;">
+  <div class="filament-nav-section bms-nav-section-sub">
     <div class="filament-section-heading">HỆ THỐNG & CÀI ĐẶT</div>
     <a href="{{ route('admin.staff') }}" class="filament-link {{ request()->routeIs('admin.staff') ? 'active' : '' }}">
       <div class="filament-link-content">
@@ -77,8 +77,8 @@
   </div>
 
   <!-- Sidebar Bottom Action -->
-  <div style="margin-top:auto;padding:12px 14px 16px;display:flex;flex-direction:column;gap:8px;border-top:1px solid #1e293b;">
-    <a href="{{ route('home') }}" class="btn-mo-outline" style="width:100%;justify-content:center;background:transparent;border-color:#334155;color:#94a3b8;font-size:12px;padding:7px 12px;border-radius:7px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+  <div class="bms-sidebar-footer">
+    <a href="{{ route('home') }}" class="btn-mo-outline bms-sidebar-back-btn">
       <i class="fa-solid fa-arrow-left"></i> Về Cổng Thông Tin
     </a>
   </div>

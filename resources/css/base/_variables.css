@@ -1,0 +1,43 @@
+:root {
+    --color-primary: #2563eb;
+    --color-primary-dark: #1d4ed8;
+    --color-primary-navy: #0f3361;
+    --color-primary-soft: #eff6ff;
+    --color-primary-badge-bg: #dbeafe;
+    --color-primary-badge-text: #1e40af;
+
+    --color-orange: #ea580c;
+    --color-orange-light: #f97316;
+    --color-amber: #f59e0b;
+    --color-amber-text: #fbbf24;
+    --color-emerald: #10b981;
+    --color-emerald-dark: #059669;
+    --color-emerald-text: #047857;
+    --color-emerald-soft: #ecfdf5;
+    --color-danger: #dc2626;
+    --color-danger-light: #f87171;
+    --color-sky: #38bdf8;
+    --color-sky-dark: #0284c7;
+    --color-violet: #8b5cf6;
+    --color-indigo: #6366f1;
+
+    --color-slate-900: #0f172a;
+    --color-slate-800: #1e293b;
+    --color-slate-700: #334155;
+    --color-slate-600: #475569;
+    --color-slate-500: #64748b;
+    --color-slate-400: #94a3b8;
+    --color-slate-300: #cbd5e1;
+    --color-slate-200: #e2e8f0;
+    --color-slate-100: #f1f5f9;
+    --color-slate-50: #f8fafc;
+    --color-white: #ffffff;
+
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-full: 999px;
+
+    --shadow-dropdown: 0 12px 30px rgba(15, 23, 42, 0.14);
+    --shadow-notif: 0 14px 34px rgba(15, 23, 42, 0.15);
+}

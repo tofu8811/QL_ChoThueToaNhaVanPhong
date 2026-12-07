@@ -44,7 +44,7 @@
     <!-- Main Header -->
     <header class="mo-header">
       <div class="container">
-        <a href="{{ route('home') }}" class="mo-logo" onclick="return handlePublicLogoClick(event);" title="Về trang chủ Cổng thông tin" style="cursor: pointer; text-decoration: none;">
+        <a href="{{ route('home') }}" class="mo-logo mo-logo--link" onclick="return handlePublicLogoClick(event);" title="Về trang chủ Cổng thông tin">
           <div class="mo-logo-icon">
             <i class="fa-solid fa-building-wheat"></i>
           </div>
@@ -57,8 +57,7 @@
           <!-- 1. Tất cả tòa nhà toàn quốc -->
           <a href="{{ route('home') }}" 
              class="mo-nav-item {{ (request()->routeIs('home') && !request()->has('province') && !request()->has('province_code') && !request()->has('district') && !request()->has('grade')) ? 'active' : '' }}" 
-             onclick="return handleHeaderFilter(event, 'reset', null, '{{ route('home') }}')"
-             style="text-decoration:none;">Toàn Quốc</a>
+             onclick="return handleHeaderFilter(event, 'reset', null, '{{ route('home') }}')">Toàn Quốc</a>
 
           <!-- 2. Hà Nội Dropdown (Đọc động 100% từ Database) -->
           @php
@@ -80,14 +79,14 @@
               <a href="{{ route('home', ['province' => '1']) }}" 
                  class="mo-mega-header-link" 
                  onclick="return handleHeaderFilter(event, 'province', '1', '{{ route('home', ['province' => '1']) }}')">
-                <span><i class="fa-solid fa-city" style="color:#2563eb;margin-right:8px;"></i> <strong>Xem tất cả văn phòng cho thuê Thủ đô Hà Nội</strong></span>
-                <span class="badge-num" style="background:#dbeafe;color:#1e40af;font-weight:700;">{{ $hnCount }} cao ốc</span>
+                <span><i class="fa-solid fa-city mo-mega-city-icon"></i> <strong>Xem tất cả văn phòng cho thuê Thủ đô Hà Nội</strong></span>
+                <span class="badge-num badge-num--primary-bold">{{ $hnCount }} cao ốc</span>
               </a>
 
               <div class="mo-nav-mega-grid">
                 <!-- Cột 1: Phường / Xã -->
                 <div class="mo-mega-col">
-                  <div class="mo-mega-col-title"><i class="fa-solid fa-map-pin" style="color:#2563eb;margin-right:6px;font-size:12px;"></i> Phường / Xã</div>
+                  <div class="mo-mega-col-title"><i class="fa-solid fa-map-pin mo-mega-col-icon"></i> Phường / Xã</div>
                   @forelse($hnCol1 as $w)
                     <a href="{{ route('home', ['district' => $w['display_label'], 'province' => '1']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $w['display_label'] }}', '{{ route('home', ['district' => $w['display_label'], 'province' => '1']) }}', '1')">
                       <span class="mo-mega-item-text" title="{{ $w['display_label'] }}">
@@ -97,11 +96,11 @@
                         @endif
                       </span>
                       @if(($w['count'] ?? 0) > 0)
-                        <span class="badge-num" style="background:#dbeafe;color:#1e40af;font-size:11px;">{{ $w['count'] }} tòa</span>
+                        <span class="badge-num badge-num--primary-sm">{{ $w['count'] }} tòa</span>
                       @endif
                     </a>
                   @empty
-                    <div class="mo-dropdown-empty" style="padding:10px;font-size:12px;color:#94a3b8;">Đang cập nhật nguồn cung</div>
+                    <div class="mo-dropdown-empty mo-dropdown-empty--compact">Đang cập nhật nguồn cung</div>
                   @endforelse
                 </div>
 
@@ -117,11 +116,11 @@
                         @endif
                       </span>
                       @if(($w['count'] ?? 0) > 0)
-                        <span class="badge-num" style="background:#dbeafe;color:#1e40af;font-size:11px;">{{ $w['count'] }} tòa</span>
+                        <span class="badge-num badge-num--primary-sm">{{ $w['count'] }} tòa</span>
                       @endif
                     </a>
                   @empty
-                    <div class="mo-dropdown-empty" style="padding:10px;font-size:12px;color:#94a3b8;">Đang cập nhật nguồn cung</div>
+                    <div class="mo-dropdown-empty mo-dropdown-empty--compact">Đang cập nhật nguồn cung</div>
                   @endforelse
                 </div>
 
@@ -137,24 +136,24 @@
                         @endif
                       </span>
                       @if(($w['count'] ?? 0) > 0)
-                        <span class="badge-num" style="background:#dbeafe;color:#1e40af;font-size:11px;">{{ $w['count'] }} tòa</span>
+                        <span class="badge-num badge-num--primary-sm">{{ $w['count'] }} tòa</span>
                       @endif
                     </a>
                   @empty
-                    <div class="mo-dropdown-empty" style="padding:10px;font-size:12px;color:#94a3b8;">Đang cập nhật nguồn cung</div>
+                    <div class="mo-dropdown-empty mo-dropdown-empty--compact">Đang cập nhật nguồn cung</div>
                   @endforelse
                 </div>
 
                 <!-- Cột 4: Khu Vực -->
                 <div class="mo-mega-col">
-                  <div class="mo-mega-col-title"><i class="fa-solid fa-location-dot" style="color:#2563eb;margin-right:6px;font-size:12px;"></i> Quận / Huyện</div>
+                  <div class="mo-mega-col-title"><i class="fa-solid fa-location-dot mo-mega-col-icon"></i> Quận / Huyện</div>
                   @forelse($hnDistricts as $d)
                     <a href="{{ route('home', ['district' => $d['name'], 'province' => '1']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $d['name'] }}', '{{ route('home', ['district' => $d['name'], 'province' => '1']) }}', '1')">
                       <span class="mo-mega-item-text" title="{{ $d['name'] }}">{{ $d['name'] }}</span>
-                      <span class="badge-num" style="background:#dbeafe;color:#1e40af;font-size:11px;">{{ $d['count'] }} tòa</span>
+                      <span class="badge-num badge-num--primary-sm">{{ $d['count'] }} tòa</span>
                     </a>
                   @empty
-                    <div class="mo-dropdown-empty" style="padding:10px;font-size:12px;color:#94a3b8;">Đang cập nhật nguồn cung</div>
+                    <div class="mo-dropdown-empty mo-dropdown-empty--compact">Đang cập nhật nguồn cung</div>
                   @endforelse
                 </div>
               </div>
@@ -181,14 +180,14 @@
               <a href="{{ route('home', ['province' => '79']) }}" 
                  class="mo-mega-header-link" 
                  onclick="return handleHeaderFilter(event, 'province', '79', '{{ route('home', ['province' => '79']) }}')">
-                <span><i class="fa-solid fa-city" style="color:#2563eb;margin-right:8px;"></i> <strong>Xem tất cả văn phòng cho thuê TP. Hồ Chí Minh</strong></span>
-                <span class="badge-num" style="background:#dbeafe;color:#1e40af;font-weight:700;">{{ $hcmCount }} cao ốc</span>
+                <span><i class="fa-solid fa-city mo-mega-city-icon"></i> <strong>Xem tất cả văn phòng cho thuê TP. Hồ Chí Minh</strong></span>
+                <span class="badge-num badge-num--primary-bold">{{ $hcmCount }} cao ốc</span>
               </a>
 
               <div class="mo-nav-mega-grid">
                 <!-- Cột 1: Phường / Xã -->
                 <div class="mo-mega-col">
-                  <div class="mo-mega-col-title"><i class="fa-solid fa-map-pin" style="color:#2563eb;margin-right:6px;font-size:12px;"></i> Phường / Xã</div>
+                  <div class="mo-mega-col-title"><i class="fa-solid fa-map-pin mo-mega-col-icon"></i> Phường / Xã</div>
                   @forelse($hcmCol1 as $w)
                     <a href="{{ route('home', ['district' => $w['display_label'], 'province' => '79']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $w['display_label'] }}', '{{ route('home', ['district' => $w['display_label'], 'province' => '79']) }}', '79')">
                       <span class="mo-mega-item-text" title="{{ $w['display_label'] }}">
@@ -198,11 +197,11 @@
                         @endif
                       </span>
                       @if(($w['count'] ?? 0) > 0)
-                        <span class="badge-num" style="background:#dbeafe;color:#1e40af;font-size:11px;">{{ $w['count'] }} tòa</span>
+                        <span class="badge-num badge-num--primary-sm">{{ $w['count'] }} tòa</span>
                       @endif
                     </a>
                   @empty
-                    <div class="mo-dropdown-empty" style="padding:10px;font-size:12px;color:#94a3b8;">Đang cập nhật nguồn cung</div>
+                    <div class="mo-dropdown-empty mo-dropdown-empty--compact">Đang cập nhật nguồn cung</div>
                   @endforelse
                 </div>
 
@@ -218,11 +217,11 @@
                         @endif
                       </span>
                       @if(($w['count'] ?? 0) > 0)
-                        <span class="badge-num" style="background:#dbeafe;color:#1e40af;font-size:11px;">{{ $w['count'] }} tòa</span>
+                        <span class="badge-num badge-num--primary-sm">{{ $w['count'] }} tòa</span>
                       @endif
                     </a>
                   @empty
-                    <div class="mo-dropdown-empty" style="padding:10px;font-size:12px;color:#94a3b8;">Đang cập nhật nguồn cung</div>
+                    <div class="mo-dropdown-empty mo-dropdown-empty--compact">Đang cập nhật nguồn cung</div>
                   @endforelse
                 </div>
 
@@ -238,24 +237,24 @@
                         @endif
                       </span>
                       @if(($w['count'] ?? 0) > 0)
-                        <span class="badge-num" style="background:#dbeafe;color:#1e40af;font-size:11px;">{{ $w['count'] }} tòa</span>
+                        <span class="badge-num badge-num--primary-sm">{{ $w['count'] }} tòa</span>
                       @endif
                     </a>
                   @empty
-                    <div class="mo-dropdown-empty" style="padding:10px;font-size:12px;color:#94a3b8;">Đang cập nhật nguồn cung</div>
+                    <div class="mo-dropdown-empty mo-dropdown-empty--compact">Đang cập nhật nguồn cung</div>
                   @endforelse
                 </div>
 
                 <!-- Cột 4: Khu Vực -->
                 <div class="mo-mega-col">
-                  <div class="mo-mega-col-title"><i class="fa-solid fa-location-dot" style="color:#2563eb;margin-right:6px;font-size:12px;"></i> Quận / Huyện</div>
+                  <div class="mo-mega-col-title"><i class="fa-solid fa-location-dot mo-mega-col-icon"></i> Quận / Huyện</div>
                   @forelse($hcmDistricts as $d)
                     <a href="{{ route('home', ['district' => $d['name'], 'province' => '79']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $d['name'] }}', '{{ route('home', ['district' => $d['name'], 'province' => '79']) }}', '79')">
                       <span class="mo-mega-item-text" title="{{ $d['name'] }}">{{ $d['name'] }}</span>
-                      <span class="badge-num" style="background:#dbeafe;color:#1e40af;font-size:11px;">{{ $d['count'] }} tòa</span>
+                      <span class="badge-num badge-num--primary-sm">{{ $d['count'] }} tòa</span>
                     </a>
                   @empty
-                    <div class="mo-dropdown-empty" style="padding:10px;font-size:12px;color:#94a3b8;">Đang cập nhật nguồn cung</div>
+                    <div class="mo-dropdown-empty mo-dropdown-empty--compact">Đang cập nhật nguồn cung</div>
                   @endforelse
                 </div>
               </div>
@@ -282,14 +281,14 @@
               <a href="{{ route('home', ['province' => '48']) }}" 
                  class="mo-mega-header-link" 
                  onclick="return handleHeaderFilter(event, 'province', '48', '{{ route('home', ['province' => '48']) }}')">
-                <span><i class="fa-solid fa-city" style="color:#2563eb;margin-right:8px;"></i> <strong>Xem tất cả văn phòng cho thuê Đà Nẵng</strong></span>
-                <span class="badge-num" style="background:#dbeafe;color:#1e40af;font-weight:700;">{{ $dnCount }} cao ốc</span>
+                <span><i class="fa-solid fa-city mo-mega-city-icon"></i> <strong>Xem tất cả văn phòng cho thuê Đà Nẵng</strong></span>
+                <span class="badge-num badge-num--primary-bold">{{ $dnCount }} cao ốc</span>
               </a>
 
               <div class="mo-nav-mega-grid mo-grid-danang">
                 <!-- Cột 1: Phường / Xã -->
                 <div class="mo-mega-col">
-                  <div class="mo-mega-col-title"><i class="fa-solid fa-map-pin" style="color:#2563eb;margin-right:6px;font-size:12px;"></i> Phường / Xã</div>
+                  <div class="mo-mega-col-title"><i class="fa-solid fa-map-pin mo-mega-col-icon"></i> Phường / Xã</div>
                   @forelse(($dnInfo['wards'] ?? []) as $w)
                     <a href="{{ route('home', ['district' => $w['display_label'], 'province' => '48']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $w['display_label'] }}', '{{ route('home', ['district' => $w['display_label'], 'province' => '48']) }}', '48')">
                       <span class="mo-mega-item-text" title="{{ $w['display_label'] }}">
@@ -299,24 +298,24 @@
                         @endif
                       </span>
                       @if(($w['count'] ?? 0) > 0)
-                        <span class="badge-num" style="background:#dbeafe;color:#1e40af;font-size:11px;">{{ $w['count'] }} tòa</span>
+                        <span class="badge-num badge-num--primary-sm">{{ $w['count'] }} tòa</span>
                       @endif
                     </a>
                   @empty
-                    <div class="mo-dropdown-empty" style="padding:10px;font-size:12px;color:#94a3b8;">Đang cập nhật nguồn cung</div>
+                    <div class="mo-dropdown-empty mo-dropdown-empty--compact">Đang cập nhật nguồn cung</div>
                   @endforelse
                 </div>
 
                 <!-- Cột 2: Quận / Huyện -->
                 <div class="mo-mega-col">
-                  <div class="mo-mega-col-title"><i class="fa-solid fa-location-dot" style="color:#2563eb;margin-right:6px;font-size:12px;"></i> Quận / Huyện</div>
+                  <div class="mo-mega-col-title"><i class="fa-solid fa-location-dot mo-mega-col-icon"></i> Quận / Huyện</div>
                   @forelse($dnDistricts as $d)
                     <a href="{{ route('home', ['district' => $d['name'], 'province' => '48']) }}" class="mo-mega-item" onclick="return handleHeaderFilter(event, 'district', '{{ $d['name'] }}', '{{ route('home', ['district' => $d['name'], 'province' => '48']) }}', '48')">
                       <span class="mo-mega-item-text" title="{{ $d['name'] }}">{{ $d['name'] }}</span>
-                      <span class="badge-num" style="background:#dbeafe;color:#1e40af;font-size:11px;">{{ $d['count'] }} tòa</span>
+                      <span class="badge-num badge-num--primary-sm">{{ $d['count'] }} tòa</span>
                     </a>
                   @empty
-                    <div class="mo-dropdown-empty" style="padding:10px;font-size:12px;color:#94a3b8;">Đang cập nhật nguồn cung</div>
+                    <div class="mo-dropdown-empty mo-dropdown-empty--compact">Đang cập nhật nguồn cung</div>
                   @endforelse
                 </div>
               </div>
@@ -347,7 +346,7 @@
                   <a href="{{ route('home', ['province' => $pCode]) }}" 
                      class="mo-dropdown-link" 
                      onclick="return handleHeaderFilter(event, 'province', '{{ $pCode }}', '{{ route('home', ['province' => $pCode]) }}')">
-                    <span><i class="fa-solid fa-location-dot" style="color:#10b981;margin-right:6px;"></i> <strong>{{ $cleanProvName }}</strong></span>
+                    <span><i class="fa-solid fa-location-dot mo-dropdown-icon--other"></i> <strong>{{ $cleanProvName }}</strong></span>
                     <span class="badge-num">{{ $pCount }} tòa</span>
                   </a>
                 @endforeach
@@ -359,8 +358,7 @@
               @endif
               <div class="mo-dropdown-divider"></div>
               <a href="{{ route('quote.page') }}" 
-                 class="mo-dropdown-link" 
-                 style="color:#ea580c;font-weight:600;">
+                 class="mo-dropdown-link mo-dropdown-link--propose">
                 <span><i class="fa-solid fa-plus-circle"></i> Đề xuất tỉnh thành khác</span>
               </a>
             </div>
@@ -380,48 +378,47 @@
               <a href="{{ route('home') }}" 
                  class="mo-dropdown-link" 
                  onclick="return handleHeaderFilter(event, 'reset', null, '{{ route('home') }}')">
-                <span><i class="fa-solid fa-layer-group" style="color:#64748b;margin-right:8px;"></i> <strong>Tất cả theo hạng</strong></span>
+                <span><i class="fa-solid fa-layer-group mo-dropdown-icon--grade-all"></i> <strong>Tất cả theo hạng</strong></span>
               </a>
               <div class="mo-dropdown-divider"></div>
               <a href="{{ route('home', ['grade' => 'A']) }}" 
                  class="mo-dropdown-link {{ request('grade') === 'A' ? 'active-link' : '' }}" 
                  onclick="return handleHeaderFilter(event, 'grade', 'A', '{{ route('home', ['grade' => 'A']) }}')">
-                <span><i class="fa-solid fa-award" style="color:#f59e0b;margin-right:8px;"></i> Văn phòng Hạng A</span>
-                <span class="badge-num" style="background:#fef3c7;color:#d97706;font-size:11px;">Quốc tế</span>
+                <span><i class="fa-solid fa-award mo-dropdown-icon--grade-a"></i> Văn phòng Hạng A</span>
+                <span class="badge-num badge-num--grade-a">Quốc tế</span>
               </a>
               <a href="{{ route('home', ['grade' => 'B']) }}" 
                  class="mo-dropdown-link {{ request('grade') === 'B' ? 'active-link' : '' }}" 
                  onclick="return handleHeaderFilter(event, 'grade', 'B', '{{ route('home', ['grade' => 'B']) }}')">
-                <span><i class="fa-solid fa-building" style="color:#3b82f6;margin-right:8px;"></i> Văn phòng Hạng B</span>
-                <span class="badge-num" style="background:#dbeafe;color:#1d4ed8;font-size:11px;">Chuyên nghiệp</span>
+                <span><i class="fa-solid fa-building mo-dropdown-icon--grade-b"></i> Văn phòng Hạng B</span>
+                <span class="badge-num badge-num--grade-b">Chuyên nghiệp</span>
               </a>
               <a href="{{ route('home', ['grade' => 'C']) }}" 
                  class="mo-dropdown-link {{ request('grade') === 'C' ? 'active-link' : '' }}" 
                  onclick="return handleHeaderFilter(event, 'grade', 'C', '{{ route('home', ['grade' => 'C']) }}')">
-                <span><i class="fa-regular fa-building" style="color:#10b981;margin-right:8px;"></i> Văn phòng Hạng C</span>
-                <span class="badge-num" style="background:#d1fae5;color:#047857;font-size:11px;">Tiêu chuẩn</span>
+                <span><i class="fa-regular fa-building mo-dropdown-icon--grade-c"></i> Văn phòng Hạng C</span>
+                <span class="badge-num badge-num--grade-c">Tiêu chuẩn</span>
               </a>
               <a href="{{ route('home', ['price' => 'under500k']) }}" 
                  class="mo-dropdown-link {{ in_array(request('price'), ['under500k', 'under20']) ? 'active-link' : '' }}" 
                  onclick="return handleHeaderFilter(event, 'price', 'under500k', '{{ route('home', ['price' => 'under500k']) }}')">
-                <span><i class="fa-solid fa-tag" style="color:#8b5cf6;margin-right:8px;"></i> Văn phòng Giá Rẻ</span>
-                <span class="badge-num" style="background:#ede9fe;color:#6d28d9;font-size:11px;">&lt; 500k/m²</span>
+                <span><i class="fa-solid fa-tag mo-dropdown-icon--grade-budget"></i> Văn phòng Giá Rẻ</span>
+                <span class="badge-num badge-num--grade-budget">&lt; 500k/m²</span>
               </a>
             </div>
           </div>
 
           <!-- 7. Nhận Báo Giá -->
           <a href="{{ route('quote.page') }}" 
-             class="mo-nav-item {{ request()->routeIs('quote.page') ? 'active' : '' }}" 
-             style="text-decoration:none;">Nhận Báo Giá</a>
+             class="mo-nav-item mo-nav-item--link {{ request()->routeIs('quote.page') ? 'active' : '' }}">Nhận Báo Giá</a>
 
         </nav>
 
         <div class="mo-header-actions">
           <!-- Nút Đăng Nhập / Thông tin User Auth -->
-          <div id="auth-actions-container" style="display: inline-flex; align-items: center; justify-content: flex-start; width: 100%; position: relative;">
+          <div id="auth-actions-container" class="mo-auth-actions">
             <!-- Chưa đăng nhập: Nút mở Modal Login -->
-            <button id="btn-open-login" class="btn-mo-primary" style="background:#0f3361; color:#fff; padding:7px 14px; border-radius:6px; font-weight:700; font-size:13px; white-space: nowrap; border: 1px solid #2563eb; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);" onclick="openLoginModal()">
+            <button id="btn-open-login" class="btn-mo-primary mo-btn-login" onclick="openLoginModal()">
               <i class="fa-solid fa-right-to-bracket"></i> Đăng Nhập
             </button>
 
@@ -442,12 +439,12 @@
     <!-- Off-canvas Mobile Menu Drawer -->
     <aside id="mo-mobile-drawer" class="mo-mobile-drawer" aria-label="Menu điều hướng di động">
       <div class="mo-drawer-header">
-        <a href="{{ route('home') }}" class="mo-logo" onclick="closeMobileMenu(); return handlePublicLogoClick(event);" title="Về trang chủ Cổng thông tin" style="cursor: pointer; text-decoration: none;">
+        <a href="{{ route('home') }}" class="mo-logo mo-logo--link" onclick="closeMobileMenu(); return handlePublicLogoClick(event);" title="Về trang chủ Cổng thông tin">
           <div class="mo-logo-icon">
             <i class="fa-solid fa-building-wheat"></i>
           </div>
           <div class="mo-logo-text">
-            <h1 style="font-size: 18px;">Office</h1>
+            <h1 class="mo-drawer-brand-title">Office</h1>
           </div>
         </a>
         <button type="button" class="mo-drawer-close-btn" onclick="closeMobileMenu()" aria-label="Đóng menu">
@@ -458,7 +455,7 @@
       <div class="mo-drawer-body">
         <!-- Quick Action Quote Button -->
         <div class="mo-drawer-quick-actions">
-          <a href="{{ route('quote.page') }}" class="btn-mo-orange" style="width: 100%; justify-content: center; font-size: 13.5px; padding: 10px 14px; text-decoration: none;" onclick="closeMobileMenu()">
+          <a href="{{ route('quote.page') }}" class="btn-mo-orange mo-drawer-quote-btn" onclick="closeMobileMenu()">
             <i class="fa-solid fa-calculator"></i> Nhận Báo Giá Nhanh 2026
           </a>
         </div>
@@ -469,22 +466,22 @@
           <a href="{{ route('home') }}" 
              class="mo-drawer-link {{ (request()->routeIs('home') && !request()->has('province') && !request()->has('province_code') && !request()->has('district') && !request()->has('grade')) ? 'active' : '' }}"
              onclick="closeMobileMenu(); return handleHeaderFilter(event, 'reset', null, '{{ route('home') }}')">
-            <i class="fa-solid fa-globe" style="color: #2563eb; width: 18px;"></i>
+            <i class="fa-solid fa-globe mo-drawer-icon mo-drawer-icon--primary"></i>
             <span>Toàn Quốc</span>
-            <span class="badge-num" style="background:#dbeafe;color:#1e40af;margin-left:auto;font-size:11px;font-weight:700;">{{ $totalNationwide }} cao ốc</span>
+            <span class="badge-num badge-num--drawer badge-num--drawer-auto">{{ $totalNationwide }} cao ốc</span>
           </a>
 
           <!-- 2. Hà Nội Accordion -->
           <div class="mo-drawer-accordion-item">
             <button type="button" class="mo-drawer-accordion-btn" onclick="toggleDrawerAccordion(this)">
-              <span><i class="fa-solid fa-city" style="color: #2563eb; width: 18px;"></i> Hà Nội</span>
-              <span class="badge-num" style="background:#dbeafe;color:#1e40af;font-size:11px;font-weight:700;">{{ $hnCount }} tòa</span>
+              <span><i class="fa-solid fa-city mo-drawer-icon mo-drawer-icon--primary"></i> Hà Nội</span>
+              <span class="badge-num badge-num--drawer">{{ $hnCount }} tòa</span>
               <i class="fa-solid fa-chevron-down accordion-caret"></i>
             </button>
             <div class="mo-drawer-accordion-content">
               <a href="{{ route('home', ['province' => '1']) }}" class="mo-drawer-sublink highlight" onclick="closeMobileMenu(); return handleHeaderFilter(event, 'province', '1', '{{ route('home', ['province' => '1']) }}')">
                 <span><i class="fa-solid fa-arrow-right"></i> Tất cả văn phòng Hà Nội</span>
-                <span class="badge-num" style="background:#dbeafe;color:#1e40af;font-size:10.5px;">{{ $hnCount }}</span>
+                <span class="badge-num badge-num--primary-xs">{{ $hnCount }}</span>
               </a>
               @if(!empty($hnDistricts))
                 <div class="mo-drawer-subgroup-title">Khu vực / Quận trọng điểm:</div>
@@ -502,14 +499,14 @@
           <!-- 3. TP. Hồ Chí Minh Accordion -->
           <div class="mo-drawer-accordion-item">
             <button type="button" class="mo-drawer-accordion-btn" onclick="toggleDrawerAccordion(this)">
-              <span><i class="fa-solid fa-city" style="color: #2563eb; width: 18px;"></i> TP. Hồ Chí Minh</span>
-              <span class="badge-num" style="background:#dbeafe;color:#1e40af;font-size:11px;font-weight:700;">{{ $hcmCount }} tòa</span>
+              <span><i class="fa-solid fa-city mo-drawer-icon mo-drawer-icon--primary"></i> TP. Hồ Chí Minh</span>
+              <span class="badge-num badge-num--drawer">{{ $hcmCount }} tòa</span>
               <i class="fa-solid fa-chevron-down accordion-caret"></i>
             </button>
             <div class="mo-drawer-accordion-content">
               <a href="{{ route('home', ['province' => '79']) }}" class="mo-drawer-sublink highlight" onclick="closeMobileMenu(); return handleHeaderFilter(event, 'province', '79', '{{ route('home', ['province' => '79']) }}')">
                 <span><i class="fa-solid fa-arrow-right"></i> Tất cả văn phòng TP.HCM</span>
-                <span class="badge-num" style="background:#dbeafe;color:#1e40af;font-size:10.5px;">{{ $hcmCount }}</span>
+                <span class="badge-num badge-num--primary-xs">{{ $hcmCount }}</span>
               </a>
               @if(!empty($hcmDistricts))
                 <div class="mo-drawer-subgroup-title">Khu vực / Quận trọng điểm:</div>
@@ -527,14 +524,14 @@
           <!-- 4. Đà Nẵng Accordion -->
           <div class="mo-drawer-accordion-item">
             <button type="button" class="mo-drawer-accordion-btn" onclick="toggleDrawerAccordion(this)">
-              <span><i class="fa-solid fa-water" style="color: #2563eb; width: 18px;"></i> Đà Nẵng</span>
-              <span class="badge-num" style="background:#dbeafe;color:#1e40af;font-size:11px;font-weight:700;">{{ $dnCount }} tòa</span>
+              <span><i class="fa-solid fa-water mo-drawer-icon mo-drawer-icon--primary"></i> Đà Nẵng</span>
+              <span class="badge-num badge-num--drawer">{{ $dnCount }} tòa</span>
               <i class="fa-solid fa-chevron-down accordion-caret"></i>
             </button>
             <div class="mo-drawer-accordion-content">
               <a href="{{ route('home', ['province' => '48']) }}" class="mo-drawer-sublink highlight" onclick="closeMobileMenu(); return handleHeaderFilter(event, 'province', '48', '{{ route('home', ['province' => '48']) }}')">
                 <span><i class="fa-solid fa-arrow-right"></i> Tất cả văn phòng Đà Nẵng</span>
-                <span class="badge-num" style="background:#dbeafe;color:#1e40af;font-size:10.5px;">{{ $dnCount }}</span>
+                <span class="badge-num badge-num--primary-xs">{{ $dnCount }}</span>
               </a>
               @if(!empty($dnDistricts))
                 <div class="mo-drawer-tags-grid">
@@ -551,7 +548,7 @@
           <!-- 5. Tỉnh thành khác Accordion -->
           <div class="mo-drawer-accordion-item">
             <button type="button" class="mo-drawer-accordion-btn" onclick="toggleDrawerAccordion(this)">
-              <span><i class="fa-solid fa-map-location-dot" style="color: #10b981; width: 18px;"></i> Khu Vực Khác</span>
+              <span><i class="fa-solid fa-map-location-dot mo-drawer-icon mo-drawer-icon--emerald"></i> Khu Vực Khác</span>
               <i class="fa-solid fa-chevron-down accordion-caret"></i>
             </button>
             <div class="mo-drawer-accordion-content">
@@ -564,10 +561,10 @@
                 @endphp
                 <a href="{{ route('home', ['province' => $pCode]) }}" class="mo-drawer-sublink" onclick="closeMobileMenu(); return handleHeaderFilter(event, 'province', '{{ $pCode }}', '{{ route('home', ['province' => $pCode]) }}')">
                   <span>{{ $cleanProvName }}</span>
-                  <span class="badge-num" style="background:#f1f5f9;color:#475569;font-size:10.5px;">{{ $pCount }} tòa</span>
+                  <span class="badge-num badge-num--slate-xs">{{ $pCount }} tòa</span>
                 </a>
               @empty
-                <div style="padding: 8px 12px; font-size: 12px; color: #94a3b8;">Đang mở rộng mạng lưới tỉnh thành</div>
+                <div class="mo-drawer-empty">Đang mở rộng mạng lưới tỉnh thành</div>
               @endforelse
             </div>
           </div>
@@ -575,21 +572,21 @@
           <!-- 6. Phân Loại Hạng & Giá Accordion -->
           <div class="mo-drawer-accordion-item">
             <button type="button" class="mo-drawer-accordion-btn" onclick="toggleDrawerAccordion(this)">
-              <span><i class="fa-solid fa-layer-group" style="color: #8b5cf6; width: 18px;"></i> Hạng & Giá Thuê</span>
+              <span><i class="fa-solid fa-layer-group mo-drawer-icon mo-drawer-icon--violet"></i> Hạng & Giá Thuê</span>
               <i class="fa-solid fa-chevron-down accordion-caret"></i>
             </button>
             <div class="mo-drawer-accordion-content">
               <a href="{{ route('home', ['grade' => 'A']) }}" class="mo-drawer-sublink" onclick="closeMobileMenu(); return handleHeaderFilter(event, 'grade', 'A', '{{ route('home', ['grade' => 'A']) }}')">
-                <span><i class="fa-solid fa-award" style="color:#eab308;margin-right:6px;"></i> Văn phòng Hạng A</span>
+                <span><i class="fa-solid fa-award mo-drawer-subicon mo-drawer-subicon--yellow"></i> Văn phòng Hạng A</span>
               </a>
               <a href="{{ route('home', ['grade' => 'B']) }}" class="mo-drawer-sublink" onclick="closeMobileMenu(); return handleHeaderFilter(event, 'grade', 'B', '{{ route('home', ['grade' => 'B']) }}')">
-                <span><i class="fa-solid fa-building" style="color:#3b82f6;margin-right:6px;"></i> Văn phòng Hạng B</span>
+                <span><i class="fa-solid fa-building mo-drawer-subicon mo-drawer-subicon--blue"></i> Văn phòng Hạng B</span>
               </a>
               <a href="{{ route('home', ['grade' => 'C']) }}" class="mo-drawer-sublink" onclick="closeMobileMenu(); return handleHeaderFilter(event, 'grade', 'C', '{{ route('home', ['grade' => 'C']) }}')">
-                <span><i class="fa-regular fa-building" style="color:#10b981;margin-right:6px;"></i> Văn phòng Hạng C</span>
+                <span><i class="fa-regular fa-building mo-drawer-subicon mo-drawer-subicon--emerald"></i> Văn phòng Hạng C</span>
               </a>
               <a href="{{ route('home', ['price' => 'under500k']) }}" class="mo-drawer-sublink" onclick="closeMobileMenu(); return handleHeaderFilter(event, 'price', 'under500k', '{{ route('home', ['price' => 'under500k']) }}')">
-                <span><i class="fa-solid fa-tag" style="color:#8b5cf6;margin-right:6px;"></i> Văn phòng Tiết Kiệm (&lt; 500k/m²)</span>
+                <span><i class="fa-solid fa-tag mo-drawer-subicon mo-drawer-subicon--violet"></i> Văn phòng Tiết Kiệm (&lt; 500k/m²)</span>
               </a>
             </div>
           </div>
@@ -598,16 +595,16 @@
           <a href="{{ route('quote.page') }}"
              class="mo-drawer-link {{ request()->routeIs('quote.page') ? 'active' : '' }}"
              onclick="closeMobileMenu();">
-            <i class="fa-solid fa-file-invoice-dollar" style="color: #f97316; width: 18px;"></i>
+            <i class="fa-solid fa-file-invoice-dollar mo-drawer-icon mo-drawer-icon--orange"></i>
             <span>Tư Vấn Miễn Phí & Khảo Sát</span>
           </a>
         </div>
       </div>
 
       <div class="mo-drawer-footer">
-        <div style="font-size: 11.5px; color: #64748b; margin-bottom: 4px;">Hotline tư vấn hỗ trợ khảo sát:</div>
-        <a href="tel:19006868" style="font-weight: 700; color: #0f3361; font-size: 14.5px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
-          <i class="fa-solid fa-phone-volume" style="color: #ea580c;"></i> 1900 6868 - 0903 000 888
+        <div class="mo-drawer-hotline-label">Hotline tư vấn hỗ trợ khảo sát:</div>
+        <a href="tel:19006868" class="mo-drawer-hotline-link">
+          <i class="fa-solid fa-phone-volume mo-drawer-hotline-icon"></i> 1900 6868 - 0903 000 888
         </a>
       </div>
     </aside>

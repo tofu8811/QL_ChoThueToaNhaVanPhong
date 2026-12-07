@@ -22,9 +22,9 @@
   <link rel="stylesheet" href="{{ asset('css/portal.css') }}">
   @livewireStyles
   @stack('styles')
-  @vite('resources/js/app.js')
+  @vite(['resources/css/views-shared.css', 'resources/js/app.js'])
   <script src="{{ asset('js/guards/portal-cookie-sync.js') }}"></script>
-</head><body style="margin: 0 !important; padding: 0 !important;">
+</head><body class="layout-body-reset">
   @yield('content')
 
   <!-- Modals (Báo giá nhanh, Ticket sự cố, Đăng nhập hệ thống) -->

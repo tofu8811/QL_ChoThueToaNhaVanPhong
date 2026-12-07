@@ -23,33 +23,34 @@
   <link rel="stylesheet" href="{{ asset('css/bms.css') }}">
   @livewireStyles
   @stack('styles')
+  @vite('resources/css/views-shared.css')
 
   <!-- Auth Guard Client-Side Sync -->
   <script src="{{ asset('js/guards/tenant-guard.js') }}"></script>
 </head>
-<body style="margin: 0 !important; padding: 0 !important; background: #f8fafc; color: #1e293b;">
+<body class="layout-body-reset layout-body-tenant">
   <!-- Tenant Workspace Header -->
-  <header style="background: #ffffff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 1200; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-    <div class="container" style="display: flex; justify-content: space-between; align-items: center; height: 64px;">
-      <div style="display: flex; align-items: center; gap: 12px;">
-        <a href="{{ route('home') }}" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0f172a;" title="Về trang chủ Cổng thông tin">
-          <div style="width: 36px; height: 36px; border-radius: 9px; background: linear-gradient(135deg, #2563eb, #1d4ed8); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px;">
+  <header class="tenant-header">
+    <div class="container tenant-header-inner">
+      <div class="tenant-header-brand-wrap">
+        <a href="{{ route('home') }}" class="tenant-header-brand-link" title="Về trang chủ Cổng thông tin">
+          <div class="tenant-header-logo-box">
             <i class="fa-solid fa-building"></i>
           </div>
           <div>
-            <span style="font-size: 18px; font-weight: 800; letter-spacing: -0.3px; color: #0f172a;">Office</span>
-            <span style="font-size: 11px; font-weight: 700; color: #2563eb; background: #eff6ff; padding: 2px 7px; border-radius: 6px; margin-left: 6px; text-transform: uppercase;">Tenant</span>
+            <span class="tenant-header-brand-name">Office</span>
+            <span class="tenant-header-role-tag">Tenant</span>
           </div>
         </a>
       </div>
 
-      <div style="display: flex; align-items: center; gap: 16px;">
-        <a href="{{ route('home') }}" style="font-size: 13.5px; font-weight: 600; color: #64748b; text-decoration: none; display: flex; align-items: center; gap: 6px;">
+      <div class="tenant-header-actions">
+        <a href="{{ route('home') }}" class="tenant-header-portal-link">
           <i class="fa-solid fa-globe"></i> Cổng thông tin
         </a>
         <!-- Chuông thông báo đồng bộ cho Khách thuê -->
         @include('components.notification-bell')
-        <div style="height: 20px; width: 1px; background: #cbd5e1;"></div>
+        <div class="tenant-header-divider"></div>
         @include('components.user-dropdown-menu')
       </div>
     </div>

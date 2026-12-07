@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    BMS MODULE: DASHBOARD (TỔNG QUAN ĐIỀU HÀNH ADMIN & PM)
    ========================================================================== */
 
@@ -104,7 +104,7 @@
 }
 
 .bms-kpi-icon--rose {
-  background: #fef2f2;
+  background: var(--color-red-50);
   color: #e11d48;
 }
 
@@ -114,7 +114,7 @@
 
 .bms-kpi-pill--rose {
   background: #fee2e2;
-  color: #b91c1c;
+  color: var(--color-red-700);
 }
 
 .bms-dash-pm-section {
@@ -244,7 +244,7 @@
 }
 
 .bms-dash-chart-foot-icon {
-  color: #16a34a;
+  color: var(--color-green-600);
 }
 
 .bms-dash-chart-foot-val {
@@ -268,8 +268,8 @@
 }
 
 .bms-dash-ticket-item--urgent {
-  background: #fffbeb;
-  border-color: #fde68a;
+  background: var(--color-amber-50);
+  border-color: var(--color-amber-200);
 }
 
 .bms-dash-ticket-info {
@@ -287,7 +287,7 @@
 }
 
 .bms-dash-ticket-item--urgent .bms-dash-ticket-title {
-  color: #92400e;
+  color: var(--color-amber-800);
 }
 
 .bms-dash-ticket-meta {
@@ -296,7 +296,7 @@
 }
 
 .bms-dash-ticket-item--urgent .bms-dash-ticket-meta {
-  color: #b45309;
+  color: var(--color-amber-700);
 }
 
 .bms-dash-ticket-btn {
@@ -553,8 +553,8 @@
 }
 
 .bms-dash-alert-tag--amber {
-  background: #fef3c7;
-  color: #b45309;
+  background: var(--color-amber-100);
+  color: var(--color-amber-700);
 }
 
 .bms-dash-alert-tag--blue {
@@ -603,7 +603,7 @@
 }
 
 .bms-dash-alert-foot-val--emerald { color: var(--color-emerald-dark); }
-.bms-dash-alert-foot-val--amber { color: #d97706; }
+.bms-dash-alert-foot-val--amber { color: var(--color-amber-600); }
 .bms-dash-alert-foot-val--blue { color: var(--color-primary-dark); }
 
 .bms-dash-alert-btn {
@@ -615,7 +615,7 @@
 
 .bms-dash-alert-btn--soft-blue {
   background: var(--color-primary-soft);
-  border: 1px solid #bfdbfe;
+  border: 1px solid var(--color-blue-200);
   color: var(--color-primary-dark);
   font-weight: 700;
   padding: 5px 12px;

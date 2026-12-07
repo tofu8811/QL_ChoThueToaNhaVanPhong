@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    LIVEWIRE MODULE: CONTRACT MANAGER (QUẢN LÝ HỢP ĐỒNG & CHỐNG TRÙNG LỊCH)
    ========================================================================== */
 
@@ -91,12 +91,12 @@
   max-width: 620px;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
   overflow: hidden;
-  border: 1px solid #bbf7d0;
+  border: 1px solid var(--color-green-200);
 }
 
 .lw-cm-overlap-alert {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
+  background: var(--color-red-50);
+  border: 1px solid var(--color-red-200);
   color: #991b1b;
   padding: 12px 16px;
   border-radius: var(--radius-sm);
@@ -185,7 +185,7 @@
 .lw-cm-units-remove-btn {
   background: none;
   border: none;
-  color: #ef4444;
+  color: var(--color-red-500);
   cursor: pointer;
 }
 
@@ -291,7 +291,7 @@
   padding: 3px 8px;
   font-size: 11.5px;
   color: var(--color-sky-dark);
-  border-color: #bae6fd;
+  border-color: var(--color-sky-200);
   cursor: pointer;
 }
 
@@ -338,7 +338,7 @@
 
 .lw-cm-scan-pdf-icon {
   font-size: 20px;
-  color: #ef4444;
+  color: var(--color-red-500);
 }
 
 .lw-cm-scan-name {
@@ -479,8 +479,8 @@
 .lw-cm-sm-desc { margin-top: 0; color: var(--color-slate-500); }
 
 .lw-cm-term-warn {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
+  background: var(--color-red-50);
+  border: 1px solid var(--color-red-200);
   padding: 10px 14px;
   border-radius: var(--radius-sm);
   margin-bottom: 14px;
@@ -508,7 +508,7 @@
 
 /* Credential Modal */
 .lw-cm-cred-head {
-  background: linear-gradient(135deg, #15803d, #166534);
+  background: linear-gradient(135deg, var(--color-green-700), var(--color-green-800));
   padding: 18px 24px;
   color: var(--color-white);
   display: flex;
@@ -531,8 +531,8 @@
 .lw-cm-cred-body { padding: 24px; }
 
 .lw-cm-cred-queue-box {
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
+  background: var(--color-green-50);
+  border: 1px solid var(--color-green-200);
   border-radius: var(--radius-md);
   padding: 12px 16px;
   margin-bottom: 18px;
@@ -542,14 +542,14 @@
 }
 
 .lw-cm-cred-plane-icon {
-  color: #15803d;
+  color: var(--color-green-700);
   font-size: 18px;
   margin-top: 2px;
 }
 
 .lw-cm-cred-queue-text {
   font-size: 13px;
-  color: #166534;
+  color: var(--color-green-800);
   line-height: 1.5;
 }
 
@@ -616,14 +616,14 @@
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  border-color: #15803d;
-  color: #15803d;
-  background: #f0fdf4;
+  border-color: var(--color-green-700);
+  color: var(--color-green-700);
+  background: var(--color-green-50);
 }
 
 .lw-cm-cred-done-btn {
-  background: #15803d;
-  border-color: #15803d;
+  background: var(--color-green-700);
+  border-color: var(--color-green-700);
   padding: 9px 20px;
   font-size: 13px;
 }

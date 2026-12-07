@@ -1,4 +1,5 @@
 @import './base/_variables.css';
+@import './base/_utilities.css';
 @import './components/_layouts.css';
 @import './components/_navigation.css';
 @import './components/_modals.css';

@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    BMS Sidebars (Admin, PM, Sales, Accountant)
    ========================================================================== */
 .bms-brand-header {
@@ -528,8 +528,8 @@
 }
 
 .badge-num--grade-a {
-    background: #fef3c7;
-    color: #d97706;
+    background: var(--color-amber-100);
+    color: var(--color-amber-600);
     font-size: 11px;
 }
 
@@ -578,7 +578,7 @@
 }
 
 .mo-dropdown-icon--grade-b {
-    color: #3b82f6;
+    color: var(--color-blue-500);
     margin-right: 8px;
 }
 
@@ -653,7 +653,7 @@
 }
 
 .mo-drawer-subicon--blue {
-    color: #3b82f6;
+    color: var(--color-blue-500);
 }
 
 .mo-drawer-subicon--emerald {

@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    BMS MODULE: STAFF & RBAC (QUẢN TRỊ NHÂN SỰ & PHÂN QUYỀN)
    ========================================================================== */
 
@@ -43,8 +43,8 @@
   margin-top: 18px;
 }
 
-.bms-staff-subtab-icon--red { color: #ef4444; }
-.bms-staff-subtab-icon--blue { color: #3b82f6; }
+.bms-staff-subtab-icon--red { color: var(--color-red-500); }
+.bms-staff-subtab-icon--blue { color: var(--color-blue-500); }
 .bms-staff-subtab-icon--amber { color: var(--color-amber); }
 .bms-staff-subtab-icon--emerald { color: var(--color-emerald); }
 .bms-staff-subtab-icon--indigo { color: #6366f1; }
@@ -144,7 +144,7 @@
 }
 
 .bms-staff-avatar--super {
-  background: #ef4444;
+  background: var(--color-red-500);
 }
 
 .bms-staff-name-strong {
@@ -173,13 +173,13 @@
 }
 
 .bms-staff-act-btn--warn {
-  color: #d97706;
-  border-color: #fde68a;
+  color: var(--color-amber-600);
+  border-color: var(--color-amber-200);
 }
 
 .bms-staff-act-btn--danger {
   color: var(--color-danger);
-  border-color: #fca5a5;
+  border-color: var(--color-red-300);
 }
 
 .bms-staff-empty-td {
@@ -228,12 +228,12 @@
 }
 
 .bms-staff-code-pill--pm {
-  color: #b45309;
-  background: #fef3c7;
+  color: var(--color-amber-700);
+  background: var(--color-amber-100);
 }
 
 .bms-staff-code-pill--acc {
-  color: #065f46;
+  color: var(--color-emerald-800);
   background: var(--color-emerald-soft);
 }
 
@@ -268,13 +268,13 @@
 }
 
 .bms-staff-bld-tag--pm {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--color-amber-100);
+  color: var(--color-amber-800);
 }
 
 .bms-staff-bld-tag--acc {
   background: var(--color-emerald-soft);
-  color: #065f46;
+  color: var(--color-emerald-800);
 }
 
 .bms-staff-bld-more {
@@ -288,8 +288,8 @@
 }
 
 .bms-staff-unassigned {
-  color: #b45309;
-  background: #fef3c7;
+  color: var(--color-amber-700);
+  background: var(--color-amber-100);
   padding: 2px 8px;
   border-radius: var(--radius-sm);
   font-size: 11.5px;
@@ -325,8 +325,8 @@
 }
 
 .bms-staff-adjust-yes {
-  background: #dcfce7;
-  color: #15803d;
+  background: var(--color-green-100);
+  color: var(--color-green-700);
   font-size: 11.5px;
   font-weight: 700;
   padding: 2px 8px;
@@ -342,7 +342,7 @@
 .bms-staff-assign-picker-card {
   margin-bottom: 20px;
   background: linear-gradient(135deg, var(--color-slate-50), var(--color-primary-soft));
-  border: 1px solid #bfdbfe;
+  border: 1px solid var(--color-blue-200);
   position: relative;
   z-index: 30;
   overflow: visible;
@@ -404,7 +404,7 @@
   height: 42px;
   padding: 0 14px;
   background: var(--color-white);
-  border: 2px solid #93c5fd;
+  border: 2px solid var(--color-blue-300);
   border-radius: var(--radius-md);
   display: flex;
   align-items: center;
@@ -436,7 +436,7 @@
   left: 0;
   width: 100%;
   background: var(--color-white);
-  border: 1.5px solid #93c5fd;
+  border: 1.5px solid var(--color-blue-300);
   border-radius: 10px;
   box-shadow: 0 14px 30px -6px rgba(15, 23, 42, 0.18);
   z-index: 250;
@@ -517,9 +517,9 @@
   gap: 8px;
 }
 
-.bms-staff-assign-h4--sales { color: #1e3a8a; }
-.bms-staff-assign-h4--pm { color: #92400e; }
-.bms-staff-assign-h4--acc { color: #065f46; }
+.bms-staff-assign-h4--sales { color: var(--color-blue-900); }
+.bms-staff-assign-h4--pm { color: var(--color-amber-800); }
+.bms-staff-assign-h4--acc { color: var(--color-emerald-800); }
 
 .bms-staff-assign-p {
   margin: 0;
@@ -533,8 +533,8 @@
 }
 
 .bms-staff-assign-btn--pm {
-  background: #d97706;
-  border-color: #d97706;
+  background: var(--color-amber-600);
+  border-color: var(--color-amber-600);
 }
 
 .bms-staff-assign-btn--acc {

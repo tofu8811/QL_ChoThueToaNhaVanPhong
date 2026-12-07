@@ -1,0 +1,27 @@
+/* ==========================================================================
+   BASE UTILITIES (DÙNG CHUNG TOÀN HỆ THỐNG)
+   ========================================================================== */
+
+.u-hidden {
+  display: none;
+}
+
+.u-mono {
+  font-family: monospace;
+}
+
+.u-nowrap {
+  white-space: nowrap;
+}
+
+.u-flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.u-flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}

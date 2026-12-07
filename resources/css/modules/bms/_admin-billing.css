@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    BMS MODULE: ADMIN BILLING (BÁO CÁO DOANH THU & CÔNG NỢ)
    ========================================================================== */
 
@@ -38,26 +38,26 @@
 }
 
 .bms-ab-kpi-icon--overdue {
-  background: #fef2f2;
-  color: #ef4444;
+  background: var(--color-red-50);
+  color: var(--color-red-500);
 }
 
 .bms-ab-kpi-icon--warn {
-  background: #fef3c7;
-  color: #d97706;
+  background: var(--color-amber-100);
+  color: var(--color-amber-600);
 }
 
-.bms-ab-kpi-number--overdue { color: #ef4444; }
-.bms-ab-kpi-number--warn { color: #d97706; }
+.bms-ab-kpi-number--overdue { color: var(--color-red-500); }
+.bms-ab-kpi-number--warn { color: var(--color-amber-600); }
 
 .bms-ab-kpi-pill--overdue {
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--color-red-50);
+  color: var(--color-red-700);
 }
 
 .bms-ab-kpi-pill--warn {
-  background: #fef3c7;
-  color: #b45309;
+  background: var(--color-amber-100);
+  color: var(--color-amber-700);
 }
 
 .bms-ab-overdue-val {
@@ -276,7 +276,7 @@
 }
 
 .bms-ab-val-rem--has-debt {
-  color: #d97706;
+  color: var(--color-amber-600);
 }
 
 .bms-ab-overdue-sub {
@@ -380,7 +380,7 @@
 }
 
 .bms-ab-rem-line--debt {
-  color: #d97706;
+  color: var(--color-amber-600);
 }
 
 .bms-ab-detail-btn {
@@ -517,7 +517,7 @@
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 10px;
   background: var(--color-primary-soft);
-  border: 1px solid #bfdbfe;
+  border: 1px solid var(--color-blue-200);
   border-radius: 10px;
   padding: 12px 14px;
   margin-bottom: 16px;
@@ -525,7 +525,7 @@
 }
 
 .bms-ab-modal-sum-lbl { color: var(--color-slate-600); }
-.bms-ab-modal-sum-lbl--navy { color: #1e3a8a; }
+.bms-ab-modal-sum-lbl--navy { color: var(--color-blue-900); }
 .bms-ab-modal-sum-lbl--emerald { color: var(--color-emerald-text); }
 .bms-ab-modal-sum-val--blue { color: var(--color-primary-dark); }
 .bms-ab-modal-sum-val--emerald { color: var(--color-emerald-dark); }

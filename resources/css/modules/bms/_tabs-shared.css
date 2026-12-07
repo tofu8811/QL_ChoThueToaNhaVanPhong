@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    BMS Tabs Shared: KPI Cards, Tables, Mail Settings, Billing & Sales
    ========================================================================== */
 .bms-page-header--end {
@@ -75,21 +75,21 @@
 /* KPI Icon & Number Variants */
 .bms-kpi-icon--blue { background: var(--color-primary-soft); color: var(--color-primary); }
 .bms-kpi-icon--emerald { background: var(--color-emerald-soft); color: var(--color-emerald); }
-.bms-kpi-icon--amber { background: #fef3c7; color: #d97706; }
-.bms-kpi-icon--danger { background: #fef2f2; color: #ef4444; }
-.bms-kpi-icon--purple { background: #f3e8ff; color: #7e22ce; }
+.bms-kpi-icon--amber { background: var(--color-amber-100); color: var(--color-amber-600); }
+.bms-kpi-icon--danger { background: var(--color-red-50); color: var(--color-red-500); }
+.bms-kpi-icon--purple { background: #f3e8ff; color: var(--color-purple-700); }
 
 .bms-kpi-number--slate { color: var(--color-slate-900); font-size: 26px; }
 .bms-kpi-number--emerald { color: var(--color-emerald); font-size: 26px; }
-.bms-kpi-number--amber { color: #d97706; font-size: 26px; }
-.bms-kpi-number--amber-sm { color: #d97706; font-size: 22px; }
-.bms-kpi-number--danger { color: #ef4444; font-size: 26px; }
-.bms-kpi-number--purple { color: #7e22ce; font-size: 26px; }
+.bms-kpi-number--amber { color: var(--color-amber-600); font-size: 26px; }
+.bms-kpi-number--amber-sm { color: var(--color-amber-600); font-size: 22px; }
+.bms-kpi-number--danger { color: var(--color-red-500); font-size: 26px; }
+.bms-kpi-number--purple { color: var(--color-purple-700); font-size: 26px; }
 
 .bms-kpi-pill--blue { background: var(--color-primary-soft); color: var(--color-primary-dark); }
 .bms-kpi-pill--emerald { background: var(--color-emerald-soft); color: var(--color-emerald-text); }
-.bms-kpi-pill--amber { background: #fef3c7; color: #b45309; }
-.bms-kpi-pill--danger { background: #fef2f2; color: #b91c1c; }
+.bms-kpi-pill--amber { background: var(--color-amber-100); color: var(--color-amber-700); }
+.bms-kpi-pill--danger { background: var(--color-red-50); color: var(--color-red-700); }
 .bms-kpi-pill--purple { background: #f3e8ff; color: #6d28d9; }
 
 /* Mail Settings */
@@ -121,8 +121,8 @@
     font-weight: 700;
     padding: 3px 9px;
     border-radius: var(--radius-sm);
-    background: #fef3c7;
-    color: #b45309;
+    background: var(--color-amber-100);
+    color: var(--color-amber-700);
 }
 
 .bms-mail-btn {
@@ -136,7 +136,7 @@
 }
 
 .bms-mail-btn--danger {
-    border-color: #fca5a5;
+    border-color: var(--color-red-300);
     color: var(--color-danger);
 }
 
@@ -470,7 +470,7 @@
 
 .badge-filament--purple {
     background: #f3e8ff;
-    color: #7e22ce;
+    color: var(--color-purple-700);
 }
 
 /* Sales Tab & Pipeline */
@@ -484,16 +484,16 @@
 }
 
 .sales-badge--won { background: var(--color-emerald-soft); color: var(--color-emerald-text); }
-.sales-badge--lost { background: #fef2f2; color: #b91c1c; }
-.sales-badge--neg { background: #fffbeb; color: #b45309; }
-.sales-badge--pend { background: #fef3c7; color: #b45309; }
+.sales-badge--lost { background: var(--color-red-50); color: var(--color-red-700); }
+.sales-badge--neg { background: var(--color-amber-50); color: var(--color-amber-700); }
+.sales-badge--pend { background: var(--color-amber-100); color: var(--color-amber-700); }
 .sales-badge--new { background: var(--color-slate-100); color: var(--color-slate-600); }
 
-.sales-pipe--neg { background: #f3e8ff; color: #7e22ce; border: 1px solid #e9d5ff; }
-.sales-pipe--won { background: var(--color-emerald-soft); color: var(--color-emerald-text); border: 1px solid #a7f3d0; }
-.sales-pipe--lost { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-.sales-pipe--pend { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
-.sales-pipe--new { background: var(--color-primary-soft); color: var(--color-primary); border: 1px solid #bfdbfe; }
+.sales-pipe--neg { background: #f3e8ff; color: var(--color-purple-700); border: 1px solid #e9d5ff; }
+.sales-pipe--won { background: var(--color-emerald-soft); color: var(--color-emerald-text); border: 1px solid var(--color-emerald-200); }
+.sales-pipe--lost { background: var(--color-red-50); color: var(--color-red-700); border: 1px solid var(--color-red-200); }
+.sales-pipe--pend { background: var(--color-amber-100); color: var(--color-amber-700); border: 1px solid var(--color-amber-200); }
+.sales-pipe--new { background: var(--color-primary-soft); color: var(--color-primary); border: 1px solid var(--color-blue-200); }
 
 .crm-view-switcher {
     display: inline-flex;
@@ -548,17 +548,17 @@
     align-items: center;
     margin-bottom: 10px;
     padding-bottom: 8px;
-    border-bottom: 2px solid #3b82f6;
+    border-bottom: 2px solid var(--color-blue-500);
 }
 
 .crm-kanban-col-head--neg { border-bottom-color: var(--color-violet); }
 .crm-kanban-col-head--won { border-bottom-color: var(--color-emerald); }
-.crm-kanban-col-head--lost { border-bottom-color: #ef4444; }
+.crm-kanban-col-head--lost { border-bottom-color: var(--color-red-500); }
 
 .crm-kanban-col-title { font-size: 13px; }
-.crm-kanban-col-title--new { color: #1e3a8a; }
+.crm-kanban-col-title--new { color: var(--color-blue-900); }
 .crm-kanban-col-title--neg { color: #5b21b6; }
-.crm-kanban-col-title--won { color: #065f46; }
+.crm-kanban-col-title--won { color: var(--color-emerald-800); }
 .crm-kanban-col-title--lost { color: #991b1b; }
 
 .crm-kanban-list {
@@ -612,7 +612,7 @@
 }
 
 .sales-quote-deposit-row {
-    background: #f0fdf4;
+    background: var(--color-green-50);
 }
 
 .sales-quote-deposit-text {

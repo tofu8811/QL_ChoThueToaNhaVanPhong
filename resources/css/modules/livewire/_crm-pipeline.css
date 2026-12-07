@@ -1,9 +1,9 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    LIVEWIRE MODULE: CRM LEAD PIPELINE (PHỄU BÁN HÀNG & CHĂM SÓC KHÁCH HÀNG)
    ========================================================================== */
 
 .lw-crm-rt-banner {
-  background: linear-gradient(135deg, #1e3a8a, var(--color-primary));
+  background: linear-gradient(135deg, var(--color-blue-900), var(--color-primary));
   color: var(--color-white);
   padding: 14px 20px;
   border-radius: 10px;
@@ -40,7 +40,7 @@
 
 .lw-crm-rt-sub {
   font-size: 12px;
-  color: #bfdbfe;
+  color: var(--color-blue-200);
   margin-top: 2px;
 }
 
@@ -108,15 +108,15 @@
 }
 
 .lw-crm-flash--success {
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  color: #15803d;
+  background: var(--color-green-50);
+  border: 1px solid var(--color-green-200);
+  color: var(--color-green-700);
 }
 
 .lw-crm-flash--error {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #b91c1c;
+  background: var(--color-red-50);
+  border: 1px solid var(--color-red-200);
+  color: var(--color-red-700);
 }
 
 .lw-crm-flash-icon { margin-right: 8px; }
@@ -319,7 +319,7 @@
   color: var(--color-slate-500);
 }
 
-.lw-crm-card-sales-icon { color: #3b82f6; }
+.lw-crm-card-sales-icon { color: var(--color-blue-500); }
 
 .lw-crm-card-actions {
   display: flex;
@@ -345,9 +345,9 @@
 }
 
 .lw-crm-card-btn--lost {
-  border: 1px solid #fecaca;
+  border: 1px solid var(--color-red-200);
   background: var(--color-white);
-  color: #ef4444;
+  color: var(--color-red-500);
   padding: 3px 8px;
   border-radius: var(--radius-sm);
   font-size: 11px;
@@ -441,7 +441,7 @@
   max-width: 580px;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  border: 1px solid #bbf7d0;
+  border: 1px solid var(--color-green-200);
 }
 
 .lw-crm-detail-badge { margin-bottom: 4px; }
@@ -492,11 +492,11 @@
 .lw-crm-val--email { font-weight: 600; color: var(--color-slate-700); font-size: 13.5px; }
 .lw-crm-val--orange { font-weight: 700; color: var(--color-orange); font-size: 13px; }
 .lw-crm-val--sky { font-weight: 700; color: var(--color-sky-dark); font-size: 14px; }
-.lw-crm-val--green { font-weight: 700; color: #15803d; font-size: 13.5px; }
+.lw-crm-val--green { font-weight: 700; color: var(--color-green-700); font-size: 13.5px; }
 
 .lw-crm-related-box {
   background: var(--color-primary-soft);
-  border: 1px solid #bfdbfe;
+  border: 1px solid var(--color-blue-200);
   border-radius: var(--radius-md);
   padding: 12px 14px;
   margin-bottom: 20px;
@@ -533,13 +533,13 @@
 .lw-crm-related-badge { font-size: 10.5px; }
 
 .lw-crm-note-box {
-  background: #fffbeb;
-  border: 1px solid #fef3c7;
+  background: var(--color-amber-50);
+  border: 1px solid var(--color-amber-100);
   border-radius: var(--radius-sm);
   padding: 12px;
   margin-bottom: 20px;
   font-size: 13.5px;
-  color: #92400e;
+  color: var(--color-amber-800);
 }
 
 .lw-crm-status-bar {
@@ -570,9 +570,9 @@
 }
 
 .lw-crm-status-btn--lost {
-  border: 1px solid #fecaca;
+  border: 1px solid var(--color-red-200);
   background: var(--color-white);
-  color: #ef4444;
+  color: var(--color-red-500);
   padding: 5px 10px;
   border-radius: var(--radius-sm);
   font-size: 12px;
@@ -704,7 +704,7 @@
 /* Modal Headings & Fields */
 .lw-crm-modal-h3--danger { font-size: 17px; font-weight: 700; color: var(--color-danger); }
 .lw-crm-modal-h3--primary { font-size: 17px; font-weight: 700; color: var(--mo-primary, var(--color-primary-navy)); }
-.lw-crm-modal-h3--green { font-size: 18px; font-weight: 800; color: #15803d; }
+.lw-crm-modal-h3--green { font-size: 18px; font-weight: 800; color: var(--color-green-700); }
 .lw-crm-modal-h3--create { font-size: 18px; font-weight: 700; color: var(--mo-primary, var(--color-primary-navy)); }
 
 .lw-crm-modal-desc { color: var(--color-slate-500); font-size: 13.5px; margin-bottom: 16px; }
@@ -732,7 +732,7 @@
   border-radius: var(--radius-sm);
 }
 
-.lw-crm-err { color: #ef4444; font-size: 12px; }
+.lw-crm-err { color: var(--color-red-500); font-size: 12px; }
 .lw-crm-err--sm { font-size: 11.5px; }
 
 .lw-crm-modal-actions {
@@ -752,14 +752,14 @@
 }
 
 .lw-crm-btn-green {
-  background: #15803d;
-  border-color: #15803d;
+  background: var(--color-green-700);
+  border-color: var(--color-green-700);
 }
 
 .lw-crm-convert-note {
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  color: #166534;
+  background: var(--color-green-50);
+  border: 1px solid var(--color-green-200);
+  color: var(--color-green-800);
   padding: 10px 14px;
   border-radius: var(--radius-sm);
   font-size: 13px;
@@ -769,7 +769,7 @@
 .lw-crm-convert-subnote {
   margin-top: 5px;
   font-size: 12px;
-  color: #15803d;
+  color: var(--color-green-700);
 }
 
 .lw-crm-form-grid-2 {
@@ -781,7 +781,7 @@
 
 /* Credential Modal */
 .lw-crm-cred-head {
-  background: linear-gradient(135deg, #15803d, #166534);
+  background: linear-gradient(135deg, var(--color-green-700), var(--color-green-800));
   padding: 18px 24px;
   color: var(--color-white);
   display: flex;
@@ -803,18 +803,18 @@
 }
 
 .lw-crm-cred-title { margin: 0; font-size: 16.5px; font-weight: 700; color: var(--color-white); }
-.lw-crm-cred-sub { margin: 2px 0 0 0; font-size: 12px; color: #bbf7d0; }
+.lw-crm-cred-sub { margin: 2px 0 0 0; font-size: 12px; color: var(--color-green-200); }
 .lw-crm-cred-close { background: none; border: none; color: var(--color-white); font-size: 20px; cursor: pointer; }
 .lw-crm-cred-body { padding: 22px 24px; }
 
 .lw-crm-cred-ok {
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
+  background: var(--color-green-50);
+  border: 1px solid var(--color-green-200);
   border-radius: var(--radius-md);
   padding: 12px 16px;
   margin-bottom: 16px;
   font-size: 13px;
-  color: #166534;
+  color: var(--color-green-800);
   line-height: 1.5;
 }
 
@@ -843,12 +843,12 @@
 
 .lw-crm-cred-lbl { color: var(--color-slate-500); font-weight: 600; }
 .lw-crm-cred-val { color: var(--color-slate-900); font-weight: 700; }
-.lw-crm-cred-pwd-lbl { color: #b45309; font-weight: 700; }
+.lw-crm-cred-pwd-lbl { color: var(--color-amber-700); font-weight: 700; }
 
 .lw-crm-cred-pwd-val {
-  background: #fef3c7;
-  border: 1px solid #fde68a;
-  color: #b45309;
+  background: var(--color-amber-100);
+  border: 1px solid var(--color-amber-200);
+  color: var(--color-amber-700);
   padding: 5px 12px;
   border-radius: var(--radius-sm);
   font-family: monospace;
@@ -859,12 +859,12 @@
 }
 
 .lw-crm-cred-warn {
-  background: #fffbeb;
-  border: 1px solid #fde68a;
+  background: var(--color-amber-50);
+  border: 1px solid var(--color-amber-200);
   border-radius: var(--radius-sm);
   padding: 10px 14px;
   font-size: 12px;
-  color: #92400e;
+  color: var(--color-amber-800);
   line-height: 1.5;
 }
 
@@ -879,15 +879,15 @@
 
 .lw-crm-cred-copy {
   padding: 8px 16px;
-  border-color: #16a34a;
-  color: #16a34a;
-  background: #f0fdf4;
+  border-color: var(--color-green-600);
+  color: var(--color-green-600);
+  background: var(--color-green-50);
   font-size: 12.5px;
 }
 
 .lw-crm-cred-close-btn {
-  background: #15803d;
-  border-color: #15803d;
+  background: var(--color-green-700);
+  border-color: var(--color-green-700);
   padding: 8px 18px;
   font-size: 12.5px;
 }

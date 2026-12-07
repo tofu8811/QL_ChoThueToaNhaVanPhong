@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    Shared Cards, Page Headers & Filter Bars (BMS & Livewire)
    ========================================================================== */
 .bms-page-header {
@@ -40,14 +40,14 @@
 
 .bms-btn-amber-outline {
     background: var(--color-white);
-    color: #d97706;
-    border-color: #fde68a;
+    color: var(--color-amber-600);
+    border-color: var(--color-amber-200);
 }
 
 .bms-btn-blue-outline {
     background: var(--color-white);
     color: var(--color-primary);
-    border-color: #93c5fd;
+    border-color: var(--color-blue-300);
     font-weight: 600;
 }
 

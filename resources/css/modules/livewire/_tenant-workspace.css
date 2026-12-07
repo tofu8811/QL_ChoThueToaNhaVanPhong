@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    LIVEWIRE MODULE: TENANT PORTAL WORKSPACE (KHÔNG GIAN KHÁCH THUÊ)
    ========================================================================== */
 
@@ -44,12 +44,12 @@
 }
 
 .lw-tp-badge-count--red {
-  background: #ef4444;
+  background: var(--color-red-500);
   padding: 2px 6px;
 }
 
 .lw-tp-badge-count--purple {
-  background: #7e22ce;
+  background: var(--color-purple-700);
   padding: 2px 7px;
   font-weight: 700;
 }
@@ -130,7 +130,7 @@
 }
 
 .lw-tp-stat-value--orange { color: var(--color-orange); }
-.lw-tp-stat-value--purple { color: #7e22ce; }
+.lw-tp-stat-value--purple { color: var(--color-purple-700); }
 
 .lw-tp-stat-unit {
   font-size: 15px;
@@ -167,7 +167,7 @@
   padding: 2px 8px;
   font-size: 11.5px;
   color: var(--color-sky-dark);
-  border-color: #bae6fd;
+  border-color: var(--color-sky-200);
   cursor: pointer;
 }
 
@@ -239,7 +239,7 @@
   font-size: 12px;
   margin-left: 4px;
   color: var(--color-danger);
-  border-color: #fca5a5;
+  border-color: var(--color-red-300);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -256,7 +256,7 @@
   font-size: 12px;
   padding: 4px 10px;
   color: var(--color-danger);
-  border-color: #fca5a5;
+  border-color: var(--color-red-300);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -292,7 +292,7 @@
   padding: 2px 8px;
   font-size: 11px;
   color: var(--color-sky-dark);
-  border-color: #bae6fd;
+  border-color: var(--color-sky-200);
   cursor: pointer;
 }
 
@@ -334,7 +334,7 @@
 .lw-tp-btn-afterhours {
   background: var(--color-primary-soft);
   color: var(--color-primary);
-  border-color: #93c5fd;
+  border-color: var(--color-blue-300);
   font-weight: 600;
   padding: 7px 12px;
   font-size: 12.5px;
@@ -361,20 +361,20 @@
 .lw-tp-tk-head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
 .lw-tp-tk-btn-refresh { background: var(--color-white); padding: 8px 14px; font-size: 13px; border-radius: var(--radius-sm); }
-.lw-tp-tk-btn-afterhours { background: var(--color-primary-soft); color: var(--color-primary); border-color: #93c5fd; font-weight: 700; padding: 8px 16px; font-size: 13px; border-radius: var(--radius-sm); }
+.lw-tp-tk-btn-afterhours { background: var(--color-primary-soft); color: var(--color-primary); border-color: var(--color-blue-300); font-weight: 700; padding: 8px 16px; font-size: 13px; border-radius: var(--radius-sm); }
 .lw-tp-tk-btn-create { background: var(--color-primary); padding: 8px 16px; font-size: 13px; border-radius: var(--radius-sm); font-weight: 600; }
 
 .lw-tp-kpi-val { font-size: 22px; font-weight: 800; color: var(--color-slate-900); }
 .lw-tp-kpi-val--blue { color: var(--color-primary); }
-.lw-tp-kpi-val--amber { color: #d97706; }
-.lw-tp-kpi-val--purple { color: #7e22ce; }
+.lw-tp-kpi-val--amber { color: var(--color-amber-600); }
+.lw-tp-kpi-val--purple { color: var(--color-purple-700); }
 
 .lw-tp-kpi-unit { font-size: 13px; font-weight: 500; color: var(--color-slate-500); }
 
 .lw-tp-kpi-foot { font-size: 12px; color: var(--color-slate-500); margin-top: 4px; }
 .lw-tp-kpi-foot--blue { color: var(--color-primary); }
-.lw-tp-kpi-foot--amber { color: #d97706; }
-.lw-tp-kpi-foot--purple { color: #7e22ce; }
+.lw-tp-kpi-foot--amber { color: var(--color-amber-600); }
+.lw-tp-kpi-foot--purple { color: var(--color-purple-700); }
 
 .lw-tp-tk-filter-row {
   display: flex;
@@ -449,7 +449,7 @@
   border-radius: 4px;
 }
 
-.lw-tp-pri-badge--urgent { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.lw-tp-pri-badge--urgent { background: var(--color-red-50); color: var(--color-red-700); border: 1px solid var(--color-red-200); }
 .lw-tp-pri-badge--high { background: #fff7ed; color: #c2410c; border: 1px solid #ffedd5; }
 .lw-tp-pri-badge--default { background: var(--color-slate-100); color: var(--color-slate-600); border: 1px solid var(--color-slate-200); }
 
@@ -463,7 +463,7 @@
 }
 
 .lw-tp-tk-act-btn--ml { margin-left: 4px; }
-.lw-tp-tk-act-btn--rate { color: #d97706; border-color: #fde68a; }
+.lw-tp-tk-act-btn--rate { color: var(--color-amber-600); border-color: var(--color-amber-200); }
 
 .lw-tp-tk-empty-td {
   text-align: center;
@@ -567,8 +567,8 @@
 }
 
 .lw-tp-pwd-err-box {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
+  background: var(--color-red-50);
+  border: 1px solid var(--color-red-200);
   color: var(--color-danger);
   padding: 10px 14px;
   border-radius: var(--radius-sm);

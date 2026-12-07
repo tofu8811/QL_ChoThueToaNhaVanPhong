@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    Modal-Specific Styles (Auth, CRM Leads, Assignments)
    ========================================================================== */
 /* Auth Modal */
@@ -38,8 +38,8 @@
 }
 
 .sample-role-icon--pm {
-    background: #dcfce7;
-    color: #15803d;
+    background: var(--color-green-100);
+    color: var(--color-green-700);
 }
 
 .sample-role-icon--sales {
@@ -92,14 +92,14 @@
 }
 
 .auth-alert-box--error {
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    color: #b91c1c;
+    background: var(--color-red-50);
+    border: 1px solid var(--color-red-200);
+    color: var(--color-red-700);
 }
 
 .auth-alert-box--success {
     background: var(--color-emerald-soft);
-    border: 1px solid #a7f3d0;
+    border: 1px solid var(--color-emerald-200);
     color: var(--color-emerald-text);
 }
 
@@ -238,13 +238,13 @@
 }
 
 .btn-convert-lead {
-    background: #16a34a;
-    border-color: #16a34a;
+    background: var(--color-green-600);
+    border-color: var(--color-green-600);
 }
 
 .lead-cred-banner {
-    background: #f0fdf4;
-    border: 1px solid #bbf7d0;
+    background: var(--color-green-50);
+    border: 1px solid var(--color-green-200);
     border-radius: var(--radius-md);
     padding: 14px;
     margin-bottom: 16px;
@@ -252,14 +252,14 @@
 
 .lead-cred-banner-title {
     font-size: 13px;
-    color: #166534;
+    color: var(--color-green-800);
     font-weight: 600;
     margin-bottom: 4px;
 }
 
 .lead-cred-banner-sub {
     font-size: 12px;
-    color: #15803d;
+    color: var(--color-green-700);
 }
 
 .lead-cred-box {
@@ -320,7 +320,7 @@
     background: #e0f2fe;
     padding: 3px 8px;
     border-radius: 4px;
-    border: 1px solid #bae6fd;
+    border: 1px solid var(--color-sky-200);
 }
 
 .lead-cred-actions {
@@ -357,7 +357,7 @@
     border-radius: var(--radius-sm);
     font-size: 11px;
     font-weight: 700;
-    color: #93c5fd;
+    color: var(--color-blue-300);
     letter-spacing: 0.5px;
 }
 
@@ -432,7 +432,7 @@
 .mba-tab-badge--active {
     background: var(--color-primary-soft);
     color: var(--color-primary);
-    border-color: #bfdbfe;
+    border-color: var(--color-blue-200);
 }
 
 .mba-banner {
@@ -452,13 +452,13 @@
 }
 
 .mba-banner--pm {
-    background: #fffbeb;
-    border: 1px solid #fde68a;
+    background: var(--color-amber-50);
+    border: 1px solid var(--color-amber-200);
 }
 
 .mba-banner--acc {
     background: var(--color-emerald-soft);
-    border: 1px solid #a7f3d0;
+    border: 1px solid var(--color-emerald-200);
 }
 
 .mba-banner-title {
@@ -472,11 +472,11 @@
 }
 
 .mba-banner-title--pm {
-    color: #92400e;
+    color: var(--color-amber-800);
 }
 
 .mba-banner-title--acc {
-    color: #065f46;
+    color: var(--color-emerald-800);
 }
 
 .mba-banner-sub {
@@ -489,7 +489,7 @@
 }
 
 .mba-banner-sub--pm {
-    color: #b45309;
+    color: var(--color-amber-700);
 }
 
 .mba-banner-sub--acc {
@@ -507,8 +507,8 @@
 }
 
 .mba-action-btn--pm {
-    background: #d97706;
-    border-color: #d97706;
+    background: var(--color-amber-600);
+    border-color: var(--color-amber-600);
 }
 
 .mba-action-btn--acc {
@@ -554,8 +554,8 @@
 }
 
 .btn-assign-pm-submit {
-    background: #d97706;
-    border-color: #d97706;
+    background: var(--color-amber-600);
+    border-color: var(--color-amber-600);
 }
 
 .btn-assign-acc-submit {
@@ -594,7 +594,7 @@
 }
 
 .mo-modal-head--afterhours {
-    background: linear-gradient(135deg, var(--color-slate-900) 0%, var(--color-slate-800) 60%, #b45309 100%);
+    background: linear-gradient(135deg, var(--color-slate-900) 0%, var(--color-slate-800) 60%, var(--color-amber-700) 100%);
     color: var(--color-white);
     padding: 18px 22px;
     display: flex;
@@ -604,7 +604,7 @@
 }
 
 .mo-modal-head--purple {
-    background: linear-gradient(135deg, #7e22ce, #a855f7);
+    background: linear-gradient(135deg, var(--color-purple-700), #a855f7);
     color: var(--color-white);
     padding: 16px 20px;
     display: flex;
@@ -705,7 +705,7 @@
 }
 
 .mo-icon-primary { color: var(--color-primary); }
-.mo-icon-amber-dark { color: #d97706; }
+.mo-icon-amber-dark { color: var(--color-amber-600); }
 .mo-icon-amber { color: var(--color-amber); }
 .mo-icon-violet-dark { color: #7c3aed; }
 .mo-icon-violet { color: var(--color-violet); }
@@ -818,7 +818,7 @@
 }
 
 .mo-btn-submit-amber {
-    background: linear-gradient(135deg, #d97706, #b45309);
+    background: linear-gradient(135deg, var(--color-amber-600), var(--color-amber-700));
     font-weight: 700;
     padding: 9px 22px;
     border-radius: var(--radius-md);
@@ -938,19 +938,19 @@
 .ticket-resolution-box {
     border-top: 1px dashed var(--color-slate-300);
     margin-top: 10px;
-    background: #f0fdf4;
+    background: var(--color-green-50);
     padding: 10px;
     border-radius: var(--radius-sm);
 }
 
 .ticket-resolution-label {
-    color: #16a34a;
+    color: var(--color-green-600);
     display: block;
     margin-bottom: 4px;
 }
 
 .ticket-resolution-text {
-    color: #15803d;
+    color: var(--color-green-700);
     margin: 0;
 }
 
@@ -976,8 +976,8 @@
 
 .ticket-csat-box {
     margin-top: 16px;
-    background: #fffbeb;
-    border: 1px solid #fde68a;
+    background: var(--color-amber-50);
+    border: 1px solid var(--color-amber-200);
     border-radius: var(--radius-md);
     padding: 12px;
 }
@@ -990,7 +990,7 @@
 
 .ticket-csat-title {
     font-size: 13px;
-    color: #b45309;
+    color: var(--color-amber-700);
 }
 
 .ticket-csat-stars {
@@ -999,7 +999,7 @@
 
 .ticket-csat-feedback {
     font-size: 12.5px;
-    color: #92400e;
+    color: var(--color-amber-800);
     margin: 6px 0 0 0;
     font-style: italic;
 }
@@ -1042,11 +1042,11 @@
 }
 
 .ticket-status-label--green {
-    color: #16a34a;
+    color: var(--color-green-600);
 }
 
 .ticket-status-label--purple {
-    color: #7e22ce;
+    color: var(--color-purple-700);
 }
 
 .ticket-confirm-desc {
@@ -1071,7 +1071,7 @@
 .ticket-confirm-reject {
     justify-content: center;
     color: var(--color-danger);
-    border-color: #fca5a5;
+    border-color: var(--color-red-300);
     padding: 11px;
 }
 
@@ -1138,8 +1138,8 @@
 }
 
 .ah-agreement-box {
-    background: #fffbeb;
-    border: 1.5px solid #fde68a;
+    background: var(--color-amber-50);
+    border: 1.5px solid var(--color-amber-200);
     border-radius: 10px;
     padding: 12px 14px;
     margin-bottom: 18px;
@@ -1157,19 +1157,19 @@
     width: 18px;
     height: 18px;
     margin-top: 2px;
-    accent-color: #d97706;
+    accent-color: var(--color-amber-600);
     cursor: pointer;
     flex-shrink: 0;
 }
 
 .ah-agreement-text {
     font-size: 12px;
-    color: #92400e;
+    color: var(--color-amber-800);
     line-height: 1.5;
 }
 
 .ah-agreement-strong {
-    color: #b45309;
+    color: var(--color-amber-700);
 }
 
 .ah-agreement-error {
@@ -1211,7 +1211,7 @@
 }
 
 .csat-code {
-    color: #7e22ce;
+    color: var(--color-purple-700);
 }
 
 .csat-stars-wrap {
@@ -1244,7 +1244,7 @@
 }
 
 .csat-submit-btn {
-    background: #7e22ce;
+    background: var(--color-purple-700);
 }
 
 /* ==========================================================================
@@ -1311,7 +1311,7 @@
 }
 
 .mo-modal-head--amber-solid {
-    background: #d97706;
+    background: var(--color-amber-600);
 }
 
 .mo-modal-head--sky-solid {
@@ -1329,19 +1329,19 @@
 }
 
 .mo-modal-head--blue-solid {
-    background: #1e3a8a;
+    background: var(--color-blue-900);
     color: var(--color-white);
     padding: 16px 20px;
 }
 
 .mo-modal-head--amber-dark-solid {
-    background: #b45309;
+    background: var(--color-amber-700);
     color: var(--color-white);
     padding: 16px 20px;
 }
 
 .mo-modal-head--emerald-dark-solid {
-    background: #065f46;
+    background: var(--color-emerald-800);
     color: var(--color-white);
     padding: 16px 20px;
 }
@@ -1359,7 +1359,7 @@
 }
 
 .mo-modal-head--gradient-green {
-    background: linear-gradient(135deg, #15803d, #16a34a);
+    background: linear-gradient(135deg, var(--color-green-700), var(--color-green-600));
     color: var(--color-white);
     padding: 16px 20px;
 }
@@ -1466,8 +1466,8 @@
 }
 
 .contract-booking-box {
-    background: #fffbeb;
-    border: 1px solid #fef3c7;
+    background: var(--color-amber-50);
+    border: 1px solid var(--color-amber-100);
     border-radius: var(--radius-md);
     padding: 12px;
     margin-bottom: 14px;
@@ -1476,7 +1476,7 @@
 .contract-booking-title {
     font-size: 12px;
     font-weight: 700;
-    color: #b45309;
+    color: var(--color-amber-700);
     text-transform: uppercase;
     letter-spacing: 0.5px;
     margin-bottom: 8px;
@@ -1530,7 +1530,7 @@
     background: #e0f2fe;
     padding: 2px 10px;
     border-radius: 12px;
-    border: 1px solid #bae6fd;
+    border: 1px solid var(--color-sky-200);
 }
 
 .contract-units-box {
@@ -1550,7 +1550,7 @@
 }
 
 .contract-units-err {
-    color: #ef4444;
+    color: var(--color-red-500);
     font-size: 11.5px;
     margin-top: 4px;
 }
@@ -1602,7 +1602,7 @@
 
 .contract-input-total-vat {
     background: var(--color-primary-soft);
-    border-color: #bfdbfe;
+    border-color: var(--color-blue-200);
     font-weight: 800;
     color: var(--color-primary-dark);
     font-size: 13.5px;
@@ -1628,8 +1628,8 @@
 }
 
 .contract-summary-card {
-    background: #f0fdf4;
-    border: 1px solid #bbf7d0;
+    background: var(--color-green-50);
+    border: 1px solid var(--color-green-200);
     border-radius: var(--radius-md);
     padding: 14px 16px;
     margin-bottom: 14px;
@@ -1644,8 +1644,8 @@
 
 .contract-summary-badge {
     font-size: 11px;
-    background: #dcfce7;
-    color: #15803d;
+    background: var(--color-green-100);
+    color: var(--color-green-700);
     padding: 2px 8px;
     border-radius: 12px;
     font-weight: 600;
@@ -1725,7 +1725,7 @@
 .contract-print-btn {
     background: var(--color-white);
     color: var(--color-danger);
-    border-color: #fca5a5;
+    border-color: var(--color-red-300);
     padding: 5px 12px;
     font-size: 12.5px;
     text-decoration: none;
@@ -1737,8 +1737,8 @@
 }
 
 .contract-btn-amber {
-    background: #d97706;
-    border-color: #d97706;
+    background: var(--color-amber-600);
+    border-color: var(--color-amber-600);
 }
 
 .contract-btn-sky {
@@ -1758,18 +1758,18 @@
 
 .contract-terminate-deposit {
     font-weight: 700;
-    color: #16a34a;
+    color: var(--color-green-600);
     padding-top: 6px;
 }
 
 .contract-cred-banner {
-    background: #f0fdf4;
-    border: 1px solid #bbf7d0;
+    background: var(--color-green-50);
+    border: 1px solid var(--color-green-200);
     border-radius: var(--radius-md);
     padding: 12px;
     margin-bottom: 16px;
     font-size: 12.5px;
-    color: #166534;
+    color: var(--color-green-800);
     line-height: 1.5;
 }
 
@@ -1831,7 +1831,7 @@
 }
 
 .contract-cred-done-btn {
-    background: #16a34a;
+    background: var(--color-green-600);
     border: none;
     padding: 8px 18px;
 }
@@ -1929,25 +1929,25 @@
 }
 
 .staff-issuper-checkbox {
-    accent-color: #ef4444;
+    accent-color: var(--color-red-500);
     width: 16px;
     height: 16px;
 }
 
 .staff-guard-hint {
-    color: #b45309;
-    background: #fffbeb;
+    color: var(--color-amber-700);
+    background: var(--color-amber-50);
     padding: 7px 10px;
     border-radius: var(--radius-sm);
     font-size: 11.5px;
     margin-top: 8px;
-    border: 1px solid #fef3c7;
+    border: 1px solid var(--color-amber-100);
     align-items: center;
     gap: 6px;
 }
 
 .staff-guard-hint-icon {
-    color: #d97706;
+    color: var(--color-amber-600);
     font-size: 12px;
 }
 
@@ -1956,7 +1956,7 @@
     background: var(--color-emerald-soft);
     padding: 12px;
     border-radius: var(--radius-md);
-    border: 1px solid #a7f3d0;
+    border: 1px solid var(--color-emerald-200);
 }
 
 .staff-acc-adjust-label {
@@ -1966,7 +1966,7 @@
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    color: #065f46;
+    color: var(--color-emerald-800);
 }
 
 .staff-acc-adjust-checkbox {
@@ -2062,13 +2062,13 @@
 }
 
 .staff-cred-mail-note {
-    background: #f0fdf4;
+    background: var(--color-green-50);
     border-left: 4px solid var(--color-emerald);
     border-radius: var(--radius-sm);
     padding: 10px 14px;
     margin-bottom: 20px;
     font-size: 12.5px;
-    color: #166534;
+    color: var(--color-green-800);
     display: flex;
     gap: 8px;
     align-items: flex-start;
@@ -2405,7 +2405,7 @@
 
 .bld-dropzone-req {
     font-size: 11px;
-    color: #ef4444;
+    color: var(--color-red-500);
     font-weight: 600;
 }
 
@@ -2480,7 +2480,7 @@
 }
 
 .bld-edit-media-req {
-    color: #ef4444;
+    color: var(--color-red-500);
     font-size: 11.5px;
 }
 
@@ -2644,7 +2644,7 @@
 }
 
 .unit-req-inline {
-    color: #ef4444;
+    color: var(--color-red-500);
     margin-left: 2px;
 }
 

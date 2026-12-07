@@ -95,35 +95,35 @@
     }
 }">
   @if($isSubmitted)
-    <div style="text-align: center; padding: 40px 20px;">
-      <div style="width: 72px; height: 72px; border-radius: 50%; background: {{ $resultType === 'success' ? '#ecfdf5' : '#eff6ff' }}; color: {{ $resultType === 'success' ? '#10b981' : '#3b82f6' }}; display: inline-flex; align-items: center; justify-content: center; font-size: 32px; margin-bottom: 20px;">
+    <div class="lw-quote-result-wrap">
+      <div class="lw-quote-result-icon {{ $resultType === 'success' ? 'lw-quote-result-icon--success' : 'lw-quote-result-icon--info' }}">
         <i class="fa-solid {{ $resultType === 'success' ? 'fa-circle-check' : 'fa-circle-info' }}"></i>
       </div>
-      <h2 style="font-size: 24px; font-weight: 800; color: var(--mo-primary); margin-bottom: 12px;">{{ $resultTitle }}</h2>
-      <p style="color: #475569; font-size: 15px; max-width: 580px; margin: 0 auto 28px; line-height: 1.6;">{{ $resultMessage }}</p>
+      <h2 class="lw-quote-result-title">{{ $resultTitle }}</h2>
+      <p class="lw-quote-result-msg">{{ $resultMessage }}</p>
       
-      <div style="display: flex; gap: 12px; justify-content: center;">
-        <button type="button" wire:click="resetForm" class="btn-mo-orange" style="padding: 10px 24px; font-size: 14px;">
+      <div class="lw-quote-result-actions">
+        <button type="button" wire:click="resetForm" class="btn-mo-orange lw-quote-result-btn">
           <i class="fa-solid fa-rotate-left"></i> Gửi Yêu Cầu Khác
         </button>
-        <a href="{{ route('home') }}" class="btn-mo-outline" style="padding: 10px 24px; font-size: 14px; text-decoration: none;">
+        <a href="{{ route('home') }}" class="btn-mo-outline lw-quote-result-btn">
           <i class="fa-solid fa-arrow-left"></i> Về Trang Chủ
         </a>
       </div>
     </div>
   @else
-    <div style="text-align: center; margin-bottom: 24px;">
-      <h1 style="font-size: 28px; font-weight: 800; color: var(--mo-primary); margin-top: 8px;">Đăng Ký Nhận Báo Giá & Đặt Lịch Khảo Sát</h1>
-      <p style="color: #64748b; font-size: 14px; margin-top: 4px;">Điền thông tin nhu cầu doanh nghiệp. Chuyên viên tư vấn sẽ liên hệ và gửi hồ sơ báo giá trong vòng 30 phút.</p>
+    <div class="lw-quote-header">
+      <h1 class="lw-quote-h1">Đăng Ký Nhận Báo Giá & Đặt Lịch Khảo Sát</h1>
+      <p class="lw-quote-subtitle">Điền thông tin nhu cầu doanh nghiệp. Chuyên viên tư vấn sẽ liên hệ và gửi hồ sơ báo giá trong vòng 30 phút.</p>
     </div>
 
     @if($isTenantLoggedIn)
-      <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 16px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
-        <div style="width: 32px; height: 32px; border-radius: 50%; background: #dcfce7; color: #16a34a; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;">
+      <div class="lw-quote-tenant-banner">
+        <div class="lw-quote-tenant-icon">
           <i class="fa-solid fa-building-circle-check"></i>
         </div>
-        <div style="font-size: 13.5px; color: #166534; font-weight: 700;">
-          Tài khoản doanh nghiệp: <span style="font-weight: 600;">{{ $company_name }}</span>
+        <div class="lw-quote-tenant-text">
+          Tài khoản doanh nghiệp: <span class="lw-quote-tenant-name">{{ $company_name }}</span>
         </div>
       </div>
     @endif
@@ -132,12 +132,12 @@
       <div class="lead-form-grid">
         <!-- 1. Họ và tên người liên hệ -->
         <div class="form-field">
-          <label for="lead-fullname">Họ và tên người liên hệ <span style="color:#ef4444;">*</span></label>
+          <label for="lead-fullname">Họ và tên người liên hệ <span class="lw-required-star">*</span></label>
           <input type="text" 
                  id="lead-fullname" 
                  wire:model.defer="contact_full_name" 
                  placeholder="Nguyễn Văn A" 
-                 @if($isTenantLoggedIn) readonly style="background-color: #f8fafc; cursor: not-allowed; color: #475569;" @endif
+                 @if($isTenantLoggedIn) readonly class="lw-input-readonly" @endif
                  @input="serverErrors.fullname = false; if (clientErrors.fullname) validateFullname($event.target.value)"
                  @blur="serverErrors.fullname = false; validateFullname($event.target.value)">
           <div class="field-error-slot">
@@ -150,7 +150,7 @@
 
         <!-- 2. Số điện thoại liên hệ (Chặn chữ, dấu cách ngay lập tức ở client-side) -->
         <div class="form-field">
-          <label for="lead-phone">Số điện thoại liên hệ <span style="color:#ef4444;">*</span></label>
+          <label for="lead-phone">Số điện thoại liên hệ <span class="lw-required-star">*</span></label>
           <input type="tel" 
                  id="lead-phone" 
                  wire:model.defer="phone" 
@@ -158,7 +158,7 @@
                  autocomplete="tel"
                  maxlength="11"
                  placeholder="0901234567" 
-                 @if($isTenantLoggedIn) readonly style="background-color: #f8fafc; cursor: not-allowed; color: #475569;" @endif
+                 @if($isTenantLoggedIn) readonly class="lw-input-readonly" @endif
                  oninput="this.value = this.value.replace(/[^0-9]/g, '')"
                  @input="serverErrors.phone = false; let clean = $event.target.value.replace(/[^0-9]/g, ''); $event.target.value = clean; if (clientErrors.phone) validatePhone(clean);"
                  @blur="serverErrors.phone = false; validatePhone($event.target.value)">
@@ -172,13 +172,13 @@
 
         <!-- 3. Email doanh nghiệp -->
         <div class="form-field">
-          <label for="lead-email">Email doanh nghiệp <span style="color:#ef4444;">*</span></label>
+          <label for="lead-email">Email doanh nghiệp <span class="lw-required-star">*</span></label>
           <input type="email" 
                  id="lead-email" 
                  wire:model.defer="email" 
                  autocomplete="email"
                  placeholder="contact@company.com" 
-                 @if($isTenantLoggedIn) readonly style="background-color: #f8fafc; cursor: not-allowed; color: #475569;" @endif
+                 @if($isTenantLoggedIn) readonly class="lw-input-readonly" @endif
                  @input="serverErrors.email = false; if (clientErrors.email) validateEmail($event.target.value)"
                  @blur="serverErrors.email = false; validateEmail($event.target.value)">
           <div class="field-error-slot">
@@ -196,7 +196,7 @@
                  id="lead-company" 
                  wire:model.defer="company_name" 
                  placeholder="Công ty TNHH ABC Việt Nam"
-                 @if($isTenantLoggedIn) readonly style="background-color: #f8fafc; cursor: not-allowed; color: #475569;" @endif>
+                 @if($isTenantLoggedIn) readonly class="lw-input-readonly" @endif>
           <div class="field-error-slot">
             @error('company_name')
               <span>{{ $message }}</span>
@@ -210,7 +210,7 @@
           $pInitialLabel = $pSelected ? ($pSelected->name . ($pSelected->buildings_count > 0 ? " ({$pSelected->buildings_count} tòa nhà)" : "")) : '-- Tất cả khu vực (Toàn quốc) --';
         @endphp
         <div class="form-field full">
-          <label for="lead-province"><span>Khu vực (Tỉnh / Thành phố) <span style="font-weight: 400; color: #64748b; font-size: 12.5px;">- Lọc danh sách tòa nhà theo khu vực</span></span></label>
+          <label for="lead-province"><span>Khu vực (Tỉnh / Thành phố) <span class="lw-field-hint">- Lọc danh sách tòa nhà theo khu vực</span></span></label>
 
           <div class="custom-search-select"
                x-data="moSearchableSelect({
@@ -238,7 +238,7 @@
                 <i class="fa-solid fa-chevron-down trigger-arrow"></i>
               </span>
               <span wire:loading wire:target="province_code">
-                <i class="fa-solid fa-spinner fa-spin" style="font-size: 12px; color: var(--mo-orange, #ea580c); margin-left: 8px;"></i>
+                <i class="fa-solid fa-spinner fa-spin lw-select-spinner"></i>
               </span>
             </div>
 
@@ -246,7 +246,7 @@
             <div class="custom-select-dropdown" x-show="open" x-cloak>
               <div class="custom-select-search-wrap">
                 <div class="custom-select-search-inner">
-                  <i class="fa-solid fa-magnifying-glass" style="font-size: 12px; color: #94a3b8; margin-right: 6px;"></i>
+                  <i class="fa-solid fa-magnifying-glass lw-select-search-icon"></i>
                   <input type="text"
                          class="custom-select-search-input"
                          x-ref="searchInput"
@@ -254,7 +254,7 @@
                          @input="highlightedIndex = 0"
                          placeholder="Nhập tên khu vực / tỉnh thành để tìm nhanh..."
                          autocomplete="off">
-                  <button type="button" x-show="search" @click="search = ''; $refs.searchInput.focus()" style="background:none; border:none; padding:0; cursor:pointer; color:#94a3b8; font-size:12px;">
+                  <button type="button" x-show="search" @click="search = ''; $refs.searchInput.focus()" class="lw-select-clear-btn">
                     <i class="fa-solid fa-xmark"></i>
                   </button>
                 </div>
@@ -273,7 +273,7 @@
                   </div>
                 </template>
                 <div x-show="filteredItems.length === 0" class="custom-select-empty">
-                  <i class="fa-solid fa-magnifying-glass" style="margin-right: 6px;"></i> Không tìm thấy khu vực phù hợp
+                  <i class="fa-solid fa-magnifying-glass lw-select-empty-icon"></i> Không tìm thấy khu vực phù hợp
                 </div>
               </div>
             </div>
@@ -293,7 +293,7 @@
           $bInitialLabel = $bSelected ? ($bSelected->district ? "{$bSelected->name} ({$bSelected->district})" : $bSelected->name) : $bDefaultLabel;
         @endphp
         <div class="form-field">
-          <label for="lead-building"><span>Tòa nhà văn phòng quan tâm <span style="font-size: 12px; color: #64748b; font-weight: normal;">(Tùy chọn)</span></span></label>
+          <label for="lead-building"><span>Tòa nhà văn phòng quan tâm <span class="lw-field-opt">(Tùy chọn)</span></span></label>
 
           <div class="custom-search-select"
                x-data="moSearchableSelect({
@@ -326,7 +326,7 @@
                 <i class="fa-solid fa-chevron-down trigger-arrow"></i>
               </span>
               <span wire:loading wire:target="province_code">
-                <i class="fa-solid fa-spinner fa-spin" style="font-size: 12px; color: var(--mo-orange, #ea580c); margin-left: 8px;"></i>
+                <i class="fa-solid fa-spinner fa-spin lw-select-spinner"></i>
               </span>
             </div>
 
@@ -334,7 +334,7 @@
             <div class="custom-select-dropdown" x-show="open" x-cloak>
               <div class="custom-select-search-wrap">
                 <div class="custom-select-search-inner">
-                  <i class="fa-solid fa-magnifying-glass" style="font-size: 12px; color: #94a3b8; margin-right: 6px;"></i>
+                  <i class="fa-solid fa-magnifying-glass lw-select-search-icon"></i>
                   <input type="text"
                          class="custom-select-search-input"
                          x-ref="searchInput"
@@ -342,7 +342,7 @@
                          @input="highlightedIndex = 0"
                          placeholder="Nhập tên tòa nhà, quận để tìm nhanh..."
                          autocomplete="off">
-                  <button type="button" x-show="search" @click="search = ''; $refs.searchInput.focus()" style="background:none; border:none; padding:0; cursor:pointer; color:#94a3b8; font-size:12px;">
+                  <button type="button" x-show="search" @click="search = ''; $refs.searchInput.focus()" class="lw-select-clear-btn">
                     <i class="fa-solid fa-xmark"></i>
                   </button>
                 </div>
@@ -361,7 +361,7 @@
                   </div>
                 </template>
                 <div x-show="filteredItems.length === 0" class="custom-select-empty">
-                  <i class="fa-solid fa-magnifying-glass" style="margin-right: 6px;"></i> Không tìm thấy tòa nhà phù hợp
+                  <i class="fa-solid fa-magnifying-glass lw-select-empty-icon"></i> Không tìm thấy tòa nhà phù hợp
                 </div>
               </div>
             </div>
@@ -376,7 +376,7 @@
 
         <!-- 7. Mặt bằng cụ thể (nếu có) -->
         <div class="form-field">
-          <label for="lead-unit"><span>Mặt bằng / Tầng cụ thể <span style="font-size: 12px; color: #64748b; font-weight: normal;">(Tùy chọn)</span></span></label>
+          <label for="lead-unit"><span>Mặt bằng / Tầng cụ thể <span class="lw-field-opt">(Tùy chọn)</span></span></label>
           <select id="lead-unit" wire:model.live="unit_id" {{ empty($building_id) ? 'disabled' : '' }}>
             <option value="">{{ empty($building_id) ? '-- Hãy chọn tòa nhà trước --' : '-- Chọn mặt bằng sàn trống --' }}</option>
             @foreach($units as $u)
@@ -392,7 +392,7 @@
 
         <!-- 8. Diện tích cần tìm -->
         <div class="form-field">
-          <label for="lead-area"><span>Diện tích dự kiến thuê <span style="font-size: 12px; color: #64748b; font-weight: normal;">(m²)</span></span></label>
+          <label for="lead-area"><span>Diện tích dự kiến thuê <span class="lw-field-opt">(m²)</span></span></label>
           <input type="number" id="lead-area" wire:model.defer="desired_area_sqm" placeholder="Ví dụ: 150" min="1" step="1">
           <div class="field-error-slot">
             @error('desired_area_sqm')
@@ -403,7 +403,7 @@
 
         <!-- 9. Lịch hẹn khảo sát (Validate cách thời gian gửi form tối thiểu 3 ngày) -->
         <div class="form-field">
-          <label for="lead-tour"><span>Thời gian muốn khảo sát thực tế <span style="font-size: 12px; color: #64748b; font-weight: normal;">(Site tour)</span></span></label>
+          <label for="lead-tour"><span>Thời gian muốn khảo sát thực tế <span class="lw-field-opt">(Site tour)</span></span></label>
           <input type="datetime-local" 
                  id="lead-tour" 
                  wire:model.defer="preferred_site_tour_at"
@@ -431,8 +431,8 @@
         </div>
       </div>
 
-      <div style="margin-top: 24px; text-align: center;">
-        <button type="submit" class="btn-mo-orange" style="font-size: 15px; padding: 12px 36px; min-width: 260px;" wire:loading.attr="disabled">
+      <div class="lw-quote-submit-wrap">
+        <button type="submit" class="btn-mo-orange lw-quote-submit-btn" wire:loading.attr="disabled">
           <span wire:loading.remove>
             <i class="fa-solid fa-paper-plane"></i> Gửi Yêu Cầu Cho Nhân Viên Tư Vấn
           </span>

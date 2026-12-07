@@ -11,13 +11,13 @@
       {{-- Nút Trang Trước (Previous) --}}
       @if ($paginator->onFirstPage())
         <button class="mo-page-btn" type="button" disabled title="Trang đầu">
-          <i class="fa-solid fa-chevron-left" style="font-size:12px;"></i>
+          <i class="fa-solid fa-chevron-left lw-page-chevron"></i>
         </button>
       @else
         <button class="mo-page-btn" type="button" wire:click="previousPage" wire:loading.attr="disabled"
                 x-on:click="document.querySelector('.mo-listings-wrapper')?.scrollIntoView({ behavior: 'smooth' })"
                 title="Trang trước">
-          <i class="fa-solid fa-chevron-left" style="font-size:12px;"></i>
+          <i class="fa-solid fa-chevron-left lw-page-chevron"></i>
         </button>
       @endif
 
@@ -48,11 +48,11 @@
         <button class="mo-page-btn" type="button" wire:click="nextPage" wire:loading.attr="disabled"
                 x-on:click="document.querySelector('.mo-listings-wrapper')?.scrollIntoView({ behavior: 'smooth' })"
                 title="Trang kế tiếp">
-          <i class="fa-solid fa-chevron-right" style="font-size:12px;"></i>
+          <i class="fa-solid fa-chevron-right lw-page-chevron"></i>
         </button>
       @else
         <button class="mo-page-btn" type="button" disabled title="Trang cuối">
-          <i class="fa-solid fa-chevron-right" style="font-size:12px;"></i>
+          <i class="fa-solid fa-chevron-right lw-page-chevron"></i>
         </button>
       @endif
     </div>

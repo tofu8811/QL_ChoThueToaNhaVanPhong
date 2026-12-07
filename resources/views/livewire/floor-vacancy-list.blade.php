@@ -1,14 +1,14 @@
 <div class="detail-floors-card">
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-    <h2 style="font-size: 20px; font-weight: 800; color: var(--mo-primary); margin: 0;">DANH SÁCH MẶT BẰNG</h2>
+  <div class="lw-fv-head">
+    <h2 class="lw-fv-title">DANH SÁCH MẶT BẰNG</h2>
     @if($units->isNotEmpty())
-      <div style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #16a34a;">
-        <span style="display: inline-block; width: 9px; height: 9px; border-radius: 50%; background-color: #16a34a;"></span>
+      <div class="lw-fv-status-pill lw-fv-status-pill--avail">
+        <span class="lw-fv-dot lw-fv-dot--avail"></span>
         <span>Sẵn sàng bàn giao</span>
       </div>
     @else
-      <div style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #64748b;">
-        <span style="display: inline-block; width: 9px; height: 9px; border-radius: 50%; background-color: #94a3b8;"></span>
+      <div class="lw-fv-status-pill lw-fv-status-pill--empty">
+        <span class="lw-fv-dot lw-fv-dot--empty"></span>
         <span>Chưa có sàn trống</span>
       </div>
     @endif
@@ -37,24 +37,24 @@
         @endphp
         <tr wire:key="unit-row-{{ $unit->id }}">
           <td><strong>Tầng {{ $unit->floor_number }} ({{ $unit->unit_code }})</strong></td>
-          <td><strong style="color:var(--mo-blue-accent);">{{ number_format($unit->area_sqm, 0) }} m²</strong></td>
+          <td><strong class="lw-fv-area">{{ number_format($unit->area_sqm, 0) }} m²</strong></td>
           <td>{{ $handover }}</td>
-          <td><strong style="color:#ea580c;">{{ number_format($priceVnd, 0, ',', '.') }} đ / m²</strong></td>
-          <td style="white-space:nowrap;">
-            <button wire:click="viewUnitDetail('{{ $unit->id }}')" type="button" class="btn-mo-outline" style="padding:4px 10px;font-size:12px;margin-right:6px;color:var(--mo-primary);border-color:#cbd5e1;">
+          <td><strong class="lw-fv-price">{{ number_format($priceVnd, 0, ',', '.') }} đ / m²</strong></td>
+          <td class="lw-fv-actions-td">
+            <button wire:click="viewUnitDetail('{{ $unit->id }}')" type="button" class="btn-mo-outline lw-fv-btn-detail">
               <i class="fa-solid fa-circle-info"></i> Xem Chi Tiết
             </button>
-            <a href="{{ route('quote.page', ['building_id' => $building?->id, 'unit_id' => $unit->id]) }}" class="btn-mo-orange" style="padding:4px 10px;font-size:12px;text-decoration:none;display:inline-block;">
+            <a href="{{ route('quote.page', ['building_id' => $building?->id, 'unit_id' => $unit->id]) }}" class="btn-mo-orange lw-fv-btn-quote">
               Đăng ký xem sàn này
             </a>
           </td>
         </tr>
       @empty
         <tr>
-          <td colspan="5" style="text-align:center;padding:32px 16px;color:#64748b;background:#f8fafc;">
-            <i class="fa-regular fa-building" style="font-size:24px;color:#94a3b8;display:block;margin-bottom:8px;"></i>
-            <div style="font-weight:700;color:#334155;margin-bottom:4px;">Tòa nhà hiện chưa có mặt bằng trống khả dụng</div>
-            <div style="font-size:13px;">Ban Quản lý đang cập nhật danh sách diện tích sàn. Bạn có thể bấm <strong>Nhận Báo Giá &amp; Đặt Lịch Khảo Sát</strong> để được tư vấn trực tiếp.</div>
+          <td colspan="5" class="lw-fv-empty-td">
+            <i class="fa-regular fa-building lw-fv-empty-icon"></i>
+            <div class="lw-fv-empty-title">Tòa nhà hiện chưa có mặt bằng trống khả dụng</div>
+            <div class="lw-fv-empty-sub">Ban Quản lý đang cập nhật danh sách diện tích sàn. Bạn có thể bấm <strong>Nhận Báo Giá &amp; Đặt Lịch Khảo Sát</strong> để được tư vấn trực tiếp.</div>
           </td>
         </tr>
       @endforelse
@@ -63,27 +63,27 @@
 
   <!-- MODAL XEM CHI TIẾT & SƠ ĐỒ MẶT BẰNG (PORTAL DETAIL) -->
   @if($showUnitModal && $selectedUnit)
-    <div style="position:fixed;inset:0;background:rgba(15,23,42,0.6);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;">
-      <div style="background:#ffffff;border-radius:12px;width:100%;max-width:720px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.15);overflow:hidden;border:1px solid #e2e8f0;max-height:92vh;display:flex;flex-direction:column;">
-        <div style="background:var(--mo-primary);color:#ffffff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;">
-          <h3 style="margin:0;font-size:16px;font-weight:700;">
+    <div class="lw-fv-modal-backdrop">
+      <div class="lw-fv-modal-box">
+        <div class="lw-fv-modal-head">
+          <h3 class="lw-fv-modal-title">
             <i class="fa-solid fa-layer-group"></i> Chi Tiết Mặt Bằng: {{ $selectedUnit->unit_code }} (Tầng {{ $selectedUnit->floor_number }})
           </h3>
-          <button wire:click="closeUnitModal" type="button" style="background:none;border:none;color:#ffffff;font-size:18px;cursor:pointer;">&times;</button>
+          <button wire:click="closeUnitModal" type="button" class="lw-fv-modal-close">&times;</button>
         </div>
-        <div style="padding:20px;overflow-y:auto;flex:1;">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px;">
-            <div style="background:#f8fafc;padding:12px 16px;border-radius:8px;border:1px solid #e2e8f0;">
-              <div style="font-size:12px;color:#64748b;">Tòa nhà:</div>
-              <div style="font-size:14px;font-weight:700;color:var(--mo-primary);">{{ $selectedUnit->building?->name ?? 'Tòa nhà văn phòng' }}</div>
-              <div style="font-size:12px;color:#64748b;margin-top:8px;">Diện tích thông thủy:</div>
-              <div style="font-size:16px;font-weight:700;color:#0284c7;">{{ number_format($selectedUnit->area_sqm, 1) }} m²</div>
+        <div class="lw-fv-modal-body">
+          <div class="lw-fv-modal-grid">
+            <div class="lw-fv-info-card">
+              <div class="lw-fv-info-lbl">Tòa nhà:</div>
+              <div class="lw-fv-info-bld">{{ $selectedUnit->building?->name ?? 'Tòa nhà văn phòng' }}</div>
+              <div class="lw-fv-info-lbl lw-fv-info-lbl--mt">Diện tích thông thủy:</div>
+              <div class="lw-fv-info-area">{{ number_format($selectedUnit->area_sqm, 1) }} m²</div>
             </div>
-            <div style="background:#f8fafc;padding:12px 16px;border-radius:8px;border:1px solid #e2e8f0;">
-              <div style="font-size:12px;color:#64748b;">Đơn giá chào thuê:</div>
-              <div style="font-size:16px;font-weight:700;color:#ea580c;">{{ number_format($selectedUnit->base_rental_price ?: 0, 0, ',', '.') }} đ / m²</div>
-              <div style="font-size:12px;color:#64748b;margin-top:8px;">Hiện trạng bàn giao:</div>
-              <div style="font-size:13px;font-weight:600;color:#1e293b;">
+            <div class="lw-fv-info-card">
+              <div class="lw-fv-info-lbl">Đơn giá chào thuê:</div>
+              <div class="lw-fv-info-price">{{ number_format($selectedUnit->base_rental_price ?: 0, 0, ',', '.') }} đ / m²</div>
+              <div class="lw-fv-info-lbl lw-fv-info-lbl--mt">Hiện trạng bàn giao:</div>
+              <div class="lw-fv-info-cond">
                 @if($selectedUnit->handover_condition === 'RAW') Trần sàn thô
                 @elseif($selectedUnit->handover_condition === 'BASIC') Hoàn thiện cơ bản
                 @elseif($selectedUnit->handover_condition === 'FULL_FURNISHED') Đầy đủ nội thất cao cấp
@@ -94,33 +94,33 @@
           </div>
 
           <!-- Album ảnh & Sơ đồ mặt bằng -->
-          <div style="margin-bottom:16px;">
-            <div style="font-size:13px;font-weight:700;color:#334155;margin-bottom:8px;">
+          <div class="lw-fv-album-wrap">
+            <div class="lw-fv-album-title">
               <i class="fa-solid fa-images"></i> Album Ảnh Thực Tế & Sơ Đồ Thiết Kế Mặt Bằng:
             </div>
             @if($selectedUnit->images && $selectedUnit->images->count() > 0)
-              <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:10px;">
+              <div class="lw-fv-album-grid">
                 @foreach($selectedUnit->images as $img)
-                  <div style="border-radius:8px;overflow:hidden;border:1px solid #e2e8f0;background:#f8fafc;">
-                    <img src="{{ $img->image_url }}" alt="Ảnh mặt bằng {{ $selectedUnit->unit_code }}" style="width:100%;height:130px;object-fit:cover;display:block;">
+                  <div class="lw-fv-album-card">
+                    <img src="{{ $img->image_url }}" alt="Ảnh mặt bằng {{ $selectedUnit->unit_code }}" class="lw-fv-album-img">
                   </div>
                 @endforeach
               </div>
             @elseif($selectedUnit->floor_plan_image_url)
-              <div style="border-radius:8px;overflow:hidden;border:1px solid #e2e8f0;background:#f8fafc;text-align:center;">
-                <img src="{{ $selectedUnit->floor_plan_image_url }}" alt="Sơ đồ layout {{ $selectedUnit->unit_code }}" style="max-height:220px;object-fit:contain;margin:0 auto;display:block;">
+              <div class="lw-fv-layout-wrap">
+                <img src="{{ $selectedUnit->floor_plan_image_url }}" alt="Sơ đồ layout {{ $selectedUnit->unit_code }}" class="lw-fv-layout-img">
               </div>
             @else
-              <div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;padding:24px;text-align:center;color:#94a3b8;font-size:13px;">
-                <i class="fa-solid fa-image" style="font-size:24px;margin-bottom:6px;display:block;"></i>
+              <div class="lw-fv-album-empty">
+                <i class="fa-solid fa-image lw-fv-album-empty-icon"></i>
                 Chưa có ảnh thực tế hoặc sơ đồ 2D cho mặt bằng này.
               </div>
             @endif
           </div>
 
-          <div style="display:flex;justify-content:flex-end;gap:10px;border-top:1px solid #f1f5f9;padding-top:14px;">
-            <button wire:click="closeUnitModal" type="button" class="btn-mo-outline" style="padding:6px 16px;">Đóng</button>
-            <a href="{{ route('quote.page', ['building_id' => $selectedUnit->building_id, 'unit_id' => $selectedUnit->id]) }}" class="btn-mo-orange" style="padding:6px 18px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+          <div class="lw-fv-modal-foot">
+            <button wire:click="closeUnitModal" type="button" class="btn-mo-outline lw-fv-modal-btn-close">Đóng</button>
+            <a href="{{ route('quote.page', ['building_id' => $selectedUnit->building_id, 'unit_id' => $selectedUnit->id]) }}" class="btn-mo-orange lw-fv-modal-btn-quote">
               <i class="fa-solid fa-calendar-check"></i> Đăng Ký Khảo Sát Sàn Này
             </a>
           </div>

@@ -67,9 +67,9 @@
         <!-- Search Keyword -->
         <div class="mo-filter-group">
           <label class="mo-filter-label"><i class="fa-solid fa-magnifying-glass"></i> Tên tòa nhà hoặc đường</label>
-          <div class="mo-input-wrap" style="position:relative;">
+          <div class="mo-input-wrap lw-bsf-input-wrap">
             <i class="fa-solid fa-search"></i>
-            <input type="text" x-model="keyword" wire:keydown.enter="applySearch" placeholder="Ví dụ: Capital Place, Keangnam, Nexus, Pegasus..." style="padding-right:32px;">
+            <input type="text" x-model="keyword" wire:keydown.enter="applySearch" placeholder="Ví dụ: Capital Place, Keangnam, Nexus, Pegasus..." class="lw-bsf-keyword-input">
             <button type="button" 
                     class="mo-input-clear-btn" 
                     x-show="keyword && keyword.trim().length > 0" 
@@ -199,13 +199,13 @@
       <!-- Active Applied Filters Chips (Hiển thị các bộ lọc đang chọn - Phản hồi 0ms bằng Alpine.js) -->
       <div class="mo-active-filters-bar" x-show="hasActive" x-cloak style="display: none;">
         <span class="mo-active-filters-label">
-          <i class="fa-solid fa-filter" style="color: var(--mo-orange);"></i> Đang lọc theo:
+          <i class="fa-solid fa-filter lw-bsf-chip-icon--filter"></i> Đang lọc theo:
         </span>
 
         <div class="mo-active-chips-wrap">
           {{-- 1. Từ khóa --}}
           <span class="mo-active-filter-chip" x-show="Boolean(keyword) && String(keyword).trim() !== ''" style="display: none;">
-            <i class="fa-solid fa-magnifying-glass" style="color:#2563eb;font-size:11px;"></i>
+            <i class="fa-solid fa-magnifying-glass lw-bsf-chip-icon--blue"></i>
             <span>Từ khóa: <strong x-text="'&quot;' + String(keyword).trim() + '&quot;'"></strong></span>
             <button type="button" class="chip-remove-btn" @click="remove('keyword')" title="Xóa từ khóa">
               <i class="fa-solid fa-xmark"></i>
@@ -214,7 +214,7 @@
 
           {{-- 2. Tỉnh / Thành phố --}}
           <span class="mo-active-filter-chip" x-show="Boolean(province) && province !== 'all'" style="display: none;">
-            <i class="fa-solid fa-city" style="color:#ea580c;font-size:11px;"></i>
+            <i class="fa-solid fa-city lw-bsf-chip-icon--orange"></i>
             <span x-text="provinceMap[province] || province"></span>
             <button type="button" class="chip-remove-btn" @click="remove('province')" title="Bỏ chọn tỉnh thành">
               <i class="fa-solid fa-xmark"></i>
@@ -223,7 +223,7 @@
 
           {{-- 3. Quận / Huyện / Khu vực --}}
           <span class="mo-active-filter-chip" x-show="Boolean(district) && district !== 'all'" style="display: none;">
-            <i class="fa-solid fa-location-dot" style="color:#10b981;font-size:11px;"></i>
+            <i class="fa-solid fa-location-dot lw-bsf-chip-icon--emerald"></i>
             <span x-text="district"></span>
             <button type="button" class="chip-remove-btn" @click="remove('district')" title="Bỏ chọn khu vực">
               <i class="fa-solid fa-xmark"></i>
@@ -232,7 +232,7 @@
 
           {{-- 4. Hạng văn phòng --}}
           <span class="mo-active-filter-chip" x-show="Boolean(grade) && grade !== 'all'" style="display: none;">
-            <i class="fa-solid fa-award" style="color:#f59e0b;font-size:11px;"></i>
+            <i class="fa-solid fa-award lw-bsf-chip-icon--amber"></i>
             <span x-text="gradeMap[grade] || ('Hạng ' + grade)"></span>
             <button type="button" class="chip-remove-btn" @click="remove('grade')" title="Bỏ chọn hạng">
               <i class="fa-solid fa-xmark"></i>
@@ -241,7 +241,7 @@
 
           {{-- 5. Khoảng giá --}}
           <span class="mo-active-filter-chip" x-show="Boolean(price) && price !== 'all'" style="display: none;">
-            <i class="fa-solid fa-coins" style="color:#8b5cf6;font-size:11px;"></i>
+            <i class="fa-solid fa-coins lw-bsf-chip-icon--violet"></i>
             <span x-text="priceMap[price] || price"></span>
             <button type="button" class="chip-remove-btn" @click="remove('price')" title="Bỏ chọn mức giá">
               <i class="fa-solid fa-xmark"></i>
@@ -250,7 +250,7 @@
 
           {{-- 6. Diện tích --}}
           <span class="mo-active-filter-chip" x-show="Boolean(area) && area !== 'all'" style="display: none;">
-            <i class="fa-solid fa-vector-square" style="color:#0284c7;font-size:11px;"></i>
+            <i class="fa-solid fa-vector-square lw-bsf-chip-icon--sky"></i>
             <span x-text="areaMap[area] || area"></span>
             <button type="button" class="chip-remove-btn" @click="remove('area')" title="Bỏ chọn diện tích">
               <i class="fa-solid fa-xmark"></i>
@@ -295,20 +295,20 @@
         <div class="mo-sidebar-card">
           <h3 class="mo-sidebar-title"><i class="fa-solid fa-map-location-dot"></i> Tỉnh / Thành Trọng Điểm</h3>
           <div class="mo-filter-list">
-            <div class="mo-filter-item {{ $province === '1' ? 'active' : '' }}" style="cursor:pointer;" wire:click="setProvince('1')">
-              <span><i class="fa-solid fa-city" style="color:#2563eb;"></i> Thủ Đô Hà Nội</span>
+            <div class="mo-filter-item lw-bsf-filter-item {{ $province === '1' ? 'active' : '' }}" wire:click="setProvince('1')">
+              <span><i class="fa-solid fa-city lw-bsf-icon--blue"></i> Thủ Đô Hà Nội</span>
               <span class="mo-filter-count">{{ $stats['count_hanoi'] ?? 0 }} tòa</span>
             </div>
-            <div class="mo-filter-item {{ $province === '79' ? 'active' : '' }}" style="cursor:pointer;" wire:click="setProvince('79')">
-              <span><i class="fa-solid fa-city" style="color:#ea580c;"></i> TP. Hồ Chí Minh</span>
+            <div class="mo-filter-item lw-bsf-filter-item {{ $province === '79' ? 'active' : '' }}" wire:click="setProvince('79')">
+              <span><i class="fa-solid fa-city lw-bsf-icon--orange"></i> TP. Hồ Chí Minh</span>
               <span class="mo-filter-count">{{ $stats['count_hcm'] ?? 0 }} tòa</span>
             </div>
-            <div class="mo-filter-item {{ $province === '75' ? 'active' : '' }}" style="cursor:pointer;" wire:click="setProvince('75')">
-              <span><i class="fa-solid fa-industry" style="color:#10b981;"></i> Thành phố Đồng Nai</span>
+            <div class="mo-filter-item lw-bsf-filter-item {{ $province === '75' ? 'active' : '' }}" wire:click="setProvince('75')">
+              <span><i class="fa-solid fa-industry lw-bsf-icon--emerald"></i> Thành phố Đồng Nai</span>
               <span class="mo-filter-count">{{ $stats['count_dongnai'] ?? 0 }} tòa</span>
             </div>
-            <div class="mo-filter-item {{ $province === '48' ? 'active' : '' }}" style="cursor:pointer;" wire:click="setProvince('48')">
-              <span><i class="fa-solid fa-water" style="color:#6366f1;"></i> Thành phố Đà Nẵng</span>
+            <div class="mo-filter-item lw-bsf-filter-item {{ $province === '48' ? 'active' : '' }}" wire:click="setProvince('48')">
+              <span><i class="fa-solid fa-water lw-bsf-icon--indigo"></i> Thành phố Đà Nẵng</span>
               <span class="mo-filter-count">{{ $stats['count_danang'] ?? 0 }} tòa</span>
             </div>
           </div>
@@ -318,16 +318,16 @@
         <div class="mo-sidebar-card">
           <h3 class="mo-sidebar-title"><i class="fa-solid fa-layer-group"></i> Phân theo Hạng VP</h3>
           <div class="mo-filter-list">
-            <div class="mo-filter-item {{ $grade === 'A' ? 'active' : '' }}" style="cursor:pointer;" wire:click="setGrade('A')">
-              <span><i class="fa-solid fa-award" style="color:#f59e0b;"></i> Văn phòng Hạng A</span>
+            <div class="mo-filter-item lw-bsf-filter-item {{ $grade === 'A' ? 'active' : '' }}" wire:click="setGrade('A')">
+              <span><i class="fa-solid fa-award lw-bsf-icon--amber"></i> Văn phòng Hạng A</span>
               <span class="mo-filter-count">{{ $stats['count_grade_a'] ?? 0 }}</span>
             </div>
-            <div class="mo-filter-item {{ $grade === 'B' ? 'active' : '' }}" style="cursor:pointer;" wire:click="setGrade('B')">
-              <span><i class="fa-solid fa-building" style="color:#3b82f6;"></i> Văn phòng Hạng B</span>
+            <div class="mo-filter-item lw-bsf-filter-item {{ $grade === 'B' ? 'active' : '' }}" wire:click="setGrade('B')">
+              <span><i class="fa-solid fa-building lw-bsf-icon--blue-500"></i> Văn phòng Hạng B</span>
               <span class="mo-filter-count">{{ $stats['count_grade_b'] ?? 0 }}</span>
             </div>
-            <div class="mo-filter-item {{ $grade === 'C' ? 'active' : '' }}" style="cursor:pointer;" wire:click="setGrade('C')">
-              <span><i class="fa-regular fa-building" style="color:#10b981;"></i> Văn phòng Hạng C & Giá rẻ</span>
+            <div class="mo-filter-item lw-bsf-filter-item {{ $grade === 'C' ? 'active' : '' }}" wire:click="setGrade('C')">
+              <span><i class="fa-regular fa-building lw-bsf-icon--emerald"></i> Văn phòng Hạng C & Giá rẻ</span>
               <span class="mo-filter-count">{{ $stats['count_grade_c'] ?? 0 }}</span>
             </div>
           </div>
@@ -338,39 +338,39 @@
           <h3 class="mo-sidebar-title"><i class="fa-solid fa-location-crosshairs"></i> Khu Vực & Địa Bàn Tiêu Biểu</h3>
           <div class="mo-filter-list">
             @forelse($stats['top_districts'] ?? [] as $td)
-              <div class="mo-filter-item {{ $district === $td['name'] ? 'active' : '' }}" style="cursor:pointer;" wire:click="setDistrict('{{ $td['name'] }}')">
+              <div class="mo-filter-item lw-bsf-filter-item {{ $district === $td['name'] ? 'active' : '' }}" wire:click="setDistrict('{{ $td['name'] }}')">
                 <span>{{ $td['name'] }}@if(!empty($td['short_province'])) ({{ $td['short_province'] }})@endif</span>
                 <span class="mo-filter-count">{{ $td['count'] }} tòa</span>
               </div>
             @empty
-              <div style="font-size:13px;color:#64748b;padding:8px 0;">Chưa có dữ liệu khu vực.</div>
+              <div class="lw-bsf-empty-districts">Chưa có dữ liệu khu vực.</div>
             @endforelse
           </div>
         </div>
 
         <!-- Direct Contact Box -->
         <div class="mo-consult-banner">
-          <i class="fa-solid fa-headset" style="font-size:36px;color:#fdba74;margin-bottom:12px;"></i>
+          <i class="fa-solid fa-headset lw-bsf-consult-icon"></i>
           <h4>Bạn cần báo giá toàn bộ tòa nhà phù hợp?</h4>
           <p>Chuyên viên sẽ gửi bảng so sánh chi tiết mặt bằng trống, giá thuê và phí quản lý trong vòng 30 phút.</p>
-          <a href="{{ route('quote.page') }}" class="btn-mo-orange" style="width:100%;justify-content:center;text-decoration:none;box-sizing:border-box;">
+          <a href="{{ route('quote.page') }}" class="btn-mo-orange lw-bsf-consult-btn">
             Gửi Yêu Cầu Báo Giá
           </a>
         </div>
       </aside>
 
       <!-- Right Content: Building Listings -->
-      <div class="mo-listings-wrapper" id="mo-building-listings" style="scroll-margin-top: 90px;">
+      <div class="mo-listings-wrapper lw-bsf-listings" id="mo-building-listings">
         <div class="mo-listings-header">
           <div class="mo-listings-title">
             <h2>Danh sách tòa nhà văn phòng cho thuê</h2>
             <p>
               Hiển thị {{ $buildings->total() }} tòa nhà văn phòng phù hợp với bộ lọc
-              <span wire:loading wire:target="applySearch, sortBy" style="color:#ea580c;margin-left:8px;"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</span>
+              <span wire:loading wire:target="applySearch, sortBy" class="lw-bsf-loading"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</span>
             </p>
           </div>
           <div class="mo-sort-controls">
-            <span style="font-size:13px;color:#64748b;"><i class="fa-solid fa-arrow-down-wide-short"></i> Sắp xếp:</span>
+            <span class="lw-bsf-sort-label"><i class="fa-solid fa-arrow-down-wide-short"></i> Sắp xếp:</span>
             <select class="mo-sort-select" wire:model.live="sortBy">
               <option value="featured">Đề xuất nổi bật</option>
               <option value="price-asc">Giá từ thấp đến cao</option>
@@ -391,15 +391,15 @@
               $gradeLabel = 'Hạng ' . ($b->grade ?? 'A');
             @endphp
             <article class="mo-building-card" wire:key="building-card-{{ $b->id }}">
-              <a href="{{ route('buildings.show', $slug) }}" style="display:block; text-decoration:none; color:inherit;">
-                <div class="mo-card-thumb" style="cursor:pointer;">
+              <a href="{{ route('buildings.show', $slug) }}" class="lw-bsf-card-link">
+                <div class="mo-card-thumb lw-bsf-card-thumb">
                   <img src="{{ $image }}" alt="{{ $b->name }}">
                   <div class="mo-thumb-badges">
                     <span class="mo-badge-grade">{{ $gradeLabel }}</span>
                     @if((int) ($b->available_units_count ?? 0) > 0)
-                      <span class="mo-badge-status empty"><i class="fa-solid fa-circle" style="font-size:8px;"></i> Đang trống ({{ (int) $b->available_units_count }})</span>
+                      <span class="mo-badge-status empty"><i class="fa-solid fa-circle lw-bsf-badge-dot"></i> Đang trống ({{ (int) $b->available_units_count }})</span>
                     @else
-                      <span class="mo-badge-status" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;"><i class="fa-solid fa-circle-minus" style="font-size:8px;"></i> Chưa có sàn trống</span>
+                      <span class="mo-badge-status lw-bsf-badge-empty"><i class="fa-solid fa-circle-minus lw-bsf-badge-dot"></i> Chưa có sàn trống</span>
                     @endif
                   </div>
                 </div>
@@ -407,7 +407,7 @@
               <div class="mo-card-body">
                 <span class="mo-card-district"><i class="fa-solid fa-location-dot"></i> {{ $b->district ?? 'TP.HCM' }}</span>
                 <h3 class="mo-card-name">
-                  <a href="{{ route('buildings.show', $slug) }}" style="text-decoration:none; color:inherit; display:inline-block;">{{ $b->name }}</a>
+                  <a href="{{ route('buildings.show', $slug) }}" class="lw-bsf-card-title-link">{{ $b->name }}</a>
                 </h3>
                 <p class="mo-card-address">{{ $b->address }}</p>
 
@@ -420,10 +420,10 @@
 
                 <div class="mo-card-pricing">
                   <div class="mo-price-box">
-                    <span class="price-usd" style="font-size:18px;font-weight:800;color:#ea580c;">
+                    <span class="price-usd lw-bsf-price-val">
                       {{ number_format($minPriceVnd, 0, ',', '.') }} đ@if($maxPriceVnd > $minPriceVnd) - {{ number_format($maxPriceVnd, 0, ',', '.') }} đ@endif
                     </span>
-                    <span class="price-unit" style="font-size:13px;color:#64748b;font-weight:500;margin-left:4px;">/ m²</span>
+                    <span class="price-unit lw-bsf-price-unit">/ m²</span>
                   </div>
                 </div>
               </div>
@@ -447,21 +447,21 @@
                 $currentRegionName = 'từ khóa "' . $keyword . '"';
               }
             @endphp
-            <div class="mo-empty-lead-card" style="text-align:center;padding:36px 24px;">
-              <div style="width:56px;height:56px;border-radius:14px;background:#eff6ff;color:#2563eb;display:inline-flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;">
+            <div class="mo-empty-lead-card lw-bsf-empty-card">
+              <div class="lw-bsf-empty-icon-box">
                 <i class="fa-solid fa-building-circle-xmark"></i>
               </div>
-              <h3 class="mo-empty-lead-title" style="margin-bottom:8px;">
+              <h3 class="mo-empty-lead-title lw-bsf-empty-title">
                 Không tìm thấy tòa nhà phù hợp tại {{ $currentRegionName }}
               </h3>
-              <p class="mo-empty-lead-desc" style="max-width:560px;margin:0 auto 20px;">
+              <p class="mo-empty-lead-desc lw-bsf-empty-desc">
                 Hiện hệ thống chưa ghi nhận tòa nhà cho thuê nào khớp với bộ lọc <strong>{{ $currentRegionName }}</strong>. Quý khách có thể xem lại toàn bộ danh sách tòa nhà hoặc gửi yêu cầu tìm mặt bằng theo nhu cầu.
               </p>
-              <div style="display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;">
-                <button class="btn-mo-outline" type="button" wire:click="resetFilters" style="background:#fff;padding:10px 18px;font-weight:700;">
+              <div class="lw-bsf-empty-actions">
+                <button class="btn-mo-outline lw-bsf-empty-btn-reset" type="button" wire:click="resetFilters">
                   <i class="fa-solid fa-rotate-left"></i> Xem tất cả tòa nhà ({{ $stats['total_buildings'] ?? 0 }} tòa)
                 </button>
-                <a href="{{ route('quote.page') }}" class="btn-mo-orange" style="padding:10px 20px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+                <a href="{{ route('quote.page') }}" class="btn-mo-orange lw-bsf-empty-btn-quote">
                   <i class="fa-solid fa-file-invoice-dollar"></i> Gửi Yêu Cầu Báo Giá
                 </a>
               </div>

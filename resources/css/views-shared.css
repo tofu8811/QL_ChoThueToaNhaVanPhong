@@ -12,3 +12,8 @@
 @import './modules/bms/_dashboard.css';
 @import './modules/bms/_admin-billing.css';
 @import './modules/bms/_staff-rbac.css';
+@import './modules/livewire/_portal-widgets.css';
+@import './modules/livewire/_tenant-manager.css';
+@import './modules/livewire/_crm-pipeline.css';
+@import './modules/livewire/_contract-manager.css';
+@import './modules/livewire/_tenant-workspace.css';

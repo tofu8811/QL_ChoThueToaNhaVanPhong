@@ -1,0 +1,18 @@
+/* ==========================================================================
+   Shared Table Helpers
+   ========================================================================== */
+.bms-th-right {
+    text-align: right;
+}
+
+.bms-th-center {
+    text-align: center;
+}
+
+.bms-td-right {
+    text-align: right;
+}
+
+.bms-td-center {
+    text-align: center;
+}

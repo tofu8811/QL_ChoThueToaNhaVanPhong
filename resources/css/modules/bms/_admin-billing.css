@@ -1,0 +1,544 @@
+/* ==========================================================================
+   BMS MODULE: ADMIN BILLING (BÁO CÁO DOANH THU & CÔNG NỢ)
+   ========================================================================== */
+
+.bms-ab-header {
+  align-items: center;
+}
+
+.bms-ab-title {
+  font-size: 23px;
+  margin-bottom: 4px;
+}
+
+.bms-ab-subtitle {
+  font-size: 13.5px;
+  color: var(--color-slate-500);
+  margin: 0;
+}
+
+.bms-ab-header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.bms-ab-btn-white {
+  background: var(--color-white);
+}
+
+.bms-ab-kpi-icon--slate {
+  background: var(--color-slate-50);
+  color: var(--color-slate-700);
+}
+
+.bms-ab-kpi-pill--slate {
+  background: var(--color-slate-100);
+  color: var(--color-slate-700);
+}
+
+.bms-ab-kpi-icon--overdue {
+  background: #fef2f2;
+  color: #ef4444;
+}
+
+.bms-ab-kpi-icon--warn {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.bms-ab-kpi-number--overdue { color: #ef4444; }
+.bms-ab-kpi-number--warn { color: #d97706; }
+
+.bms-ab-kpi-pill--overdue {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.bms-ab-kpi-pill--warn {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.bms-ab-overdue-val {
+  color: var(--color-danger);
+}
+
+.bms-ab-card-mt16 {
+  margin-top: 16px;
+}
+
+.bms-ab-card-head-wrap {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.bms-ab-card-h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-slate-900);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bms-ab-card-p {
+  font-size: 12.5px;
+  color: var(--color-slate-500);
+  margin: 3px 0 0 0;
+}
+
+.bms-ab-count-label {
+  font-size: 12.5px;
+  color: var(--color-slate-500);
+}
+
+.bms-ab-count-val {
+  color: var(--color-slate-900);
+}
+
+.bms-ab-search-bar {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--color-slate-100);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.bms-ab-filter-card {
+  margin-top: 20px;
+  padding: 14px 18px;
+}
+
+.bms-ab-filter-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bms-ab-search-left {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex: 1;
+  min-width: 280px;
+}
+
+.bms-ab-search-box {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.bms-ab-search-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--color-slate-400);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.bms-ab-search-input {
+  width: 100%;
+  padding-left: 34px;
+  padding-right: 32px;
+  height: 38px;
+  font-size: 13px;
+  border-radius: var(--radius-sm);
+}
+
+.bms-ab-search-btn {
+  background: var(--color-primary);
+  height: 38px;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.bms-ab-controls-right {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.bms-ab-reset-btn {
+  height: 38px;
+  padding: 0 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  background: var(--color-white);
+}
+
+.bms-ab-total-label {
+  font-size: 13px;
+  color: var(--color-slate-500);
+  margin-left: 4px;
+  white-space: nowrap;
+}
+
+.bms-ab-select {
+  height: 38px;
+  font-size: 13px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.bms-ab-select--bld { min-width: 200px; }
+.bms-ab-select--status { min-width: 170px; }
+
+.bms-ab-th-nowrap {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.bms-ab-th-rate {
+  min-width: 140px;
+}
+
+.bms-ab-row-clickable {
+  cursor: pointer;
+}
+
+.bms-ab-cell-nowrap {
+  white-space: nowrap;
+}
+
+.bms-ab-cell-center {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.bms-ab-bld-name {
+  color: var(--color-slate-900);
+}
+
+.bms-ab-sub-sm {
+  font-size: 11.5px;
+  color: var(--color-slate-500);
+}
+
+.bms-ab-sub-xs {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-slate-500);
+}
+
+.bms-ab-val-rent {
+  text-align: right;
+  font-weight: 700;
+  color: var(--color-slate-900);
+  white-space: nowrap;
+}
+
+.bms-ab-val-dep {
+  text-align: right;
+  color: var(--color-slate-600);
+  white-space: nowrap;
+}
+
+.bms-ab-val-billed {
+  text-align: right;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+  white-space: nowrap;
+}
+
+.bms-ab-val-paid {
+  text-align: right;
+  font-weight: 700;
+  color: var(--color-emerald-dark);
+  white-space: nowrap;
+}
+
+.bms-ab-val-rem {
+  text-align: right;
+  font-weight: 700;
+  color: var(--color-slate-500);
+  white-space: nowrap;
+}
+
+.bms-ab-val-rem--has-debt {
+  color: #d97706;
+}
+
+.bms-ab-overdue-sub {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-danger);
+}
+
+.bms-ab-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bms-ab-progress-track {
+  flex: 1;
+  height: 7px;
+  background: var(--color-slate-200);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.bms-ab-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+}
+
+.bms-ab-progress-pct {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-slate-900);
+  min-width: 42px;
+  text-align: right;
+}
+
+.bms-ab-empty-td {
+  text-align: center;
+  padding: 28px;
+  color: var(--color-slate-500);
+}
+
+.bms-ab-empty-td--sm {
+  padding: 24px;
+}
+
+.bms-ab-empty-td--lg {
+  padding: 30px;
+}
+
+.bms-ab-pagination {
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--color-slate-200);
+  background: var(--color-slate-50);
+}
+
+.bms-ab-code-mono {
+  font-family: monospace;
+  color: var(--color-primary-dark);
+}
+
+.bms-ab-due-sub {
+  font-size: 11.5px;
+  color: var(--color-slate-500);
+  margin-top: 3px;
+}
+
+.bms-ab-vat-col {
+  text-align: right;
+  font-size: 12.5px;
+  color: var(--color-slate-600);
+}
+
+.bms-ab-vat-sub {
+  font-size: 11px;
+  color: var(--color-slate-400);
+}
+
+.bms-ab-total-col {
+  text-align: right;
+  font-weight: 800;
+  color: var(--color-slate-900);
+}
+
+.bms-ab-paid-rem-col {
+  text-align: right;
+  font-size: 12.5px;
+}
+
+.bms-ab-paid-line {
+  color: var(--color-emerald-dark);
+  font-weight: 700;
+}
+
+.bms-ab-rem-line {
+  color: var(--color-slate-400);
+  font-size: 11.5px;
+}
+
+.bms-ab-rem-line--debt {
+  color: #d97706;
+}
+
+.bms-ab-detail-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.bms-ab-ct-badge-wrap {
+  margin-top: 3px;
+}
+
+.bms-ab-ct-bld {
+  font-weight: 600;
+  color: var(--color-slate-900);
+}
+
+.bms-ab-ct-period {
+  font-size: 12.5px;
+  color: var(--color-slate-600);
+}
+
+.bms-ab-ct-rent {
+  text-align: right;
+  font-weight: 700;
+  color: var(--color-orange);
+}
+
+.bms-ab-ct-dep {
+  text-align: right;
+  color: var(--color-slate-900);
+  font-weight: 600;
+}
+
+/* Modal Admin Debit Detail */
+.bms-ab-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(3px);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.bms-ab-modal-box {
+  background: var(--color-white);
+  border-radius: var(--radius-lg);
+  max-width: 720px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 20px 24px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--color-slate-300);
+}
+
+.bms-ab-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-slate-200);
+  margin-bottom: 16px;
+}
+
+.bms-ab-modal-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bms-ab-modal-code {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--color-slate-900);
+  font-family: monospace;
+}
+
+.bms-ab-modal-sub {
+  margin: 4px 0 0 0;
+  font-size: 13px;
+  color: var(--color-slate-500);
+}
+
+.bms-ab-modal-close {
+  background: var(--color-slate-100);
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 18px;
+  color: var(--color-slate-600);
+}
+
+.bms-ab-modal-info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  background: var(--color-slate-50);
+  border: 1px solid var(--color-slate-200);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  font-size: 12.5px;
+}
+
+.bms-ab-modal-lbl {
+  color: var(--color-slate-500);
+}
+
+.bms-ab-modal-sec-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--color-slate-900);
+  margin: 0 0 8px 0;
+}
+
+.bms-ab-modal-table-wrap {
+  border: 1px solid var(--color-slate-200);
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+}
+
+.bms-ab-modal-table {
+  margin: 0;
+}
+
+.bms-ab-modal-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  background: var(--color-primary-soft);
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+.bms-ab-modal-sum-lbl { color: var(--color-slate-600); }
+.bms-ab-modal-sum-lbl--navy { color: #1e3a8a; }
+.bms-ab-modal-sum-lbl--emerald { color: var(--color-emerald-text); }
+.bms-ab-modal-sum-val--blue { color: var(--color-primary-dark); }
+.bms-ab-modal-sum-val--emerald { color: var(--color-emerald-dark); }
+
+.bms-ab-modal-payments {
+  font-size: 12.5px;
+  color: var(--color-slate-500);
+}
+
+.bms-ab-modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-slate-200);
+}

@@ -5,16 +5,16 @@
 
 <!-- TAB 1: BÁO CÁO HIỆU SUẤT KINH DOANH CÁ NHÂN (ROLE 3: SALES KPI) -->
 <div id="tab-sales-performance" class="filament-tab-pane" style="display:none;">
-  <div class="filament-page-header" style="align-items:center;">
+  <div class="filament-page-header bms-page-header">
     <div>
-      <h1 class="filament-page-title" style="font-size:23px;margin-bottom:4px;">Báo Cáo Hiệu Suất Kinh Doanh Cá Nhân</h1>
-      <p style="font-size:13.5px;color:#64748b;margin:0;">Thống kê số lượng Lead đang phụ trách, tỷ lệ chuyển đổi, doanh số chốt hợp đồng và tiến độ đạt KPI của chuyên viên Sales.</p>
+      <h1 class="filament-page-title bms-page-title">Báo Cáo Hiệu Suất Kinh Doanh Cá Nhân</h1>
+      <p class="bms-page-subtitle">Thống kê số lượng Lead đang phụ trách, tỷ lệ chuyển đổi, doanh số chốt hợp đồng và tiến độ đạt KPI của chuyên viên Sales.</p>
     </div>
-    <div style="display:flex;gap:8px;">
-      <button class="btn-mo-outline" style="background:#fff;" onclick="window.location.reload()">
+    <div class="bms-header-actions">
+      <button class="btn-mo-outline bms-btn-white" onclick="window.location.reload()">
         <i class="fa-solid fa-arrows-rotate"></i> Làm mới
       </button>
-      <button class="btn-mo-primary" style="background:#2563eb;" onclick="window.location.href='{{ route('sales.leads') }}'">
+      <button class="btn-mo-primary bms-btn-primary" onclick="window.location.href='{{ route('sales.leads') }}'">
         <i class="fa-solid fa-filter-circle-dollar"></i> Mở phễu CRM Leads
       </button>
     </div>
@@ -26,11 +26,11 @@
       <div>
         <div class="bms-kpi-top">
           <div class="bms-kpi-title">LEADS ĐANG PHỤ TRÁCH</div>
-          <div class="bms-kpi-icon" style="background:#eff6ff;color:#2563eb;"><i class="fa-solid fa-users"></i></div>
+          <div class="bms-kpi-icon bms-kpi-icon--blue"><i class="fa-solid fa-users"></i></div>
         </div>
         <div class="bms-kpi-main">
-          <span class="bms-kpi-number" style="color:#0f172a;font-size:26px;">{{ $activeLeadsCount ?? count(($leads ?? collect())->filter(fn($l) => !in_array($l->status?->value ?? (string)$l->status, ['WON', 'LOST']))) }}</span>
-          <span class="bms-kpi-pill" style="background:#eff6ff;color:#1d4ed8;">Đang tiếp nhận</span>
+          <span class="bms-kpi-number bms-kpi-number--slate">{{ $activeLeadsCount ?? count(($leads ?? collect())->filter(fn($l) => !in_array($l->status?->value ?? (string)$l->status, ['WON', 'LOST']))) }}</span>
+          <span class="bms-kpi-pill bms-kpi-pill--blue">Đang tiếp nhận</span>
         </div>
       </div>
       <div class="bms-kpi-foot"><span>Hạn mức nhận khách:</span><strong>15 leads tối đa</strong></div>
@@ -40,11 +40,11 @@
       <div>
         <div class="bms-kpi-top">
           <div class="bms-kpi-title">DEAL ĐANG TIẾN TRIỂN</div>
-          <div class="bms-kpi-icon" style="background:#ecfdf5;color:#10b981;"><i class="fa-solid fa-chart-pie"></i></div>
+          <div class="bms-kpi-icon bms-kpi-icon--emerald"><i class="fa-solid fa-chart-pie"></i></div>
         </div>
         <div class="bms-kpi-main">
-          <span class="bms-kpi-number" style="color:#10b981;font-size:26px;">{{ count(($leads ?? collect())->filter(fn($l) => ($l->status?->value ?? (string)$l->status) === 'NEGOTIATING')) }}</span>
-          <span class="bms-kpi-pill" style="background:#ecfdf5;color:#047857;">Đang chăm sóc</span>
+          <span class="bms-kpi-number bms-kpi-number--emerald">{{ count(($leads ?? collect())->filter(fn($l) => ($l->status?->value ?? (string)$l->status) === 'NEGOTIATING')) }}</span>
+          <span class="bms-kpi-pill bms-kpi-pill--emerald">Đang chăm sóc</span>
         </div>
       </div>
       <div class="bms-kpi-foot"><span>Tỷ lệ tiếp cận:</span><strong>Đạt tiến độ phễu</strong></div>
@@ -54,11 +54,11 @@
       <div>
         <div class="bms-kpi-top">
           <div class="bms-kpi-title">DOANH SỐ HỢP ĐỒNG THEO DÕI</div>
-          <div class="bms-kpi-icon" style="background:#fef3c7;color:#d97706;"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+          <div class="bms-kpi-icon bms-kpi-icon--amber"><i class="fa-solid fa-file-invoice-dollar"></i></div>
         </div>
         <div class="bms-kpi-main">
-          <span class="bms-kpi-number" style="color:#d97706;font-size:22px;">{{ number_format(($recentContracts ?? collect())->sum('monthly_rent') * 12, 0, ',', '.') }} đ</span>
-          <span class="bms-kpi-pill" style="background:#fef3c7;color:#b45309;">Hợp đồng thuê</span>
+          <span class="bms-kpi-number bms-kpi-number--amber-sm">{{ number_format(($recentContracts ?? collect())->sum('monthly_rent') * 12, 0, ',', '.') }} đ</span>
+          <span class="bms-kpi-pill bms-kpi-pill--amber">Hợp đồng thuê</span>
         </div>
       </div>
       <div class="bms-kpi-foot"><span>Tổng giá trị quy năm:</span><strong>Năm 2026</strong></div>
@@ -68,11 +68,11 @@
       <div>
         <div class="bms-kpi-top">
           <div class="bms-kpi-title">HỢP ĐỒNG ĐÃ KÝ</div>
-          <div class="bms-kpi-icon" style="background:#f3e8ff;color:#7e22ce;"><i class="fa-solid fa-file-signature"></i></div>
+          <div class="bms-kpi-icon bms-kpi-icon--purple"><i class="fa-solid fa-file-signature"></i></div>
         </div>
         <div class="bms-kpi-main">
-          <span class="bms-kpi-number" style="color:#7e22ce;font-size:26px;">{{ count($recentContracts ?? []) }}</span>
-          <span class="bms-kpi-pill" style="background:#f3e8ff;color:#6d28d9;">Đã ký kết</span>
+          <span class="bms-kpi-number bms-kpi-number--purple">{{ count($recentContracts ?? []) }}</span>
+          <span class="bms-kpi-pill bms-kpi-pill--purple">Đã ký kết</span>
         </div>
       </div>
       <div class="bms-kpi-foot"><span>Trạng thái:</span><strong>Hợp đồng có hiệu lực</strong></div>
@@ -80,13 +80,13 @@
   </div>
 
   <!-- Bảng tóm tắt các Deal đang ở giai đoạn nước rút (Thương lượng & Chốt) -->
-  <div class="filament-card" style="margin-top:20px;">
+  <div class="filament-card bms-card-mt20">
     <div class="bms-card-head">
       <div>
-        <h3 style="font-size:16px;font-weight:700;color:#0f172a;margin:0;display:flex;align-items:center;gap:8px;">
-          <i class="fa-solid fa-trophy" style="color:#f59e0b;"></i> Deal Nước Rút Cần Đẩy Nhanh Trong Tháng (Đàm Phán & Chốt)
+        <h3 class="bms-card-title-row">
+          <i class="fa-solid fa-trophy mo-icon-amber"></i> Deal Nước Rút Cần Đẩy Nhanh Trong Tháng (Đàm Phán & Chốt)
         </h3>
-        <p style="font-size:12.5px;color:#64748b;margin:3px 0 0 0;">Danh sách khách hàng tiềm năng đã qua khảo sát mặt bằng và đang thương lượng điều khoản hợp đồng.</p>
+        <p class="bms-card-sub-row">Danh sách khách hàng tiềm năng đã qua khảo sát mặt bằng và đang thương lượng điều khoản hợp đồng.</p>
       </div>
     </div>
 
@@ -99,7 +99,7 @@
           <th>Đơn Giá Đàm Phán</th>
           <th>Tiến Độ Pipeline</th>
           <th>Trạng Thái</th>
-          <th style="text-align:right;">Thao Tác</th>
+          <th class="bms-th-right">Thao Tác</th>
         </tr>
       </thead>
       <tbody>
@@ -131,11 +131,11 @@
 
             $stRaw = $dl->status?->value ?? (string)$dl->status;
             $stBadge = match($stRaw) {
-                'WON' => '<span class="badge-filament success" style="background:#ecfdf5;color:#047857;"><i class="fa-solid fa-circle-check"></i> Đã hoàn thành</span>',
-                'LOST' => '<span class="badge-filament danger" style="background:#fef2f2;color:#b91c1c;"><i class="fa-solid fa-circle-xmark"></i> Thất bại</span>',
-                'NEGOTIATING' => '<span class="badge-filament warning" style="background:#fffbeb;color:#b45309;"><i class="fa-solid fa-handshake"></i> Đang đàm phán</span>',
-                'PENDING_ASSIGN' => '<span class="badge-filament warning" style="background:#fef3c7;color:#b45309;"><i class="fa-solid fa-clock"></i> Chờ phân bổ</span>',
-                default => '<span class="badge-filament secondary" style="background:#f1f5f9;color:#475569;"><i class="fa-solid fa-sparkles"></i> Mới tiếp nhận</span>',
+                'WON' => '<span class="badge-filament success sales-badge--won"><i class="fa-solid fa-circle-check"></i> Đã hoàn thành</span>',
+                'LOST' => '<span class="badge-filament danger sales-badge--lost"><i class="fa-solid fa-circle-xmark"></i> Thất bại</span>',
+                'NEGOTIATING' => '<span class="badge-filament warning sales-badge--neg"><i class="fa-solid fa-handshake"></i> Đang đàm phán</span>',
+                'PENDING_ASSIGN' => '<span class="badge-filament warning sales-badge--pend"><i class="fa-solid fa-clock"></i> Chờ phân bổ</span>',
+                default => '<span class="badge-filament secondary sales-badge--new"><i class="fa-solid fa-sparkles"></i> Mới tiếp nhận</span>',
             };
 
             $pipelineIcon = match($stRaw) {
@@ -145,31 +145,31 @@
                 'PENDING_ASSIGN' => 'fa-clock',
                 default => 'fa-sparkles',
             };
-            $pipelineBadgeStyle = match($stRaw) {
-                'NEGOTIATING' => 'background:#f3e8ff;color:#7e22ce;border:1px solid #e9d5ff;',
-                'WON' => 'background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;',
-                'LOST' => 'background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;',
-                'PENDING_ASSIGN' => 'background:#fef3c7;color:#b45309;border:1px solid #fde68a;',
-                default => 'background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe;',
+            $pipelineClass = match($stRaw) {
+                'NEGOTIATING' => 'sales-pipe--neg',
+                'WON' => 'sales-pipe--won',
+                'LOST' => 'sales-pipe--lost',
+                'PENDING_ASSIGN' => 'sales-pipe--pend',
+                default => 'sales-pipe--new',
             };
           @endphp
           <tr>
             <td>
               <strong>{{ $leadCompany }}</strong>
-              <div style="font-size:12px;color:#64748b;">{{ $leadContact }}</div>
+              <div class="bms-sub-text">{{ $leadContact }}</div>
             </td>
             <td><strong>{{ $bldName }}</strong> - {{ $areaText }}</td>
-            <td><strong style="color:#2563eb;">{{ $priceText }}</strong></td>
-            <td><span class="badge-filament" style="{{ $pipelineBadgeStyle }}"><i class="fa-solid {{ $pipelineIcon }}"></i> {{ method_exists($dl->status, 'label') ? $dl->status->label() : ($dl->status?->name ?? $stRaw) }}</span></td>
+            <td><strong class="sales-price-val">{{ $priceText }}</strong></td>
+            <td><span class="badge-filament {{ $pipelineClass }}"><i class="fa-solid {{ $pipelineIcon }}"></i> {{ method_exists($dl->status, 'label') ? $dl->status->label() : ($dl->status?->name ?? $stRaw) }}</span></td>
             <td>{!! $stBadge !!}</td>
-            <td style="text-align:right;">
-              <button class="btn-mo-primary" style="padding:4px 10px;font-size:12px;" onclick="openLeadDetailModal('{{ $dl->id }}')">Xem Deal</button>
+            <td class="bms-td-right">
+              <button class="btn-mo-primary sales-view-btn-sm" onclick="openLeadDetailModal('{{ $dl->id }}')">Xem Deal</button>
             </td>
           </tr>
         @empty
           <tr>
-            <td colspan="6" style="text-align:center;padding:32px 20px;color:#94a3b8;">
-              <i class="fa-solid fa-circle-check" style="font-size:28px;margin-bottom:8px;display:block;color:#10b981;"></i>
+            <td colspan="6" class="bms-empty-cell--20">
+              <i class="fa-solid fa-circle-check bms-empty-icon--emerald"></i>
               Hiện không có deal nào cần đẩy nhanh trong tháng. Các hợp đồng đã hoàn tất hoặc phễu đang chờ tiếp nhận thêm khách hàng mới.
             </td>
           </tr>
@@ -182,25 +182,25 @@
 
 <!-- TAB 2: QUẢN LÝ KHÁCH HÀNG TIỀM NĂNG & PIPELINE CRM -->
 <div id="tab-sales-leads" class="filament-tab-pane" style="display:none;">
-  <div class="filament-page-header" style="align-items:center;">
+  <div class="filament-page-header bms-page-header">
     <div>
-      <h1 class="filament-page-title" style="font-size:23px;margin-bottom:4px;">Quản Lý Leads & Phễu Chăm Sóc Khách Hàng (CRM)</h1>
-      <p style="font-size:13.5px;color:#64748b;margin:0;">Tiếp nhận Lead từ cổng thông tin hoặc tạo mới; cập nhật quy trình: Tiếp nhận → Đi xem sàn → Gửi báo giá/LOI → Thương lượng → Chốt hợp đồng.</p>
+      <h1 class="filament-page-title bms-page-title">Quản Lý Leads & Phễu Chăm Sóc Khách Hàng (CRM)</h1>
+      <p class="bms-page-subtitle">Tiếp nhận Lead từ cổng thông tin hoặc tạo mới; cập nhật quy trình: Tiếp nhận → Đi xem sàn → Gửi báo giá/LOI → Thương lượng → Chốt hợp đồng.</p>
     </div>
-    <div style="display:flex;gap:8px;align-items:center;">
-      <div style="display:inline-flex;background:#e2e8f0;padding:3px;border-radius:8px;margin-right:4px;">
-        <button type="button" id="btn-crm-view-table" onclick="switchCrmViewMode('table')" style="border:none;background:#fff;color:#0f172a;font-size:12px;font-weight:700;padding:6px 12px;border-radius:6px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,0.06);">
+    <div class="bms-header-actions">
+      <div class="crm-view-switcher">
+        <button type="button" id="btn-crm-view-table" class="crm-view-btn is-active" onclick="switchCrmViewMode('table')">
           <i class="fa-solid fa-table-list"></i> Dạng Bảng
         </button>
-        <button type="button" id="btn-crm-view-kanban" onclick="switchCrmViewMode('kanban')" style="border:none;background:transparent;color:#475569;font-size:12px;font-weight:600;padding:6px 12px;border-radius:6px;cursor:pointer;">
+        <button type="button" id="btn-crm-view-kanban" class="crm-view-btn" onclick="switchCrmViewMode('kanban')">
           <i class="fa-solid fa-table-columns"></i> Kanban Pipeline
         </button>
       </div>
-      <button class="btn-mo-outline" style="background:#fff;" onclick="loadCrmLeads()">
+      <button class="btn-mo-outline bms-btn-white" onclick="loadCrmLeads()">
         <i class="fa-solid fa-arrows-rotate"></i> Làm mới
       </button>
       @if(!request()->is('admin*') && ($bms_role ?? '') !== 'admin' && ($currentUserRoleLabel ?? '') !== 'ADMIN')
-      <button class="btn-mo-primary" style="background:#2563eb;" onclick="openCreateLeadModal()">
+      <button class="btn-mo-primary bms-btn-primary" onclick="openCreateLeadModal()">
         <i class="fa-solid fa-plus"></i> Tạo Lead mới
       </button>
       @endif
@@ -208,24 +208,24 @@
   </div>
 
   <!-- Bộ lọc nhanh & Tìm kiếm -->
-  <div class="filament-card" style="margin-bottom:16px;padding:14px 18px;">
-    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
-      <div style="display:flex;gap:10px;align-items:center;flex:1;min-width:320px;">
-        <div style="position:relative;flex:1;display:flex;align-items:center;">
-          <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:12px;color:#94a3b8;font-size:13px;pointer-events:none;"></i>
-          <input type="text" id="crm-search-input" class="filament-input-sm" placeholder="Tìm theo tên khách, số điện thoại, công ty..." oninput="toggleSearchClearBtn(this)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); doCrmSearch(); }" style="width:100%;padding-left:34px;padding-right:32px;height:38px;font-size:13px;border-radius:6px;">
+  <div class="filament-card bms-filter-card">
+    <div class="bms-filter-row">
+      <div class="bms-search-group">
+        <div class="bms-search-wrap">
+          <i class="fa-solid fa-magnifying-glass bms-search-icon"></i>
+          <input type="text" id="crm-search-input" class="filament-input-sm bms-search-input" placeholder="Tìm theo tên khách, số điện thoại, công ty..." oninput="toggleSearchClearBtn(this)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); doCrmSearch(); }">
           <button type="button" class="bms-search-clear-btn" id="btn-clear-crm-search" onclick="handleClearSearchInput('crm-search-input', doCrmSearch)" title="Xóa tìm kiếm">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
-        <button type="button" class="btn-mo-primary" onclick="doCrmSearch()" style="background:#2563eb;height:38px;padding:0 16px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap;border:none;border-radius:6px;cursor:pointer;">
+        <button type="button" class="btn-mo-primary bms-search-btn" onclick="doCrmSearch()">
           <i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm
         </button>
       </div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-        <div style="display:flex;align-items:center;gap:6px;">
-          <label for="crm-status-select" style="font-size:12.5px;font-weight:600;color:#64748b;white-space:nowrap;margin:0;">Trạng thái:</label>
-          <select id="crm-status-select" class="filament-input-sm" onchange="handleCrmStatusFilter(this.value)" style="height:38px;font-size:13px;border-radius:6px;min-width:190px;cursor:pointer;">
+      <div class="bms-filter-controls">
+        <div class="bms-filter-select-group">
+          <label for="crm-status-select" class="bms-filter-label">Trạng thái:</label>
+          <select id="crm-status-select" class="filament-input-sm bms-filter-select crm-status-select" onchange="handleCrmStatusFilter(this.value)">
             <option value="ALL">-- Tất cả trạng thái --</option>
             <option value="PENDING_ASSIGN" id="opt-pending-assign">⚠️ Chờ phân bổ</option>
             <option value="NEW">Mới tiếp nhận</option>
@@ -234,10 +234,10 @@
             <option value="LOST">Thất bại (Từ chối)</option>
           </select>
         </div>
-        <button type="button" class="btn-mo-outline" onclick="resetCrmFilters()" style="height:38px;padding:0 14px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;border-radius:6px;cursor:pointer;background:#fff;" title="Đặt lại bộ lọc & hiển thị toàn bộ Leads">
+        <button type="button" class="btn-mo-outline bms-filter-reset-btn" onclick="resetCrmFilters()" title="Đặt lại bộ lọc & hiển thị toàn bộ Leads">
           <i class="fa-solid fa-rotate-left"></i> Đặt lại
         </button>
-        <span style="font-size:13px;color:#64748b;margin-left:4px;white-space:nowrap;">Tổng cộng: <strong id="crm-leads-count" style="color:#0f172a;">0</strong> leads</span>
+        <span class="bms-filter-count">Tổng cộng: <strong id="crm-leads-count" class="bms-filter-count-val">0</strong> leads</span>
       </div>
     </div>
   </div>
@@ -254,7 +254,7 @@
             <th>Trạng Thái Pipeline</th>
             <th>Sales Phụ Trách</th>
             <th>Ghi Chú</th>
-            <th style="text-align:right;">Thao Tác</th>
+            <th class="bms-th-right">Thao Tác</th>
           </tr>
         </thead>
         <tbody id="crm-leads-tbody">
@@ -265,42 +265,42 @@
   </div>
 
   <!-- Bảng Kanban Pipeline CRM (Chế độ xem Kanban) -->
-  <div id="crm-kanban-view" style="display:none;margin-top:10px;">
-    <div class="bms-kanban-grid" style="overflow-x:auto;padding-bottom:12px;">
+  <div id="crm-kanban-view" class="crm-kanban-wrap" style="display:none;">
+    <div class="bms-kanban-grid crm-kanban-grid-scroll">
       <!-- 1. Mới (NEW) -->
-      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid #3b82f6;">
-          <strong style="font-size:13px;color:#1e3a8a;"><i class="fa-solid fa-inbox"></i> 1. Tiếp nhận</strong>
+      <div class="crm-kanban-col">
+        <div class="crm-kanban-col-head">
+          <strong class="crm-kanban-col-title crm-kanban-col-title--new"><i class="fa-solid fa-inbox"></i> 1. Tiếp nhận</strong>
           <span class="badge-filament info" id="kanban-count-new">0</span>
         </div>
-        <div id="kanban-col-new" style="min-height:200px;display:flex;flex-direction:column;gap:8px;"></div>
+        <div id="kanban-col-new" class="crm-kanban-list"></div>
       </div>
 
       <!-- 2. Đàm phán (NEGOTIATING) -->
-      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid #8b5cf6;">
-          <strong style="font-size:13px;color:#5b21b6;"><i class="fa-solid fa-handshake"></i> 2. Đang đàm phán</strong>
-          <span class="badge-filament purple" style="background:#f3e8ff;color:#7e22ce;" id="kanban-count-negotiating">0</span>
+      <div class="crm-kanban-col">
+        <div class="crm-kanban-col-head crm-kanban-col-head--neg">
+          <strong class="crm-kanban-col-title crm-kanban-col-title--neg"><i class="fa-solid fa-handshake"></i> 2. Đang đàm phán</strong>
+          <span class="badge-filament purple badge-filament--purple" id="kanban-count-negotiating">0</span>
         </div>
-        <div id="kanban-col-negotiating" style="min-height:200px;display:flex;flex-direction:column;gap:8px;"></div>
+        <div id="kanban-col-negotiating" class="crm-kanban-list"></div>
       </div>
 
       <!-- 3. Thành công (WON) -->
-      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid #10b981;">
-          <strong style="font-size:13px;color:#065f46;"><i class="fa-solid fa-trophy"></i> 3. Chốt cọc (Won)</strong>
+      <div class="crm-kanban-col">
+        <div class="crm-kanban-col-head crm-kanban-col-head--won">
+          <strong class="crm-kanban-col-title crm-kanban-col-title--won"><i class="fa-solid fa-trophy"></i> 3. Chốt cọc (Won)</strong>
           <span class="badge-filament success" id="kanban-count-won">0</span>
         </div>
-        <div id="kanban-col-won" style="min-height:200px;display:flex;flex-direction:column;gap:8px;"></div>
+        <div id="kanban-col-won" class="crm-kanban-list"></div>
       </div>
 
       <!-- 4. Thất bại (LOST) -->
-      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid #ef4444;">
-          <strong style="font-size:13px;color:#991b1b;"><i class="fa-solid fa-ban"></i> 4. Thất bại (Lost)</strong>
+      <div class="crm-kanban-col">
+        <div class="crm-kanban-col-head crm-kanban-col-head--lost">
+          <strong class="crm-kanban-col-title crm-kanban-col-title--lost"><i class="fa-solid fa-ban"></i> 4. Thất bại (Lost)</strong>
           <span class="badge-filament danger" id="kanban-count-lost">0</span>
         </div>
-        <div id="kanban-col-lost" style="min-height:200px;display:flex;flex-direction:column;gap:8px;"></div>
+        <div id="kanban-col-lost" class="crm-kanban-list"></div>
       </div>
     </div>
   </div>
@@ -308,21 +308,21 @@
 
 <!-- TAB 3: LẬP BÁO GIÁ & THƯ NGỎ (QUOTATION / LOI) -->
 <div id="tab-sales-quotes" class="filament-tab-pane" style="display:none;">
-  <div class="filament-page-header" style="align-items:center;">
+  <div class="filament-page-header bms-page-header">
     <div>
-      <h1 class="filament-page-title" style="font-size:23px;margin-bottom:4px;">Lập Báo Giá & Thư Ngỏ Thuê Văn Phòng (Quotation / LOI)</h1>
-      <p style="font-size:13.5px;color:#64748b;margin:0;">Chọn mặt bằng trống, tính toán chi phí thuê, phí dịch vụ, thời gian miễn phí thi công ban đầu và xuất file báo giá gửi khách hàng.</p>
+      <h1 class="filament-page-title bms-page-title">Lập Báo Giá & Thư Ngỏ Thuê Văn Phòng (Quotation / LOI)</h1>
+      <p class="bms-page-subtitle">Chọn mặt bằng trống, tính toán chi phí thuê, phí dịch vụ, thời gian miễn phí thi công ban đầu và xuất file báo giá gửi khách hàng.</p>
     </div>
   </div>
 
-  <div class="filament-card" style="padding:24px;margin-bottom:18px;">
-    <h3 style="font-size:16.5px;font-weight:800;margin:0 0 16px 0;color:#0f172a;">
-      <i class="fa-solid fa-calculator" style="color:#2563eb;margin-right:6px;"></i> Thiết Lập Thông Số Thư Ngỏ LOI & Báo Giá (100% VNĐ)
+  <div class="filament-card sales-quote-card">
+    <h3 class="sales-quote-title">
+      <i class="fa-solid fa-calculator sales-quote-title-icon"></i> Thiết Lập Thông Số Thư Ngỏ LOI & Báo Giá (100% VNĐ)
     </h3>
     <div class="bms-quotes-grid">
       <div class="form-field">
-        <label style="font-size:12px;font-weight:700;color:#334155;">Chọn Tòa Nhà Văn Phòng</label>
-        <select id="calc-building" onchange="calculateQuickQuoteDetail()" class="filament-input" style="width:100%;">
+        <label class="mo-form-label--upper-block">Chọn Tòa Nhà Văn Phòng</label>
+        <select id="calc-building" onchange="calculateQuickQuoteDetail()" class="filament-input mo-input-full">
           @forelse($serverBuildings ?? [] as $b)
             <option value="{{ $b['minRentPrice'] ?? 600000 }}" data-name="{{ $b['name'] }}" data-district="{{ $b['district'] ?? 'Quận 1' }}" data-service="{{ $b['serviceFeeVnd'] ?? 120000 }}">{{ $b['name'] }} ({{ $b['priceVnd'] ?? number_format($b['minRentPrice'] ?? 600000, 0, ',', '.') . ' đ' }}/m²)</option>
           @empty
@@ -334,16 +334,16 @@
         </select>
       </div>
       <div class="form-field">
-        <label style="font-size:12px;font-weight:700;color:#334155;">Diện Tích Thuê (m²)</label>
-        <input type="number" id="calc-area" value="200" min="20" oninput="calculateQuickQuoteDetail()" class="filament-input" style="width:100%;">
+        <label class="mo-form-label--upper-block">Diện Tích Thuê (m²)</label>
+        <input type="number" id="calc-area" value="200" min="20" oninput="calculateQuickQuoteDetail()" class="filament-input mo-input-full">
       </div>
       <div class="form-field">
-        <label style="font-size:12px;font-weight:700;color:#334155;">Phí Dịch Vụ Quản Lý (VNĐ/m²)</label>
-        <input type="number" id="calc-service" value="120000" step="10000" min="0" oninput="calculateQuickQuoteDetail()" class="filament-input" style="width:100%;">
+        <label class="mo-form-label--upper-block">Phí Dịch Vụ Quản Lý (VNĐ/m²)</label>
+        <input type="number" id="calc-service" value="120000" step="10000" min="0" oninput="calculateQuickQuoteDetail()" class="filament-input mo-input-full">
       </div>
       <div class="form-field">
-        <label style="font-size:12px;font-weight:700;color:#334155;">Miễn Phí Thi Công Ban Đầu</label>
-        <select id="calc-fitout-days" class="filament-input" style="width:100%;">
+        <label class="mo-form-label--upper-block">Miễn Phí Thi Công Ban Đầu</label>
+        <select id="calc-fitout-days" class="filament-input mo-input-full">
           <option value="30" selected>30 ngày miễn phí</option>
           <option value="45">45 ngày miễn phí</option>
           <option value="60">60 ngày (Diện tích lớn)</option>
@@ -352,8 +352,8 @@
         </select>
       </div>
       <div class="form-field">
-        <label style="font-size:12px;font-weight:700;color:#334155;">Tiền Đặt Cọc Hợp Đồng</label>
-        <select id="calc-deposit-months" onchange="calculateQuickQuoteDetail()" class="filament-input" style="width:100%;">
+        <label class="mo-form-label--upper-block">Tiền Đặt Cọc Hợp Đồng</label>
+        <select id="calc-deposit-months" onchange="calculateQuickQuoteDetail()" class="filament-input mo-input-full">
           <option value="3" selected>Đặt cọc 3 tháng</option>
           <option value="2">Đặt cọc 2 tháng</option>
           <option value="6">Đặt cọc 6 tháng</option>
@@ -362,53 +362,53 @@
     </div>
 
     <!-- Bảng Chi Tiết Dự Toán Ngân Sách Thuần VNĐ -->
-    <div style="border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;margin-bottom:20px;">
-      <table class="mo-table" style="margin:0;">
+    <div class="sales-quote-table-wrap">
+      <table class="mo-table mba-table">
         <thead>
-          <tr style="background:#f8fafc;">
-            <th style="width:35%;">Hạng Mục Dự Toán Chi Phí</th>
-            <th style="width:40%;">Công Thức Tính Toán</th>
-            <th style="text-align:right;width:25%;">Thành Tiền (VNĐ)</th>
+          <tr class="sales-quote-table-head-row">
+            <th class="sales-quote-col-item">Hạng Mục Dự Toán Chi Phí</th>
+            <th class="sales-quote-col-formula">Công Thức Tính Toán</th>
+            <th class="sales-quote-col-total">Thành Tiền (VNĐ)</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td><strong>1. Tiền thuê văn phòng cơ bản</strong></td>
             <td id="quote-row-rent-formula">{{ $defaultQuoteEstimate['rent_formula'] ?? '200 m² × 600.000 đ/m²' }}</td>
-            <td style="text-align:right;"><strong style="color:#2563eb;" id="quote-row-rent-vnd">{{ $defaultQuoteEstimate['rent_vnd_formatted'] ?? '120.000.000 đ' }}</strong></td>
+            <td class="bms-td-right"><strong class="sales-price-val" id="quote-row-rent-vnd">{{ $defaultQuoteEstimate['rent_vnd_formatted'] ?? '120.000.000 đ' }}</strong></td>
           </tr>
           <tr>
             <td><strong>2. Phí dịch vụ quản lý tòa nhà</strong></td>
             <td id="quote-row-service-formula">{{ $defaultQuoteEstimate['service_formula'] ?? '200 m² × 120.000 đ/m²' }}</td>
-            <td style="text-align:right;"><strong id="quote-row-service-vnd">{{ $defaultQuoteEstimate['service_vnd_formatted'] ?? '24.000.000 đ' }}</strong></td>
+            <td class="bms-td-right"><strong id="quote-row-service-vnd">{{ $defaultQuoteEstimate['service_vnd_formatted'] ?? '24.000.000 đ' }}</strong></td>
           </tr>
           <tr>
             <td><strong>3. Thuế GTGT (VAT 10%)</strong></td>
             <td id="quote-row-vat-formula">{{ $defaultQuoteEstimate['vat_formula'] ?? '(Tiền thuê + Phí quản lý) × 10%' }}</td>
-            <td style="text-align:right;" id="quote-row-vat-vnd">{{ $defaultQuoteEstimate['vat_vnd_formatted'] ?? '14.400.000 đ' }}</td>
+            <td class="bms-td-right" id="quote-row-vat-vnd">{{ $defaultQuoteEstimate['vat_vnd_formatted'] ?? '14.400.000 đ' }}</td>
           </tr>
-          <tr style="background:#f1f5f9;font-weight:800;">
+          <tr class="sales-quote-total-row">
             <td>TỔNG CHI PHÍ THUÊ / THÁNG (GỒM VAT)</td>
             <td>Tiền thanh toán định kỳ hàng tháng</td>
-            <td style="text-align:right;color:#dc2626;font-size:16px;" id="calc-total-vnd">{{ $defaultQuoteEstimate['total_vnd_formatted'] ?? '158.400.000 đ / tháng' }}</td>
+            <td class="sales-quote-total-val" id="calc-total-vnd">{{ $defaultQuoteEstimate['total_vnd_formatted'] ?? '158.400.000 đ / tháng' }}</td>
           </tr>
-          <tr style="background:#f0fdf4;">
-            <td><strong style="color:#047857;">4. Tiền đặt cọc bảo đảm hợp đồng</strong></td>
+          <tr class="sales-quote-deposit-row">
+            <td><strong class="sales-quote-deposit-text">4. Tiền đặt cọc bảo đảm hợp đồng</strong></td>
             <td id="quote-row-deposit-formula">{{ $defaultQuoteEstimate['deposit_formula'] ?? '3 tháng tiền thuê cơ sở' }}</td>
-            <td style="text-align:right;"><strong style="color:#047857;" id="quote-row-deposit-vnd">{{ $defaultQuoteEstimate['deposit_vnd_formatted'] ?? '360.000.000 đ' }}</strong></td>
+            <td class="bms-td-right"><strong class="sales-quote-deposit-text" id="quote-row-deposit-vnd">{{ $defaultQuoteEstimate['deposit_vnd_formatted'] ?? '360.000.000 đ' }}</strong></td>
           </tr>
         </tbody>
       </table>
     </div>
 
     <!-- Banner Hành Động Xuất Báo Giá -->
-    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-      <div style="font-size:13px;color:#475569;">
-        <i class="fa-solid fa-circle-check" style="color:#10b981;margin-right:6px;"></i>
+    <div class="sales-quote-banner">
+      <div class="sales-quote-banner-note">
+        <i class="fa-solid fa-circle-check sales-quote-banner-icon"></i>
         Báo giá kèm điều khoản ưu đãi miễn phí thi công ban đầu, bảo vệ 24/7 và điều hòa trung tâm.
       </div>
-      <div style="display:flex;gap:10px;">
-        <button class="btn-mo-primary" type="button" style="background:#2563eb;" onclick="exportQuickQuoteCsv()">
+      <div class="mo-modal-foot--10">
+        <button class="btn-mo-primary bms-btn-primary" type="button" onclick="exportQuickQuoteCsv()">
           <i class="fa-solid fa-file-arrow-down"></i> Tải Bảng Báo Giá & Dự Toán (CSV)
         </button>
       </div>

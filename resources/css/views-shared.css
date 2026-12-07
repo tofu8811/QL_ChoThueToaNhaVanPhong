@@ -1,4 +1,7 @@
 @import './base/_variables.css';
 @import './components/_layouts.css';
 @import './components/_navigation.css';
+@import './components/_modals.css';
+@import './components/_forms.css';
 @import './modules/_portal.css';
+@import './modules/_modals-detail.css';

@@ -55,8 +55,8 @@
           <div class="field-error-slot" id="err-lead-expected-area"></div>
         </div>
         <div class="form-field">
-          <label class="mo-form-label">Ngân Sách Tối Đa ($/tháng)</label>
-          <input type="number" step="1" id="lead-expected-budget" class="filament-input-sm" placeholder="VD: 5000" min="0" oninput="moClearFieldError('lead-expected-budget', 'err-lead-expected-budget')">
+          <label class="mo-form-label">Ngân Sách Tối Đa (VNĐ/tháng)</label>
+          <input type="number" step="1" id="lead-expected-budget" class="filament-input-sm" placeholder="VD: 50000000" min="0" oninput="moClearFieldError('lead-expected-budget', 'err-lead-expected-budget')">
           <div class="field-error-slot" id="err-lead-expected-budget"></div>
         </div>
       </div>

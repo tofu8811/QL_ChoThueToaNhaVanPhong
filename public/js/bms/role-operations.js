@@ -44,6 +44,7 @@ async function handleSaveHandover(e) {
       }
       closeModal('modal-contract-handover');
       if (typeof loadContractsList === 'function') loadContractsList();
+      if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
     } else {
       if (typeof moToast === 'function') {
         moToast('Lỗi lưu bàn giao: ' + (json.message || 'Không thể lưu biên bản'), 'error');
@@ -171,6 +172,7 @@ async function handleCalculateUtilities(e) {
     await new Promise(r => setTimeout(r, 600));
     moToast(`Đã chốt chỉ số và xuất Thông Báo Phí kỳ ${month} cho doanh nghiệp [${tenant}] thành công!`, 'success');
     closeModal('modal-record-utilities');
+    if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
   } catch (err) {
     moToast('Có lỗi phát sinh khi xuất thông báo phí: ' + (err.message || 'Lỗi không xác định'), 'error');
   } finally {

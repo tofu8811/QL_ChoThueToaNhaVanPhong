@@ -213,7 +213,7 @@ class BuildingService
     {
         $query = Building::query()
             ->with(['provinceRelation', 'primaryImage'])
-            ->withCount(['units', 'contracts']);
+            ->withCount(['units', 'contracts', 'images']);
 
         // Xác định đối tượng người dùng (Ưu tiên Sanctum Auth; Fallback sang Header / Demo khi chưa đăng nhập)
         if (!$user) {

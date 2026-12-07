@@ -1029,6 +1029,7 @@
           closeCreateContractModal();
           document.getElementById('form-create-contract')?.reset();
           loadContractsList();
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
         } else {
           if (json.errors) {
             moMapServerErrors(json.errors, {
@@ -1230,6 +1231,7 @@
             moToast('Tạo hợp đồng giữ chỗ sàn (RESERVED) thành công!', 'success');
             closeReserveContractModal();
             loadContractsList();
+            if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
           } else {
             moToast('Lỗi giữ chỗ: ' + (json.message || ''), 'error');
           }
@@ -1449,6 +1451,7 @@
           onSuccess: () => {
             try {
               loadContractsList();
+              if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
             } catch (e) {}
             if (currentViewingContract && String(currentViewingContract.id) === String(contractId)) {
               try {
@@ -1480,6 +1483,7 @@
             moToast('Ký duyệt và kích hoạt hợp đồng thành công!', 'success');
           }
           loadContractsList();
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
           if (currentViewingContract && currentViewingContract.id === contractId) {
             openContractDetailModal(contractId);
           }
@@ -1586,6 +1590,7 @@
           closeAttachUnitModal();
           openContractDetailModal(currentAttachContractId);
           loadContractsList();
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
         } else {
           moNotify.fromAlert('Lỗi gán mặt bằng: ' + (json.message || ''));
         }
@@ -1625,6 +1630,7 @@
           onSuccess: () => {
             openContractDetailModal(contractId);
             loadContractsList();
+            if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
           }
         });
         return;
@@ -1642,6 +1648,7 @@
         if (res.ok) {
           openContractDetailModal(contractId);
           loadContractsList();
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
         } else {
           moToast('Không thể gỡ mặt bằng: ' + (json.message || ''), 'error');
         }
@@ -1701,6 +1708,7 @@
             moToast('Lập phụ lục gia hạn hợp đồng thành công!', 'success');
             closeRenewContractModal();
             loadContractsList();
+            if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
           } else {
             moToast('Lỗi gia hạn: ' + (json.message || ''), 'error');
           }
@@ -1807,6 +1815,7 @@
             moToast('Thanh lý hợp đồng thành công! Mặt bằng đã được giải phóng.', 'success');
             closeTerminateContractModal();
             loadContractsList();
+            if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
           } else {
             moToast('Lỗi thanh lý: ' + (json.message || ''), 'error');
           }
@@ -1918,6 +1927,7 @@
           },
           onSuccess: () => {
             loadContractsList();
+            if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
           }
         });
         return;
@@ -1935,6 +1945,7 @@
         if (res.ok) {
           moToast('Xóa bản dự thảo hợp đồng thành công.', 'success');
           loadContractsList();
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
         } else {
           moToast(json.message || 'Lỗi khi xóa hợp đồng.', 'error');
         }

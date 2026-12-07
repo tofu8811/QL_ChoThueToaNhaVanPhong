@@ -68,6 +68,9 @@
       if (typeof loadTicketsList === 'function') {
         loadTicketsList(viewType);
       }
+      if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') {
+        moNotify.refreshSidebar();
+      }
       if (typeof Livewire !== 'undefined') {
         document.querySelectorAll('[wire\\:id]').forEach(comp => {
           const id = comp.getAttribute('wire:id');
@@ -118,7 +121,7 @@
         return s === 'NEW' || s === 'OPEN' || s === 'IN_PROGRESS' || s === 'WAITING_CONFIRMATION';
       }).length;
 
-      const badgeTicketEl = document.getElementById('nav-badge-tickets');
+      const badgeTicketEl = document.getElementById('sidebar-badge-tickets') || document.getElementById('nav-badge-tickets');
       if (badgeTicketEl) {
         badgeTicketEl.innerText = openTicketsCount;
         badgeTicketEl.style.display = openTicketsCount > 0 ? 'inline-flex' : 'none';

@@ -405,6 +405,7 @@
           closeCreateLeadModal();
           form.reset();
           loadCrmLeads();
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
         } else {
           if (json.errors) {
             moMapServerErrors(json.errors, {
@@ -503,7 +504,7 @@
               <div><strong>Tòa nhà quan tâm:</strong> ${escapeHtml(lead.building?.name || 'Tự do')}</div>
               <div><strong>Mặt bằng quan tâm:</strong> ${escapeHtml(lead.unit?.unit_code || 'Chưa chọn sàn')}</div>
               <div><strong>Diện tích cần thuê:</strong> ${lead.expected_area ? `${lead.expected_area} m²` : 'Chưa xác định'}</div>
-              <div><strong>Ngân sách dự kiến:</strong> ${lead.expected_budget ? `$${lead.expected_budget.toLocaleString()}/tháng` : 'Thương lượng'}</div>
+              <div><strong>Ngân sách dự kiến:</strong> ${Number(lead.budget_max ?? lead.expected_budget) > 0 ? `${Number(lead.budget_max ?? lead.expected_budget).toLocaleString('vi-VN')} VNĐ/tháng` : 'Thương lượng'}</div>
               <div><strong>Nhân viên phụ trách:</strong> <span style="color:#6366f1;font-weight:600;">${escapeHtml(lead.assigned_sales?.full_name || lead.assignedSales?.full_name || 'Chưa gán')}</span></div>
               <div><strong>Ghi chú:</strong> <span style="color:#64748b;">${escapeHtml(lead.notes || 'Không có')}</span></div>
             </div>
@@ -755,6 +756,7 @@
           if (typeof loadCrmLeads === 'function') {
             loadCrmLeads();
           }
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
         } else {
           moToast(json.message || 'Lỗi cập nhật trạng thái Lead.', 'error');
           if (typeof loadCrmLeads === 'function') {
@@ -862,6 +864,7 @@
             moToast('Phân công Sales thành công!', 'success');
             closeAssignSalesModal();
             loadCrmLeads();
+            if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
             
             const detailModal = document.getElementById('modal-lead-detail');
             if (detailModal && detailModal.style.display !== 'none' && currentViewingLeadId && currentViewingLeadId === targetId) {
@@ -960,6 +963,7 @@
             const leadObj = (crmLeadsList || []).find(l => String(l.id) === String(currentConvertLeadId));
             closeConvertToTenantModal();
             loadCrmLeads();
+            if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
 
             showLeadConvertedCredentialModal(tenant, leadObj);
           } else {
@@ -1041,6 +1045,7 @@
         if (res.ok) {
           moToast('Đã xóa Lead thành công.', 'success');
           loadCrmLeads();
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
         } else {
           moToast('Lỗi xóa Lead: ' + (json.message || ''), 'error');
         }

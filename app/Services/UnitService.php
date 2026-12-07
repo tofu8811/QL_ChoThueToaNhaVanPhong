@@ -108,7 +108,8 @@ class UnitService
     public function getAdminUnits(array $filters = [], $user = null, int $perPage = 15): LengthAwarePaginator
     {
         $query = Unit::query()
-            ->with(['building.provinceRelation', 'primaryImage', 'updatedByPropertyManager']);
+            ->with(['building.provinceRelation', 'primaryImage', 'updatedByPropertyManager'])
+            ->withCount('images');
 
         // Xác định đối tượng người dùng (Ưu tiên Sanctum Auth; Fallback sang Header / Demo khi chưa đăng nhập)
         if (!$user) {

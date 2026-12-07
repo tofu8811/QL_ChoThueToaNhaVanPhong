@@ -74,11 +74,61 @@
     };
   }
 
+  function isTabVisible(tabId) {
+    const el = document.getElementById(tabId);
+    if (!el) return false;
+    return el.classList.contains('active') || el.style.display === 'block' || el.style.display === 'flex';
+  }
+
+  function refreshCurrentBmsView(category = '') {
+    try {
+      if (isTabVisible('tab-admin-buildings') && typeof window.loadAdminBuildingsList === 'function') {
+        const page = typeof currentAdminBuildingPage !== 'undefined' ? currentAdminBuildingPage : null;
+        window.loadAdminBuildingsList(page);
+      }
+      const unitModal = document.getElementById('modal-manage-units');
+      if (unitModal && (unitModal.style.display === 'flex' || unitModal.style.display === 'block')
+        && typeof window.loadBuildingUnits === 'function'
+        && typeof currentActiveUnitBuildingId !== 'undefined' && currentActiveUnitBuildingId) {
+        const uPage = typeof currentUnitPage !== 'undefined' ? currentUnitPage : null;
+        window.loadBuildingUnits(currentActiveUnitBuildingId, uPage);
+      }
+      if (isTabVisible('tab-sales-leads') && typeof window.loadCrmLeads === 'function') {
+        window.loadCrmLeads();
+      }
+      if (isTabVisible('tab-admin-contracts') && typeof window.loadContractsList === 'function') {
+        window.loadContractsList();
+      }
+      if (isTabVisible('tab-admin-tenants') && typeof window.loadTenantsList === 'function') {
+        window.loadTenantsList();
+      }
+      if ((isTabVisible('tab-admin-tickets') || isTabVisible('tab-tenant-tickets')) && typeof window.loadTicketsList === 'function') {
+        window.loadTicketsList();
+      }
+      const assignModal = document.getElementById('modal-building-assignments');
+      if (assignModal && (assignModal.style.display === 'flex' || assignModal.style.display === 'block')
+        && typeof window.reloadBuildingAssignments === 'function') {
+        window.reloadBuildingAssignments();
+      }
+      if (window.location.pathname.startsWith('/tenant') && window.Livewire) {
+        const ws = document.querySelector('[wire\\:id]');
+        if (ws && typeof window.Livewire.find === 'function') {
+          const comp = window.Livewire.find(ws.getAttribute('wire:id'));
+          if (comp && typeof comp.$refresh === 'function') {
+            comp.$refresh();
+          }
+        }
+      }
+    } catch (e) {}
+  }
+  window.refreshCurrentBmsView = refreshCurrentBmsView;
+
   const moNotify = {
     _feedCache: null,
     _knownTopId: null,
     _initializedFeed: false,
     _isFetching: false,
+    _pendingRefresh: false,
     _pollTimer: null,
 
     show(message, type = 'info', title = '', options = {}) {
@@ -161,7 +211,11 @@
     async fetchCenter(options = {}) {
       const token = getAuthToken();
       const container = document.getElementById('bms-notif-list-container');
-      if (!token || !container || this._isFetching) return null;
+      if (!token || !container) return null;
+      if (this._isFetching) {
+        if (options.forceRefresh) this._pendingRefresh = true;
+        return null;
+      }
 
       this._isFetching = true;
       try {
@@ -189,11 +243,12 @@
           } else if (newTopId && newTopId !== prevTopId) {
             this._knownTopId = newTopId;
             const newestItem = Array.isArray(feed.items) ? feed.items[0] : null;
-            if (options.notifyNew && newestItem && !newestItem.is_read) {
-              this.show(newestItem.title || '', newestItem.type || 'info', newestItem.badge_text || 'Thông báo mới');
+            if (options.notifyNew && !options.skipToast && newestItem && !newestItem.is_read) {
+              this.show(newestItem.title || '', newestItem.type || 'info', newestItem.badge_text || 'Thông báo mới', { fromFeed: true });
               if (typeof window.playNotificationChime === 'function') {
                 window.playNotificationChime(newestItem.type || 'info');
               }
+              refreshCurrentBmsView(newestItem.category || '');
             }
           }
         }
@@ -202,7 +257,15 @@
         return null;
       } finally {
         this._isFetching = false;
+        if (this._pendingRefresh) {
+          this._pendingRefresh = false;
+          this.fetchCenter({ skipToast: true });
+        }
       }
+    },
+
+    refreshSidebar() {
+      return this.fetchCenter({ skipToast: true, forceRefresh: true });
     },
 
     syncSidebarCounts(counts) {

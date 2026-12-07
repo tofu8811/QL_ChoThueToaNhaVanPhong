@@ -232,6 +232,7 @@
           closeCreateTenantModal();
           form?.reset();
           loadTenantsList();
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
         } else {
           if (json.errors) {
             moMapServerErrors(json.errors, {
@@ -394,6 +395,7 @@
           moToast(`Đã cập nhật hồ sơ khách thuê [${companyName}] thành công!`, 'success');
           closeEditTenantModal();
           loadTenantsList();
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
         } else {
           if (json.errors) {
             moMapServerErrors(json.errors, {
@@ -500,6 +502,7 @@
         if (res.ok) {
           moNotify.fromAlert('Xử lý thành công.');
           loadTenantsList();
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
         } else {
           moNotify.fromAlert('Không thể xóa: ' + (json.message || ''));
         }

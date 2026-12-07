@@ -1003,7 +1003,7 @@
         label: 'Đơn giá điện',
         validate: (val) => {
           if (val === '' || val === null || val === undefined) {
-            return { valid: false, message: 'Vui lòng nhập Đơn giá điện (nhập 0 nếu tính theo giá nhà nước).' };
+            return { valid: false, message: 'Vui lòng nhập Đơn giá điện.' };
           }
           return moValidateMinMax(val, 0, null, 'Đơn giá điện');
         }
@@ -1014,7 +1014,7 @@
         label: 'Đơn giá nước',
         validate: (val) => {
           if (val === '' || val === null || val === undefined) {
-            return { valid: false, message: 'Vui lòng nhập Đơn giá nước (nhập 0 nếu miễn phí).' };
+            return { valid: false, message: 'Vui lòng nhập Đơn giá nước.' };
           }
           return moValidateMinMax(val, 0, null, 'Đơn giá nước');
         }

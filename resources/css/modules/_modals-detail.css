@@ -627,23 +627,37 @@
 
 .mo-form-grid-2--14 {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
     margin-bottom: 14px;
 }
 
 .mo-form-grid-2--wide-left {
     display: grid;
-    grid-template-columns: 1.4fr 1fr;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     gap: 12px;
     margin-bottom: 12px;
 }
 
 .mo-form-grid-2--mid-left {
     display: grid;
-    grid-template-columns: 1.2fr 1fr;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     gap: 12px;
     margin-bottom: 12px;
+}
+
+.mo-form-grid-2--14 .form-field,
+.mo-form-grid-2--wide-left .form-field,
+.mo-form-grid-2--mid-left .form-field {
+    min-width: 0;
+}
+
+.mo-form-grid-2--14 .filament-input-sm,
+.mo-form-grid-2--wide-left .filament-input-sm,
+.mo-form-grid-2--mid-left .filament-input-sm {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .mo-modal-foot--16 {
@@ -1871,7 +1885,7 @@
 }
 
 .bld-card {
-    background: var(--color-slate-50);
+    background: var(--color-white);
     border: 1px solid var(--color-slate-200);
     border-radius: var(--radius-md);
     padding: 10px 16px;
@@ -1979,6 +1993,37 @@
     padding-right: 32px;
     background: var(--color-white);
     cursor: text;
+}
+
+.bld-form .input-error,
+.bld-form input.input-error,
+.bld-form select.input-error,
+.bld-form textarea.input-error,
+.bld-form .filament-input-sm.input-error,
+.bld-form select.filament-input-sm.input-error,
+.bld-form .is-invalid {
+    border-color: var(--color-slate-300, #cbd5e1) !important;
+    background-color: var(--color-white, #ffffff) !important;
+    box-shadow: none !important;
+}
+
+.bld-form .input-error:hover,
+.bld-form input.input-error:hover,
+.bld-form select.input-error:hover,
+.bld-form textarea.input-error:hover,
+.bld-form .filament-input-sm.input-error:hover,
+.bld-form select.filament-input-sm.input-error:hover,
+.bld-form .is-invalid:hover,
+.bld-form .input-error:focus,
+.bld-form input.input-error:focus,
+.bld-form select.input-error:focus,
+.bld-form textarea.input-error:focus,
+.bld-form .filament-input-sm.input-error:focus,
+.bld-form select.filament-input-sm.input-error:focus,
+.bld-form .is-invalid:focus {
+    border-color: var(--color-orange, #ea580c) !important;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15) !important;
+    outline: none !important;
 }
 
 .bld-ward-chevron {

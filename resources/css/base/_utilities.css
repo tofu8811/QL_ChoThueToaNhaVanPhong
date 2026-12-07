@@ -458,9 +458,21 @@
 .mo-form-grid-2,
 .lw-crm-form-grid-2 {
   display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     margin-bottom: 12px;
+}
+
+.mo-form-grid-2 .form-field,
+.lw-crm-form-grid-2 .form-field {
+  min-width: 0;
+}
+
+.mo-form-grid-2 .filament-input-sm,
+.lw-crm-form-grid-2 .filament-input-sm {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .bms-ab-th-nowrap,

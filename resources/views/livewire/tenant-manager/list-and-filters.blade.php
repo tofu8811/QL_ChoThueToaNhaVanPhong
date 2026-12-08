@@ -118,7 +118,7 @@
                                         <i class="fa-solid fa-eye"></i>
                                     </button>
                                     @if(!empty($t->business_license_private_path) && $t->business_license_private_path !== 'licenses/default.pdf')
-                                        <button wire:click="downloadTenantLicense('{{ $t->id }}')" class="btn-mo-outline lw-tm-act-btn lw-tm-act-btn--license" title="Xem/Tải Giấy phép ĐKKD">
+                                        <button type="button" disabled class="btn-mo-outline lw-tm-act-btn lw-tm-act-btn--license" style="opacity:0.55;cursor:not-allowed;" title="Tính năng tải Giấy phép ĐKKD đang tạm khóa">
                                             <i class="fa-solid fa-file-shield"></i>
                                         </button>
                                     @endif

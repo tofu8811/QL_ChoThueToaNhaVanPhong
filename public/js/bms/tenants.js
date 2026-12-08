@@ -67,7 +67,7 @@
 
         const hasLicense = Boolean(t.business_license_private_path || t.license_file_url);
         const licenseBtn = hasLicense
-          ? `<button class="btn-mo-outline" style="padding:4px 8px;font-size:11px;color:#0284c7;border-color:#bae6fd;" onclick="downloadTenantLicense('${t.id}')" title="Tải GPKD Đã Upload"><i class="fa-solid fa-file-pdf"></i> Tải GPKD</button>`
+          ? `<button type="button" class="btn-mo-outline" style="padding:4px 8px;font-size:11px;color:#94a3b8;border-color:#cbd5e1;opacity:0.6;cursor:not-allowed;" disabled title="Tính năng tải GPKD đang tạm khóa"><i class="fa-solid fa-file-pdf"></i> Tải GPKD</button>`
           : `<button class="btn-mo-outline" style="padding:4px 8px;font-size:11px;color:#ea580c;border-color:#fed7aa;" onclick="openUploadLicenseModal('${t.id}', '${escapeHtml(t.company_name)}')" title="Tải Lên GPKD Mới"><i class="fa-solid fa-upload"></i> Upload GPKD</button>`;
 
         const emailVal = t.login_email || t.billing_email || t.contact_email || '';
@@ -123,7 +123,7 @@
       if (!modal) return;
       document.getElementById('form-create-tenant')?.reset();
       const pwdInput = document.getElementById('tenant-password');
-      if (pwdInput) pwdInput.value = '{{ \App\Helpers\PasswordHelper::DEFAULT_PASSWORD }}';
+      if (pwdInput) pwdInput.value = window.DEFAULT_PASSWORD;
       ['company-name', 'tax-code', 'rep-name', 'contact-phone', 'contact-email', 'address', 'password'].forEach(f => {
         moClearFieldError(`tenant-${f}`, `err-tenant-${f}`);
       });

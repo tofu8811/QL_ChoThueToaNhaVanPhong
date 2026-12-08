@@ -149,8 +149,8 @@
                             </div>
 
                             @if(!empty($selectedTenant->business_license_private_path) && $selectedTenant->business_license_private_path !== 'licenses/default.pdf')
-                                <button wire:click="downloadTenantLicense('{{ $selectedTenant->id }}')" type="button" class="btn-mo-orange lw-tm-license-btn">
-                                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Xem / Tải Giấy Phép (Signed URL 10 phút)
+                                <button type="button" disabled class="btn-mo-orange lw-tm-license-btn" style="opacity:0.55;cursor:not-allowed;" title="Tính năng tải Giấy phép ĐKKD đang tạm khóa">
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Xem / Tải Giấy Phép (Đang tạm khóa)
                                 </button>
                             @endif
                         </div>

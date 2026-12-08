@@ -637,20 +637,23 @@
         const statusSelect = document.getElementById('admin-form-status');
         const statusHint = document.getElementById('admin-form-status-hint');
 
-        isSuperCb.checked = !!a.is_super_admin;
+        window._editingAdminIsSuper = !!a.is_super_admin;
+        if (isSuperCb) isSuperCb.checked = !!a.is_super_admin;
         statusSelect.value = a.status || 'ACTIVE';
 
         if (isSelf) {
           // Bảo vệ tài khoản Super Admin đang đăng nhập: Không cho tự hạ quyền
-          if (a.is_super_admin) {
-            isSuperCb.disabled = true;
-            isSuperCb.checked = true;
-            if (isSuperLabel) isSuperLabel.style.cursor = 'not-allowed';
-            if (isSuperHint) isSuperHint.style.display = 'flex';
-          } else {
-            isSuperCb.disabled = false;
-            if (isSuperLabel) isSuperLabel.style.cursor = 'pointer';
-            if (isSuperHint) isSuperHint.style.display = 'none';
+          if (isSuperCb) {
+            if (a.is_super_admin) {
+              isSuperCb.disabled = true;
+              isSuperCb.checked = true;
+              if (isSuperLabel) isSuperLabel.style.cursor = 'not-allowed';
+              if (isSuperHint) isSuperHint.style.display = 'flex';
+            } else {
+              isSuperCb.disabled = false;
+              if (isSuperLabel) isSuperLabel.style.cursor = 'pointer';
+              if (isSuperHint) isSuperHint.style.display = 'none';
+            }
           }
 
           // Bảo vệ trạng thái hoạt động: Không cho tự khóa tài khoản của chính mình
@@ -741,7 +744,8 @@
       const isSelf = (currentAdminId && String(currentAdminId) === String(id)) ||
                      (currentAdminEmail && String(currentAdminEmail).toLowerCase() === String(email).toLowerCase());
 
-      let isSuperAdminVal = document.getElementById('admin-form-issuper').checked;
+      const isSuperCb = document.getElementById('admin-form-issuper');
+      let isSuperAdminVal = isSuperCb ? isSuperCb.checked : (mode === 'edit' ? !!window._editingAdminIsSuper : false);
       let statusVal = document.getElementById('admin-form-status').value;
 
       if (mode === 'edit' && isSelf) {

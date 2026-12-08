@@ -5,11 +5,10 @@
       document.getElementById("login-modal").classList.add("show");
       const errBox = document.getElementById("login-error-alert");
       if (errBox) errBox.style.display = "none";
-      // Mặc định chọn vai trò Admin để dùng thử nhanh nếu form trống
-      if (!document.getElementById("login-email").value) {
-        const firstChip = document.getElementById("chip-role-admin");
-        if (firstChip) selectSampleRole('admin', firstChip);
-      }
+      moClearFieldError('login-email', 'err-login-email');
+      moClearFieldError('login-password', 'err-login-password');
+      const emailInput = document.getElementById("login-email");
+      if (emailInput) emailInput.focus();
     }
 
     function closeLoginModal() {
@@ -116,34 +115,6 @@
           btn.disabled = false;
           btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Gửi Yêu Cầu Khôi Phục';
         }
-      }
-    }
-
-    function selectSampleRole(role, el, autoSubmit = false) {
-      document.querySelectorAll('.sample-role-pill').forEach(pill => pill.classList.remove('selected'));
-      if (el) el.classList.add('selected');
-
-      const emailInput = document.getElementById("login-email");
-      const passInput = document.getElementById("login-password");
-      if (!emailInput || !passInput) return;
-
-      const navStaff = document.getElementById("nav-item-staff");
-      if (navStaff) navStaff.style.display = (role === 'admin') ? 'flex' : 'none';
-
-      const DEMO_ACCOUNTS = {
-        admin: 'admin.demo@officeleasing.vn',
-        pm: 'pm.demo@officeleasing.vn',
-        sales: 'sales.demo@officeleasing.vn',
-        accountant: 'acc.demo@officeleasing.vn',
-        tenant: 'tenant.demo@officeleasing.vn'
-      };
-      if (DEMO_ACCOUNTS[role]) {
-        emailInput.value = DEMO_ACCOUNTS[role];
-        passInput.value = '123456Aa@';
-      }
-
-      if (autoSubmit) {
-        handleLoginSubmit({ preventDefault: () => {} });
       }
     }
 

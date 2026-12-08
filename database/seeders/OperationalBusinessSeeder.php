@@ -431,6 +431,9 @@ class OperationalBusinessSeeder extends Seeder
                 'contract_pdf_private_path' => 'contracts/' . $c['contract_number'] . '/signed.pdf',
                 'handover_minutes_private_path' => 'contracts/' . $c['contract_number'] . '/handover.pdf',
                 'status' => $c['status'],
+                'expiring_notified_at' => $c['status'] === 'EXPIRING_SOON' ? now() : null,
+                'created_by_sales_id' => DB::table('sale_buildings')->where('building_id', $buildingId)->where('is_active', true)->value('sales_id'),
+                'approved_by_pm_id' => DB::table('manager_buildings')->where('building_id', $buildingId)->value('pm_id'),
                 'created_at' => now(),
                 'updated_at' => now(),
             ];
@@ -774,13 +777,13 @@ class OperationalBusinessSeeder extends Seeder
 
     private function seedLeadsAndActivities(array $buildings, array $salesList, array $tenants): void
     {
-        $salesId1 = $salesList['NV-SALE-001'];
-        $salesId2 = $salesList['NV-SALE-002'];
-        $salesId3 = $salesList['NV-SALE-003'];
-
         $nexusId = $buildings['NEXUS-TOWER'];
         $sgc2Id  = $buildings['SAIGON-CENTRE-2'];
         $pearlId = $buildings['PEARL-PLAZA'];
+
+        // Lấy đúng Sales đang được phân công phụ trách từng tòa nhà
+        $salesForNexus = DB::table('sale_buildings')->where('building_id', $nexusId)->where('is_active', true)->value('sales_id') ?? $salesList['NV-SALE-001'];
+        $salesForSgc2  = DB::table('sale_buildings')->where('building_id', $sgc2Id)->where('is_active', true)->value('sales_id') ?? $salesList['NV-SALE-002'];
 
         $leads = [
             [
@@ -796,9 +799,9 @@ class OperationalBusinessSeeder extends Seeder
                 'budget_max' => 800000000.00,
                 'preferred_site_tour_at' => '2026-11-08 09:30:00',
                 'customer_note' => 'Cần tìm văn phòng hạng A view sông cho 120 kỹ sư phần mềm, cần bàn giao thô hoặc cơ bản.',
-                'assigned_sales_id' => $salesId1,
+                'assigned_sales_id' => $salesForNexus,
                 'assigned_at' => '2026-11-04 10:00:00',
-                'sla_deadline_at' => '2026-11-04 12:00:00',
+                'sla_deadline_at' => '2026-11-05 10:00:00',
                 'first_contacted_at' => '2026-11-04 10:45:00',
                 'status' => 'NEGOTIATING',
                 'created_at' => now(),
@@ -817,9 +820,9 @@ class OperationalBusinessSeeder extends Seeder
                 'budget_max' => 500000000.00,
                 'preferred_site_tour_at' => '2026-11-07 14:00:00',
                 'customer_note' => 'Cần sàn hoàn thiện nội thất cao cấp sẵn sàng vào làm việc ngay.',
-                'assigned_sales_id' => $salesId2,
+                'assigned_sales_id' => $salesForSgc2,
                 'assigned_at' => '2026-11-05 08:30:00',
-                'sla_deadline_at' => '2026-11-05 10:30:00',
+                'sla_deadline_at' => '2026-11-06 08:30:00',
                 'first_contacted_at' => '2026-11-05 09:15:00',
                 'status' => 'NEW',
                 'created_at' => now(),
@@ -837,7 +840,9 @@ class OperationalBusinessSeeder extends Seeder
                 'budget_min' => 90000000.00,
                 'budget_max' => 120000000.00,
                 'customer_note' => 'Tìm sàn gần cầu Sài Gòn tiện di chuyển ra cảng Cát Lái.',
-                'assigned_sales_id' => $salesId3,
+                'assigned_sales_id' => null,
+                'assigned_at' => null,
+                'sla_deadline_at' => null,
                 'status' => 'PENDING_ASSIGN',
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -852,7 +857,7 @@ class OperationalBusinessSeeder extends Seeder
         $activities = [
             [
                 'lead_id' => '0192e220-0070-7000-8000-000000000001',
-                'sales_id' => $salesId1,
+                'sales_id' => $salesForNexus,
                 'activity_type' => 'CALL',
                 'title' => 'Gọi điện tư vấn ban đầu & xác nhận nhu cầu',
                 'content' => 'Khách hàng quan tâm căn Lầu 20 The Nexus Tower. Đã trao đổi về đơn giá thuê 1.5 triệu/m2 và phí quản lý 200k/m2.',
@@ -861,7 +866,7 @@ class OperationalBusinessSeeder extends Seeder
             ],
             [
                 'lead_id' => '0192e220-0070-7000-8000-000000000001',
-                'sales_id' => $salesId1,
+                'sales_id' => $salesForNexus,
                 'activity_type' => 'SITE_TOUR',
                 'title' => 'Đưa đón ban lãnh đạo khảo sát thực tế mặt bằng',
                 'content' => 'Dẫn đoàn 3 người của Sun Asterisk khảo sát căn 500m2 lầu 20. Khách đánh giá cao view sông và sảnh lễ tân.',
@@ -870,7 +875,7 @@ class OperationalBusinessSeeder extends Seeder
             ],
             [
                 'lead_id' => '0192e220-0070-7000-8000-000000000001',
-                'sales_id' => $salesId1,
+                'sales_id' => $salesForNexus,
                 'activity_type' => 'QUOTATION_SENT',
                 'title' => 'Gửi báo giá chính thức & dự thảo hợp đồng thuê 3 năm',
                 'content' => 'Đã gửi file PDF bảng tính chi phí thuê + tiền cọc 3 tháng qua email cho Giám đốc Tài chính.',

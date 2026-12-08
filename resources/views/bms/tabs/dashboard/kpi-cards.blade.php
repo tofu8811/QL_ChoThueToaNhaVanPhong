@@ -15,10 +15,6 @@
           <span class="bms-kpi-pill bms-kpi-pill--blue" id="dashboard-total-units-sub">{{ $totalU }} mặt bằng</span>
         </div>
       </div>
-      <div class="bms-kpi-foot">
-        <span id="dashboard-card1-foot-label">{{ $isPmView ? 'Tổng diện tích sàn (GFA):' : 'Tổng diện tích quản lý:' }}</span>
-        <strong id="dashboard-card1-foot-val">{{ number_format($stats['total_leasable_area'] ?? 428430, 0, ',', '.') }} m²</strong>
-      </div>
     </div>
 
     <!-- KPI 2: Khách thuê doanh nghiệp (Admin) / Tổng diện tích cho thuê NLA (PM) -->
@@ -37,10 +33,6 @@
             <span class="bms-kpi-pill bms-kpi-pill--blue">{{ $stats['active_contracts_count'] ?? count($recentContracts ?? []) }} HĐ hiệu lực</span>
           </div>
         </div>
-        <div class="bms-kpi-foot">
-          <span>Diện tích đang khai thác:</span>
-          <strong>{{ number_format($rentedArea, 0, ',', '.') }} m²</strong>
-        </div>
       </div>
       <div class="kpi-pm-content bms-kpi-content-col" style="display:none;">
         <div>
@@ -55,13 +47,6 @@
             <span class="bms-kpi-unit-sub">m²</span>
             <span class="bms-kpi-pill bms-kpi-pill--blue">Khả dụng cho thuê</span>
           </div>
-        </div>
-        <div class="bms-kpi-foot bms-kpi-foot--sm">
-          <span>Đã khai thác:</span>
-          <strong id="pm-kpi-exploiting-area">{{ number_format($rentedArea, 0, ',', '.') }} m²</strong>
-          <span class="bms-kpi-foot-sep">|</span>
-          <span>Còn trống:</span>
-          <strong id="pm-kpi-vacant-area" class="bms-kpi-vacant-val">{{ number_format($availArea, 0, ',', '.') }} m²</strong>
         </div>
       </div>
     </div>
@@ -81,10 +66,6 @@
             <span class="bms-kpi-pill bms-kpi-pill--blue">Đã thu {{ $stats['billing_paid_pct'] ?? 50.2 }}%</span>
           </div>
         </div>
-        <div class="bms-kpi-foot">
-          <span>Đã đối soát:</span>
-          <strong>{{ number_format(($stats['billing_paid'] ?? 445720000) / 1000000, 1, ',', '.') }} Tr ({{ count($recentDebitNotes ?? []) }} phiếu)</strong>
-        </div>
       </div>
       <div class="kpi-pm-content bms-kpi-content-col" style="display:none;">
         <div>
@@ -98,11 +79,6 @@
             <span class="bms-kpi-number bms-kpi-number--emerald" id="pm-kpi-occupancy-rate">{{ number_format($rentedPctArea, 1, ',', '.') }}%</span>
             <span class="bms-kpi-pill bms-kpi-pill--emerald">+4,2% so tháng trước</span>
           </div>
-        </div>
-        <div class="bms-kpi-foot bms-kpi-foot--sm">
-          <span>Theo số sàn:</span>
-          <strong id="pm-kpi-floors-ratio">{{ $rentedU }}/{{ $totalU }} sàn</strong>
-          <span class="bms-kpi-floors-pct">({{ round(($rentedU / max(1, $totalU)) * 100, 1) }}%)</span>
         </div>
       </div>
     </div>
@@ -123,10 +99,6 @@
             <span class="bms-kpi-pill bms-kpi-pill--amber">{{ $stats['pending_leads'] ?? 0 }} chờ phân bổ</span>
           </div>
         </div>
-        <div class="bms-kpi-foot">
-          <span>Mặt bằng sẵn sàng:</span>
-          <strong>{{ $availU }} sàn ({{ number_format($availArea, 0, ',', '.') }} m²)</strong>
-        </div>
       </div>
       <div class="kpi-pm-content bms-kpi-content-col" style="display:none;">
         <div>
@@ -141,10 +113,6 @@
             <span class="bms-kpi-unit-sub">phiếu sự cố</span>
             <span class="bms-kpi-pill bms-kpi-pill--rose">Xử lý trong ngày</span>
           </div>
-        </div>
-        <div class="bms-kpi-foot bms-kpi-foot--sm">
-          <span>Mặt bằng cần chú ý:</span>
-          <strong>{{ $expU }} sàn ({{ number_format($expArea, 0, ',', '.') }} m²)</strong>
         </div>
       </div>
     </div>

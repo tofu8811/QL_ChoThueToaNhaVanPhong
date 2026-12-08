@@ -23,19 +23,20 @@ class PrepareDemoWorkflowSeeder extends Seeder
 
         $nexusBuildingId = '0192e220-0010-7000-8000-000000000001'; // The Nexus Tower
 
+        $demoPassword = Hash::make('123456Aa@');
+
         // =========================================================================
-        // 1. DUY NHẤT 1 QUẢN TRỊ VIÊN (Super Admin)
+        // 1. DUY NHẤT 1 QUẢN TRỊ VIÊN (Super Admin Demo)
         // =========================================================================
-        $adminId = '0192e220-0001-7000-8000-000000000001';
-        $adminPassword = Hash::make('Admin@123456');
+        $adminId = '0192e220-9999-7000-8000-000000000001';
 
         DB::table('admins')->updateOrInsert(
             ['id' => $adminId],
             [
-                'full_name' => 'Nguyễn Quản Trị Hệ Thống',
-                'email' => 'admin@officeleasing.vn',
-                'phone' => '0901234567',
-                'password' => $adminPassword,
+                'full_name' => 'Trần Hoàng Quản Trị (Super Admin Demo)',
+                'email' => 'admin.demo@officeleasing.vn',
+                'phone' => '0909000001',
+                'password' => $demoPassword,
                 'is_super_admin' => true,
                 'status' => 'ACTIVE',
                 'updated_at' => now(),
@@ -43,17 +44,18 @@ class PrepareDemoWorkflowSeeder extends Seeder
         );
 
         DB::table('users')->updateOrInsert(
-            ['email' => 'admin@officeleasing.vn'],
+            ['email' => 'admin.demo@officeleasing.vn'],
             [
-                'name' => 'Nguyễn Quản Trị Hệ Thống',
-                'email' => 'admin@officeleasing.vn',
-                'password' => $adminPassword,
+                'name' => 'Trần Hoàng Quản Trị (Super Admin Demo)',
+                'email' => 'admin.demo@officeleasing.vn',
+                'password' => $demoPassword,
                 'email_verified_at' => now(),
                 'updated_at' => now(),
             ]
         );
 
         // Chuyển toàn bộ liên kết Admin về tài khoản duy nhất này và xóa các admin khác
+        DB::table('buildings')->whereNotNull('created_by_admin_id')->update(['created_by_admin_id' => $adminId]);
         DB::table('property_managers')->update(['created_by_admin_id' => $adminId]);
         DB::table('sales')->update(['created_by_admin_id' => $adminId]);
         DB::table('accountants')->update(['created_by_admin_id' => $adminId]);
@@ -65,22 +67,21 @@ class PrepareDemoWorkflowSeeder extends Seeder
         DB::table('tickets')->whereNotNull('creator_admin_id')->update(['creator_admin_id' => $adminId]);
         DB::table('ticket_history')->whereNotNull('admin_actor_id')->update(['admin_actor_id' => $adminId]);
         DB::table('admins')->where('id', '!=', $adminId)->delete();
-        DB::table('users')->where('email', '!=', 'admin@officeleasing.vn')->delete();
+        DB::table('users')->where('email', '!=', 'admin.demo@officeleasing.vn')->delete();
 
         // =========================================================================
-        // 2. DUY NHẤT 1 BAN QUẢN LÝ (Property Manager - Đỗ Minh Quang)
+        // 2. DUY NHẤT 1 BAN QUẢN LÝ (PM Demo)
         // =========================================================================
-        $pmId = '0192e220-0003-7000-8000-000000000001';
-        $pmPassword = Hash::make('Pm@123456');
+        $pmId = '0192e220-9999-7000-8000-000000000002';
 
         DB::table('property_managers')->updateOrInsert(
             ['id' => $pmId],
             [
-                'full_name' => 'Đỗ Minh Quang',
-                'email' => 'pm.quang@officeleasing.vn',
-                'phone' => '0922334401',
-                'password' => $pmPassword,
-                'employee_code' => 'NV-BQL-001',
+                'full_name' => 'Nguyễn Vận Hành (PM Demo)',
+                'email' => 'pm.demo@officeleasing.vn',
+                'phone' => '0909000002',
+                'password' => $demoPassword,
+                'employee_code' => 'NV-BQL-DEMO',
                 'department' => 'TECHNICAL',
                 'status' => 'ACTIVE',
                 'created_by_admin_id' => $adminId,
@@ -99,21 +100,20 @@ class PrepareDemoWorkflowSeeder extends Seeder
         DB::table('property_managers')->where('id', '!=', $pmId)->delete();
 
         // =========================================================================
-        // 3. DUY NHẤT 1 CHUYÊN VIÊN SALES (Trần Quốc Huy)
+        // 3. DUY NHẤT 1 CHUYÊN VIÊN SALES (Sales Demo)
         // =========================================================================
-        $salesId = '01a1ffdb-b09f-71fd-b1db-c8d2051a4f96';
-        $salesPassword = Hash::make('Sales@123456');
+        $salesId = '0192e220-9999-7000-8000-000000000003';
 
         DB::table('sales')->updateOrInsert(
             ['id' => $salesId],
             [
-                'full_name' => 'Trần Quốc Huy',
-                'email' => 'sales.huy@officeleasing.vn',
-                'phone' => '0908889900',
-                'password' => $salesPassword,
-                'employee_code' => 'NV-SALE-004',
-                'commission_rate' => 1.50,
-                'max_concurrent_leads' => 10,
+                'full_name' => 'Phạm Kinh Doanh (Sales Demo)',
+                'email' => 'sales.demo@officeleasing.vn',
+                'phone' => '0909000003',
+                'password' => $demoPassword,
+                'employee_code' => 'NV-SALE-DEMO',
+                'commission_rate' => 1.80,
+                'max_concurrent_leads' => 25,
                 'status' => 'ACTIVE',
                 'created_by_admin_id' => $adminId,
                 'updated_at' => now(),
@@ -125,33 +125,48 @@ class PrepareDemoWorkflowSeeder extends Seeder
         DB::table('lead_activities')->whereNotNull('sales_id')->update(['sales_id' => $salesId]);
         DB::table('tickets')->whereNotNull('creator_sale_id')->update(['creator_sale_id' => $salesId]);
         DB::table('ticket_history')->whereNotNull('sales_actor_id')->update(['sales_actor_id' => $salesId]);
-        DB::table('leads')->update(['assigned_sales_id' => $salesId]);
-        DB::table('sale_buildings')->where('sales_id', '!=', $salesId)->delete();
-        DB::table('sales')->where('id', '!=', $salesId)->delete();
 
-        // Đảm bảo toàn bộ Lead cũ của Sales Huy được chuyển sang WON để Active Leads = 0
+        // Bảo toàn bất biến: Lead PENDING_ASSIGN không được gán Sales và không có SLA
         DB::table('leads')
-            ->where('assigned_sales_id', $salesId)
-            ->whereIn('status', [LeadStatus::NEW->value, LeadStatus::NEGOTIATING->value])
+            ->where('status', LeadStatus::PENDING_ASSIGN->value)
             ->update([
-                'status' => LeadStatus::WON->value,
+                'assigned_sales_id' => null,
+                'assigned_at' => null,
+                'sla_deadline_at' => null,
                 'updated_at' => now(),
             ]);
 
+        // Các Lead đã phân công (khác PENDING_ASSIGN) chuyển về Sales duy nhất và đảm bảo có assigned_at / sla_deadline_at
+        DB::table('leads')
+            ->where('status', '!=', LeadStatus::PENDING_ASSIGN->value)
+            ->update(['assigned_sales_id' => $salesId]);
+
+        DB::table('leads')
+            ->where('status', '!=', LeadStatus::PENDING_ASSIGN->value)
+            ->whereNull('assigned_at')
+            ->update(['assigned_at' => now()]);
+
+        DB::table('leads')
+            ->where('status', '!=', LeadStatus::PENDING_ASSIGN->value)
+            ->whereNull('sla_deadline_at')
+            ->update(['sla_deadline_at' => now()->addHours(24)]);
+
+        DB::table('sale_buildings')->where('sales_id', '!=', $salesId)->delete();
+        DB::table('sales')->where('id', '!=', $salesId)->delete();
+
         // =========================================================================
-        // 4. DUY NHẤT 1 KẾ TOÁN TÒA NHÀ (Hoàng Minh Thư)
+        // 4. DUY NHẤT 1 KẾ TOÁN TÒA NHÀ (Accountant Demo)
         // =========================================================================
-        $accId = '0192e220-0004-7000-8000-000000000001';
-        $accPassword = Hash::make('Accountant@123456');
+        $accId = '0192e220-9999-7000-8000-000000000004';
 
         DB::table('accountants')->updateOrInsert(
             ['id' => $accId],
             [
-                'full_name' => 'Hoàng Minh Thư',
-                'email' => 'acc.thu@officeleasing.vn',
-                'phone' => '0933445501',
-                'password' => $accPassword,
-                'employee_code' => 'NV-KT-001',
+                'full_name' => 'Lê Kế Toán (Accountant Demo)',
+                'email' => 'acc.demo@officeleasing.vn',
+                'phone' => '0909000004',
+                'password' => $demoPassword,
+                'employee_code' => 'NV-KT-DEMO',
                 'status' => 'ACTIVE',
                 'created_by_admin_id' => $adminId,
                 'updated_at' => now(),
@@ -202,8 +217,40 @@ class PrepareDemoWorkflowSeeder extends Seeder
         DB::table('tickets')->where('id', '!=', $demoTicketId)->delete();
         DB::table('contract_units')->where('contract_id', '!=', $demoContractId)->delete();
         DB::table('contracts')->where('id', '!=', $demoContractId)->delete();
-        DB::table('leads')->update(['converted_tenant_id' => null]);
+
+        // Chuyển toàn bộ Lead NEW/NEGOTIATING sang WON (Active Leads = 0) và gắn về Tenant Demo hợp lệ
+        DB::table('leads')
+            ->where('assigned_sales_id', $salesId)
+            ->whereIn('status', [LeadStatus::NEW->value, LeadStatus::NEGOTIATING->value, LeadStatus::WON->value])
+            ->update([
+                'status' => LeadStatus::WON->value,
+                'converted_tenant_id' => $demoTenantId,
+                'converted_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+        DB::table('leads')
+            ->whereNotIn('status', [LeadStatus::WON->value])
+            ->update(['converted_tenant_id' => null]);
+
         DB::table('tenants')->where('id', '!=', $demoTenantId)->delete();
+
+        // Đồng bộ trạng thái Unit khớp với hợp đồng duy nhất còn lại ($demoContractId)
+        $demoContractUnitIds = DB::table('contract_units')
+            ->where('contract_id', $demoContractId)
+            ->pluck('unit_id')
+            ->all();
+
+        if (!empty($demoContractUnitIds)) {
+            DB::table('units')->whereIn('id', $demoContractUnitIds)->update([
+                'status' => UnitStatus::LEASED->value,
+                'updated_at' => now(),
+            ]);
+            DB::table('units')->whereNotIn('id', $demoContractUnitIds)->update([
+                'status' => UnitStatus::AVAILABLE->value,
+                'updated_at' => now(),
+            ]);
+        }
 
         // Cập nhật hợp đồng, hóa đơn và ticket của Demo Tech trỏ về đúng các nhân sự trên
         DB::table('contracts')->where('id', $demoContractId)->update([
@@ -215,10 +262,12 @@ class PrepareDemoWorkflowSeeder extends Seeder
             'tenant_id' => $demoTenantId,
             'contract_id' => $demoContractId,
             'created_by_accountant_id' => $accId,
+            'issued_by_accountant_id' => $accId,
         ]);
         DB::table('tickets')->where('id', $demoTicketId)->update([
             'tenant_id' => $demoTenantId,
             'contract_id' => $demoContractId,
+            'unit_id' => $demoContractUnitIds[0] ?? null,
             'creator_tenant_id' => $demoTenantId,
             'assigned_pm_id' => $pmId,
         ]);
@@ -271,6 +320,6 @@ class PrepareDemoWorkflowSeeder extends Seeder
             ->orWhere('phone', $targetPhone)
             ->delete();
 
-        $this->command?->info('Đã tinh gọn thành công: Mỗi bảng đúng 1 tài khoản! Phân bổ Lead tập trung 100% cho Sales Trần Quốc Huy.');
+        $this->command?->info('Đã tinh gọn thành công: Mỗi bảng đúng 1 tài khoản demo (*.demo@officeleasing.vn)! Phân bổ Lead tập trung 100% cho Sales Demo.');
     }
 }

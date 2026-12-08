@@ -4,10 +4,9 @@
         <!-- Header Sang Trọng -->
         <div class="login-modal-header">
           <div class="login-header-badge">
-            <i class="fa-solid fa-shield-halved"></i> Cổng Đăng Nhập Hệ Thống
+            <i class="fa-solid fa-shield-halved"></i>
           </div>
-          <h3 class="login-modal-title">Đăng Nhập Hệ Thống Quản Trị</h3>
-          <p class="login-modal-sub">Truy cập không gian làm việc số theo vai trò của bạn</p>
+          <h3 class="login-modal-title">Đăng Nhập</h3>
           <div class="login-modal-close" onclick="closeLoginModal()">
             <i class="fa-solid fa-xmark"></i>
           </div>
@@ -15,92 +14,6 @@
 
         <!-- Body Modal -->
         <div class="login-modal-body">
-          <!-- Chọn nhanh vai trò thử nghiệm (Quick 1-Click) -->
-          <div class="auth-quick-wrap">
-            <div class="auth-quick-head">
-              <span class="auth-quick-label">
-                <i class="fa-solid fa-bolt auth-quick-bolt"></i> Chọn nhanh vai trò dùng thử:
-              </span>
-              <span class="auth-quick-trigger" onclick="selectSampleRole('admin', document.getElementById('chip-role-admin'), true)">⚡ 1-Click Đăng nhập</span>
-            </div>
-
-            <div class="sample-roles-grid">
-              <!-- Role 1: Admin -->
-              <div class="sample-role-pill" id="chip-role-admin" onclick="selectSampleRole('admin', this)" ondblclick="selectSampleRole('admin', this, true)">
-                <div class="sample-role-icon sample-role-icon--admin">
-                  <i class="fa-solid fa-crown"></i>
-                </div>
-                <div class="sample-role-meta sample-role-meta--grow">
-                  <strong>Admin</strong>
-                  <small>Toàn quyền hệ thống</small>
-                </div>
-                <button type="button" class="btn-pill-direct-login" onclick="event.stopPropagation(); selectSampleRole('admin', document.getElementById('chip-role-admin'), true);" title="Đăng nhập ngay">
-                  Vào ngay
-                </button>
-              </div>
-
-              <!-- Role 2: Ban Quản Lý (PM) -->
-              <div class="sample-role-pill" id="chip-role-pm" onclick="selectSampleRole('pm', this)" ondblclick="selectSampleRole('pm', this, true)">
-                <div class="sample-role-icon sample-role-icon--pm">
-                  <i class="fa-solid fa-building-user"></i>
-                </div>
-                <div class="sample-role-meta sample-role-meta--grow">
-                  <strong>Ban Quản Lý (PM)</strong>
-                  <small>Vận hành tòa nhà</small>
-                </div>
-                <button type="button" class="btn-pill-direct-login" onclick="event.stopPropagation(); selectSampleRole('pm', document.getElementById('chip-role-pm'), true);" title="Đăng nhập ngay">
-                  Vào ngay
-                </button>
-              </div>
-
-              <!-- Role 3: Sales / Môi Giới -->
-              <div class="sample-role-pill" id="chip-role-sales" onclick="selectSampleRole('sales', this)" ondblclick="selectSampleRole('sales', this, true)">
-                <div class="sample-role-icon sample-role-icon--sales">
-                  <i class="fa-solid fa-briefcase"></i>
-                </div>
-                <div class="sample-role-meta sample-role-meta--grow">
-                  <strong>Chuyên Viên Sales</strong>
-                  <small>Leads & Báo giá</small>
-                </div>
-                <button type="button" class="btn-pill-direct-login" onclick="event.stopPropagation(); selectSampleRole('sales', document.getElementById('chip-role-sales'), true);" title="Đăng nhập ngay">
-                  Vào ngay
-                </button>
-              </div>
-
-              <!-- Role 4: Kế Toán Công Nợ -->
-              <div class="sample-role-pill" id="chip-role-accountant" onclick="selectSampleRole('accountant', this)" ondblclick="selectSampleRole('accountant', this, true)">
-                <div class="sample-role-icon sample-role-icon--accountant">
-                  <i class="fa-solid fa-file-invoice-dollar"></i>
-                </div>
-                <div class="sample-role-meta sample-role-meta--grow">
-                  <strong>Kế Toán (Acc)</strong>
-                  <small>Công nợ & Thanh toán</small>
-                </div>
-                <button type="button" class="btn-pill-direct-login" onclick="event.stopPropagation(); selectSampleRole('accountant', document.getElementById('chip-role-accountant'), true);" title="Đăng nhập ngay">
-                  Vào ngay
-                </button>
-              </div>
-
-              <!-- Role 5: Doanh Nghiệp Khách Thuê -->
-              <div class="sample-role-pill sample-role-pill--full" id="chip-role-tenant" onclick="selectSampleRole('tenant', this)" ondblclick="selectSampleRole('tenant', this, true)">
-                <div class="sample-role-icon sample-role-icon--tenant">
-                  <i class="fa-solid fa-building"></i>
-                </div>
-                <div class="sample-role-meta sample-role-meta--grow">
-                  <strong>Khách Thuê Doanh Nghiệp (Tenant)</strong>
-                  <small>Cty Demo Tech — Hợp đồng, Ticket & Hóa đơn</small>
-                </div>
-                <button type="button" class="btn-pill-direct-login" onclick="event.stopPropagation(); selectSampleRole('tenant', document.getElementById('chip-role-tenant'), true);" title="Đăng nhập ngay">
-                  Vào ngay
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="login-divider-text">
-            <span>Hoặc nhập tài khoản</span>
-          </div>
-
           <!-- Main Login Form (Validation 0ms) -->
           <form id="auth-login-form" novalidate onsubmit="handleLoginSubmit(event)">
             <!-- Email Field -->

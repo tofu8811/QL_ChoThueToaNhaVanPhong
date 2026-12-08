@@ -52,17 +52,6 @@
               <div id="err-admin-password" class="field-error-slot mo-field-error" style="display:none;"></div>
             </div>
 
-            <div id="admin-form-issuper-group" class="staff-issuper-box">
-              <label id="admin-form-issuper-label" class="staff-issuper-label">
-                <input type="checkbox" id="admin-form-issuper" class="staff-issuper-checkbox">
-                <span id="admin-form-issuper-text">Cấp quyền Admin cấp cao (Toàn quyền quản trị nhân sự)</span>
-              </label>
-              <div id="admin-form-issuper-hint" class="staff-guard-hint" style="display:none;">
-                <i class="fa-solid fa-shield-halved staff-guard-hint-icon"></i>
-                <span><strong>Bảo vệ phiên đăng nhập:</strong> Bạn không thể tự tước quyền Admin cấp cao của chính mình để tránh mất quyền quản trị.</span>
-              </div>
-            </div>
-
             <div class="mo-form-group--xl">
               <label class="staff-form-label">Trạng thái tài khoản</label>
               <select id="admin-form-status" class="form-control staff-form-input staff-form-select-trans">

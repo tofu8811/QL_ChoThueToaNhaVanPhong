@@ -4,7 +4,7 @@
     <div class="bms-panel-card">
       <div class="bms-dash-panel-head--sm">
         <h3 class="bms-dash-panel-title">Quản Lý Trạng Thái Mặt Bằng</h3>
-        <p class="bms-dash-panel-sub">Phân bổ {{ $totalU }} mặt bằng ({{ number_format($totalUnitsArea, 0, ',', '.') }} m²) trên {{ $totalBlds }} tòa nhà</p>
+        <p class="bms-dash-panel-sub">Phân bổ {{ $totalU }} mặt bằng trên {{ $totalBlds }} tòa nhà</p>
       </div>
 
       <!-- Biểu đồ Donut tỷ lệ lấp đầy mặt bằng -->
@@ -26,28 +26,28 @@
         </div>
       </div>
 
-      <!-- Chú thích 3 trạng thái mặt bằng (kèm số căn và diện tích m²) -->
+      <!-- Chú thích 3 trạng thái mặt bằng (kèm số căn) -->
       <div class="bms-dash-legend-list">
         <div class="bms-dash-legend-row">
           <span class="bms-dash-legend-key">
             <span class="bms-dash-dot bms-dash-dot--blue"></span>
             Đang thuê ổn định
           </span>
-          <strong class="bms-dash-legend-val">{{ $rentedU }} căn • {{ number_format($rentedArea, 0, ',', '.') }} m² ({{ $rentedPct }}%)</strong>
+          <strong class="bms-dash-legend-val">{{ $rentedU }} căn ({{ $rentedPct }}%)</strong>
         </div>
         <div class="bms-dash-legend-row">
           <span class="bms-dash-legend-key">
             <span class="bms-dash-dot bms-dash-dot--emerald"></span>
             Trống sẵn sàng bàn giao
           </span>
-          <strong class="bms-dash-legend-val">{{ $availU }} căn • {{ number_format($availArea, 0, ',', '.') }} m² ({{ $availPct }}%)</strong>
+          <strong class="bms-dash-legend-val">{{ $availU }} căn ({{ $availPct }}%)</strong>
         </div>
         <div class="bms-dash-legend-row">
           <span class="bms-dash-legend-key">
             <span class="bms-dash-dot bms-dash-dot--rose"></span>
             Sắp hết hạn / Bảo trì
           </span>
-          <strong class="bms-dash-legend-val">{{ $expU }} căn • {{ number_format($expArea, 0, ',', '.') }} m² ({{ $expPct }}%)</strong>
+          <strong class="bms-dash-legend-val">{{ $expU }} căn ({{ $expPct }}%)</strong>
         </div>
       </div>
     </div>

@@ -7,12 +7,12 @@
 @endsection
 
 @section('content')
-  <main class="page-section active" style="min-height: calc(100vh - 64px); padding: 30px 0 60px;">
+  <main class="page-section active tenant-portal-main">
     <div class="container">
-      <div class="mo-breadcrumbs" style="margin-bottom: 24px; display: flex; align-items: center; gap: 8px;">
-        <a href="{{ route('home') }}" style="color: #64748b; text-decoration: none; font-size: 13.5px;"><i class="fa-solid fa-globe"></i> Trang chủ</a>
-        <i class="fa-solid fa-chevron-right" style="font-size:10px; color: #94a3b8;"></i>
-        <span style="color: #0f172a; font-weight: 600; font-size: 13.5px;">Cổng khách thuê (Tenant Workspace)</span>
+      <div class="mo-breadcrumbs tenant-breadcrumbs">
+        <a href="{{ route('home') }}" class="tenant-breadcrumb-home"><i class="fa-solid fa-globe"></i> Trang chủ</a>
+        <i class="fa-solid fa-chevron-right mo-breadcrumb-sep--muted"></i>
+        <span class="tenant-breadcrumb-current">Cổng khách thuê (Tenant Workspace)</span>
       </div>
 
       <!-- Nhúng Livewire 3 TenantPortalWorkspace Component -->

@@ -1,0 +1,523 @@
+﻿/* ==========================================================================
+   BMS Tabs Shared: KPI Cards, Tables, Mail Settings, Billing & Sales
+   ========================================================================== */
+.bms-page-header--end {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 22px;
+}
+
+.bms-page-title--icon {
+    font-size: 23px;
+    font-weight: 800;
+    color: var(--color-slate-900);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.bms-empty-cell {
+    text-align: center;
+    padding: 32px;
+    color: var(--color-slate-400);
+}
+
+.bms-empty-cell--20 {
+    text-align: center;
+    padding: 32px 20px;
+    color: var(--color-slate-400);
+}
+
+.bms-empty-icon {
+    font-size: 26px;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.bms-empty-icon--emerald {
+    font-size: 28px;
+    margin-bottom: 8px;
+    display: block;
+    color: var(--color-emerald);
+}
+
+/* KPI Icon & Number Variants */
+.bms-kpi-icon--blue { background: var(--color-primary-soft); color: var(--color-primary); }
+
+.bms-kpi-number--slate { color: var(--color-slate-900); font-size: 26px; }
+.bms-kpi-number--emerald { color: var(--color-emerald); font-size: 26px; }
+.bms-kpi-number--amber { color: var(--color-amber-600); font-size: 26px; }
+.bms-kpi-number--amber-sm { color: var(--color-amber-600); font-size: 22px; }
+.bms-kpi-number--danger { color: var(--color-red-500); font-size: 26px; }
+.bms-kpi-number--purple { color: var(--color-purple-700); font-size: 26px; }
+
+.bms-kpi-pill--purple { background: #f3e8ff; color: var(--color-violet-700); }
+
+/* Mail Settings */
+
+.bms-mail-toggle-box {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: var(--color-white);
+    border: 1px solid var(--color-slate-200);
+    padding: 6px 14px;
+    border-radius: var(--radius-md);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.bms-mail-toggle-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-slate-700);
+}
+
+.bms-mail-status-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: var(--radius-sm);
+    background: var(--color-amber-100);
+    color: var(--color-amber-700);
+}
+
+.bms-mail-btn {
+    background: var(--color-white);
+    padding: 8px 16px;
+    font-size: 13px;
+    border-radius: var(--radius-md);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.bms-mail-btn--danger {
+    border-color: var(--color-red-300);
+    color: var(--color-danger);
+}
+
+.bms-mail-card {
+    padding: 24px;
+    background: var(--color-white);
+}
+
+.bms-mail-section-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--color-slate-900);
+    margin-top: 0;
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--color-slate-100);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bms-mail-google-icon { color: #ea4335; }
+
+.bms-mail-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 26px;
+}
+
+.bms-mail-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-slate-700);
+    margin-bottom: 6px;
+}
+
+.bms-mail-input {
+    width: 100%;
+    height: 40px;
+    font-size: 13px;
+    border-radius: 7px;
+}
+
+.bms-mail-input--pwd {
+    padding-right: 38px;
+}
+
+.bms-mail-pwd-toggle {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    background: transparent;
+    border: none;
+    color: var(--color-slate-400);
+    cursor: pointer;
+    padding: 0;
+}
+
+.bms-mail-help {
+    color: var(--color-slate-400);
+    font-size: 11.5px;
+    margin-top: 5px;
+    display: block;
+}
+
+.bms-mail-submit-bar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    border-top: 1px solid var(--color-slate-100);
+    padding-top: 20px;
+}
+
+.bms-mail-submit-btn {
+    font-size: 13.5px;
+    padding: 10px 26px;
+    border-radius: 7px;
+}
+
+.bms-mail-side-col {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.bms-mail-test-card {
+    padding: 22px;
+    border-top: 3px solid var(--color-primary);
+    background: var(--color-white);
+}
+
+.bms-mail-test-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-slate-900);
+    margin-top: 0;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bms-mail-test-desc {
+    font-size: 12.5px;
+    color: var(--color-slate-500);
+    margin-top: 0;
+    margin-bottom: 16px;
+    line-height: 1.55;
+}
+
+.bms-mail-test-btn {
+    width: 100%;
+    justify-content: center;
+    height: 40px;
+    font-size: 13px;
+    border-radius: 7px;
+}
+
+.bms-mail-result-box {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    line-height: 1.55;
+}
+
+.bms-mail-guide-card {
+    padding: 18px 20px;
+    background: #fafafa;
+    border: 1px dashed var(--color-slate-300);
+}
+
+.bms-mail-guide-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--color-slate-700);
+    margin-top: 0;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.bms-mail-guide-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 12px;
+    color: var(--color-slate-500);
+    line-height: 1.65;
+}
+
+.bms-mail-guide-code {
+    background: var(--color-slate-200);
+    padding: 1px 5px;
+    border-radius: 4px;
+}
+
+/* Billing Tab & Modals */
+
+.billing-dn-total {
+    font-size: 14px;
+    color: var(--color-orange);
+}
+
+.billing-unc-btn {
+    padding: 3px 8px;
+    font-size: 11.5px;
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+.billing-reconcile-btn {
+    padding: 4px 10px;
+    font-size: 12px;
+    background: var(--color-emerald-dark);
+}
+
+.mo-modal-dialog--560-border {
+    max-width: 560px;
+    border-color: var(--color-slate-300);
+}
+
+.billing-util-grid-top {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.billing-util-box {
+    background: var(--color-slate-50);
+    border: 1px solid var(--color-slate-200);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    margin-bottom: 12px;
+}
+
+.billing-util-box-title {
+    font-size: 13px;
+    color: var(--color-slate-900);
+    display: block;
+    margin-bottom: 8px;
+}
+
+.billing-util-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+}
+
+.billing-util-grid-park {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.2fr;
+    gap: 10px;
+}
+
+.billing-util-sublabel {
+    font-size: 11px;
+    color: var(--color-slate-500);
+    display: block;
+    margin-bottom: 3px;
+}
+
+.billing-util-readonly {
+    background: var(--color-slate-100);
+    font-weight: 700;
+}
+
+.billing-rec-amount {
+    width: 100%;
+    background: var(--color-slate-100);
+    font-weight: 700;
+    color: var(--color-danger);
+}
+
+.billing-rec-company {
+    width: 100%;
+    background: var(--color-slate-100);
+}
+
+.billing-rec-preview {
+    background: var(--color-slate-50);
+    border: 1px solid var(--color-slate-300);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.billing-rec-preview-icon {
+    font-size: 24px;
+    color: var(--color-primary);
+}
+
+.billing-rec-file-name {
+    font-size: 13px;
+    color: var(--color-slate-900);
+}
+
+.billing-rec-file-meta {
+    font-size: 11px;
+    color: var(--color-slate-500);
+}
+
+.billing-rec-zoom-btn {
+    font-size: 12px;
+    padding: 4px 10px;
+}
+
+.billing-rec-label-block {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--color-slate-700);
+    display: block;
+    margin-bottom: 6px;
+}
+
+.billing-rec-radio-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+/* Sales Tab & Pipeline */
+
+.sales-badge--neg { background: var(--color-amber-50); color: var(--color-amber-700); }
+
+.sales-badge--new { background: var(--color-slate-100); color: var(--color-slate-600); }
+
+.sales-pipe--neg { background: #f3e8ff; color: var(--color-purple-700); border: 1px solid #e9d5ff; }
+.sales-pipe--won { background: var(--color-emerald-soft); color: var(--color-emerald-text); border: 1px solid var(--color-emerald-200); }
+
+.sales-pipe--pend { background: var(--color-amber-100); color: var(--color-amber-700); border: 1px solid var(--color-amber-200); }
+.sales-pipe--new { background: var(--color-primary-soft); color: var(--color-primary); border: 1px solid var(--color-blue-200); }
+
+.crm-view-switcher {
+    display: inline-flex;
+    background: var(--color-slate-200);
+    padding: 3px;
+    border-radius: var(--radius-md);
+    margin-right: 4px;
+}
+
+.crm-view-btn {
+    border: none;
+    background: transparent;
+    color: var(--color-slate-600);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+.crm-view-btn.is-active {
+    background: var(--color-white);
+    color: var(--color-slate-900);
+    font-weight: 700;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.crm-status-select {
+    min-width: 190px;
+}
+
+.crm-kanban-grid-scroll {
+    overflow-x: auto;
+    padding-bottom: 12px;
+}
+
+.crm-kanban-col {
+    background: var(--color-slate-50);
+    border: 1px solid var(--color-slate-200);
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.crm-kanban-col-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--color-blue-500);
+}
+
+.crm-kanban-col-head--neg { border-bottom-color: var(--color-violet); }
+.crm-kanban-col-head--won { border-bottom-color: var(--color-emerald); }
+.crm-kanban-col-head--lost { border-bottom-color: var(--color-red-500); }
+
+.crm-kanban-col-title--neg { color: #5b21b6; }
+
+.crm-kanban-col-title--lost { color: #991b1b; }
+
+.crm-kanban-list {
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sales-quote-card {
+    padding: 24px;
+    margin-bottom: 18px;
+}
+
+.sales-quote-title {
+    font-size: 16.5px;
+    font-weight: 800;
+    margin: 0 0 16px 0;
+    color: var(--color-slate-900);
+}
+
+.sales-quote-title-icon {
+    color: var(--color-primary);
+    margin-right: 6px;
+}
+
+.sales-quote-table-wrap {
+    border: 1px solid var(--color-slate-200);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.sales-quote-col-item { width: 35%; }
+.sales-quote-col-formula { width: 40%; }
+.sales-quote-col-total { text-align: right; width: 25%; }
+
+.sales-quote-total-row {
+    background: var(--color-slate-100);
+    font-weight: 800;
+}
+
+.sales-quote-total-val {
+    text-align: right;
+    color: var(--color-danger);
+    font-size: 16px;
+}
+
+.sales-quote-deposit-row {
+    background: var(--color-green-50);
+}
+
+.sales-quote-banner {
+    background: var(--color-slate-50);
+    border: 1px solid var(--color-slate-200);
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.sales-quote-banner-note {
+    font-size: 13px;
+    color: var(--color-slate-600);
+}

@@ -44,7 +44,6 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        // Tầng phòng thủ thứ 2 (Dual-layer defense):
         // Bắt trọn vẹn cả các ngoại lệ phát sinh ngoài Middleware pipeline (như router 404, 405)
         // và định dạng đồng nhất 100% theo chuẩn Tuần 05
         $exceptions->render(function (Throwable $e, Request $request) {

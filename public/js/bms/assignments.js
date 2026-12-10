@@ -712,6 +712,7 @@
           else moNotify.fromAlert(json.message || 'Phân công Sales vào tòa nhà thành công!');
           closeModal('modal-assign-sales');
           loadBuildingAssignments(buildingId);
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
         } else {
           const errMsg = json.message || JSON.stringify(json.errors || 'Thất bại');
           if (typeof moToast === 'function') moToast(errMsg, 'error');
@@ -765,6 +766,7 @@
               moToast(`Đã gỡ nhân viên Sales [${saleName}] khỏi tòa nhà thành công.`, 'success', 'Thành công');
             }
             loadBuildingAssignments(currentAssignmentBuildingId);
+            if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
           }
         });
       } else {
@@ -774,6 +776,7 @@
           if (typeof moToast === 'function') moToast(msg, 'success');
           else moNotify.fromAlert(msg);
           loadBuildingAssignments(currentAssignmentBuildingId);
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
         } catch (err) {
           if (typeof moToast === 'function') moToast(err.message, 'error');
           else moNotify.fromAlert('Lỗi: ' + err.message);
@@ -891,6 +894,7 @@
           else moNotify.fromAlert(json.message || 'Gán Ban Quản Lý vào tòa nhà thành công!');
           closeModal('modal-assign-pm');
           loadBuildingAssignments(buildingId);
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
         } else {
           const errMsg = json.message || JSON.stringify(json.errors || 'Thất bại');
           if (typeof moToast === 'function') moToast(errMsg, 'error');
@@ -944,6 +948,7 @@
               moToast(`Đã gỡ Ban Quản Lý [${pmName}] khỏi tòa nhà thành công.`, 'success', 'Thành công');
             }
             loadBuildingAssignments(currentAssignmentBuildingId);
+            if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
           }
         });
       } else {
@@ -953,6 +958,7 @@
           if (typeof moToast === 'function') moToast(msg, 'success');
           else moNotify.fromAlert(msg);
           loadBuildingAssignments(currentAssignmentBuildingId);
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
         } catch (err) {
           if (typeof moToast === 'function') moToast(err.message, 'error');
           else moNotify.fromAlert('Lỗi: ' + err.message);
@@ -1071,6 +1077,7 @@
           else moNotify.fromAlert(json.message || 'Gán Kế toán vào tòa nhà thành công!');
           closeModal('modal-assign-accountant');
           loadBuildingAssignments(buildingId);
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
         } else {
           const errMsg = json.message || JSON.stringify(json.errors || 'Thất bại');
           if (typeof moToast === 'function') moToast(errMsg, 'error');
@@ -1124,6 +1131,7 @@
               moToast(`Đã gỡ Kế toán [${accountantName}] khỏi tòa nhà thành công.`, 'success', 'Thành công');
             }
             loadBuildingAssignments(currentAssignmentBuildingId);
+            if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
           }
         });
       } else {
@@ -1133,6 +1141,7 @@
           if (typeof moToast === 'function') moToast(msg, 'success');
           else moNotify.fromAlert(msg);
           loadBuildingAssignments(currentAssignmentBuildingId);
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
         } catch (err) {
           if (typeof moToast === 'function') moToast(err.message, 'error');
           else moNotify.fromAlert('Lỗi: ' + err.message);

@@ -1,0 +1,1204 @@
+﻿/* ==========================================================================
+   BASE UTILITIES (DÙNG CHUNG TOÀN HỆ THỐNG)
+   ========================================================================== */
+
+.u-hidden {
+  display: none;
+}
+
+.u-mono {
+  font-family: monospace;
+}
+
+.u-nowrap {
+  white-space: nowrap;
+}
+
+.u-flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.u-flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* --- Consolidated Shared Rules (Deduplicated) --- */
+.lw-crm-search-clear,
+.lw-tm-search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--color-slate-300);
+  color: var(--color-slate-600);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 11px;
+  padding: 0;
+}
+
+.bms-search-btn,
+.bms-ab-search-btn {
+  background: var(--color-primary);
+    height: 38px;
+    padding: 0 16px;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+.bms-topbar-left,
+.mba-head-title-row,
+.contract-detail-actions,
+.bms-dash-alerts-title-wrap,
+.billing-rec-preview-left,
+.lw-cm-detail-head-actions,
+.lw-cm-scan-left,
+.lw-crm-cred-head-left,
+.lw-tm-reset-head-left,
+.lw-tm-reset-pwd-row {
+  display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.bms-filter-reset-btn,
+.bms-ab-reset-btn {
+  height: 38px;
+    padding: 0 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    background: var(--color-white);
+}
+
+.profile-modal-header-row,
+.ticket-detail-head-row,
+.ticket-proof-head,
+.ticket-csat-head,
+.bms-dash-legend-row,
+.lw-crm-timeline-head {
+  display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.lw-cm-cred-head,
+.lw-crm-cred-head {
+  background: linear-gradient(135deg, var(--color-green-700), var(--color-green-800));
+  padding: 18px 24px;
+  color: var(--color-white);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bms-filter-count-val,
+.confirm-subtitle--dark,
+.lead-modal-strong,
+.lead-cred-val,
+.mba-banner-title--sales,
+.staff-cred-val,
+.bms-ab-count-val,
+.bms-ab-bld-name,
+.bms-dash-chart-foot-val,
+.bms-dash-legend-val,
+.bms-dash-perf-bld-name,
+.billing-dn-total--paid,
+.lw-tp-account-name {
+  color: var(--color-slate-900);
+}
+
+.lead-cred-label,
+.mba-banner-sub--sales,
+.ticket-info-label,
+.bms-ab-modal-lbl,
+.bms-dash-alert-foot-lbl,
+.bms-staff-leads-max,
+.lw-cm-period-end,
+.lw-crm-related-area,
+.lw-fv-status-pill--empty,
+.lw-tm-contact-icon,
+.lw-tm-phone-row,
+.lw-tp-dn-summary-lbl {
+  color: var(--color-slate-500);
+}
+
+.bms-brand-right,
+.bms-notif-header-left,
+.ticket-detail-badges,
+.staff-cred-pwd-actions,
+.bms-ab-progress-wrap,
+.bms-dash-perf-title-wrap,
+.lw-cm-cred-pwd-row,
+.lw-tm-license-title-wrap {
+  display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.lw-cm-unit-head,
+.lw-fv-modal-head {
+  background: var(--mo-primary, var(--color-primary-navy));
+  color: var(--color-white);
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.bms-admin-dropdown-email,
+.user-dropdown-email,
+.bms-ab-sub-sm,
+.bms-dash-ticket-meta,
+.bms-staff-phone-sub,
+.lw-cm-scan-meta,
+.lw-tm-sub {
+  font-size: 11.5px;
+    color: var(--color-slate-500);
+}
+
+.lw-crm-cred-icon,
+.lw-tm-reset-icon-circle {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.lw-tm-table-card,
+.lw-tp-card {
+  background: var(--color-white);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-slate-200);
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.bms-ab-kpi-pill--warn,
+.bms-dash-alert-tag--amber,
+.bms-kpi-pill--amber,
+.sales-badge--pend,
+.lw-tm-license-pill--missing {
+  background: var(--color-amber-100);
+  color: var(--color-amber-700);
+}
+
+.mba-action-btn--acc,
+.btn-assign-acc-submit,
+.bms-staff-assign-btn--acc,
+.lw-crm-card-btn--emerald {
+  background: var(--color-emerald-dark);
+    border-color: var(--color-emerald-dark);
+}
+
+.bms-ab-count-label,
+.bms-ab-modal-payments,
+.lw-crm-td-date,
+.lw-tp-stat-sub,
+.lw-tp-card-hint,
+.lw-tp-tk-time-td {
+  font-size: 12.5px;
+  color: var(--color-slate-500);
+}
+
+.mba-action-btn--pm,
+.btn-assign-pm-submit,
+.contract-btn-amber,
+.bms-staff-assign-btn--pm {
+  background: var(--color-amber-600);
+    border-color: var(--color-amber-600);
+}
+
+.lw-crm-cred-card,
+.lw-tm-reset-pwd-card {
+  border: 1px solid var(--color-slate-200);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  background: var(--color-slate-50);
+  margin-bottom: 16px;
+}
+
+.bms-filter-row,
+.bms-ab-filter-wrap,
+.lw-tp-tk-filter-row {
+  display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.mo-modal-close-btn,
+.lw-cm-unit-close,
+.lw-fv-modal-close {
+  background: none;
+    border: none;
+    color: var(--color-white);
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.bms-ab-card-h3,
+.bms-card-title-row {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-slate-900);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dropdown-icon--orange,
+.mo-drawer-hotline-icon,
+.mo-footer-loc-icon,
+.mo-icon-orange,
+.bms-dash-alert-amt,
+.lw-fv-price,
+.lw-bsf-icon--orange,
+.lw-tp-stat-value--orange,
+.lw-tp-kv-rent {
+  color: var(--color-orange);
+}
+
+.mo-modal-foot-note,
+.bms-staff-page-info,
+.bms-sub-text,
+.lw-crm-td-phone,
+.lw-fv-info-lbl {
+  font-size: 12px;
+    color: var(--color-slate-500);
+}
+
+.bms-search-input,
+.bms-ab-search-input {
+  width: 100%;
+    padding-left: 34px;
+    padding-right: 32px;
+    height: 38px;
+    font-size: 13px;
+    border-radius: var(--radius-sm);
+}
+
+.mo-modal-foot-note-icon,
+.mo-drawer-icon--primary,
+.mo-icon-primary,
+.sales-price-val,
+.lw-bsf-icon--blue,
+.lw-tm-reset-email,
+.lw-tp-kpi-val--blue,
+.lw-tp-kpi-foot--blue {
+  color: var(--color-primary);
+}
+
+.filament-badge-role--admin,
+.filament-nav-badge--danger {
+  background: rgba(239, 68, 68, 0.18);
+    color: var(--color-danger-light);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.bms-dash-alert-tag--emerald,
+.bms-kpi-pill--emerald,
+.sales-badge--won {
+  background: var(--color-emerald-soft);
+  color: var(--color-emerald-text);
+}
+
+.mo-form-label--13,
+.mo-form-label--13-bold,
+.lw-crm-field-lbl {
+  display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.mo-icon-amber-dark,
+.bms-ab-kpi-number--warn,
+.bms-ab-val-rem--has-debt,
+.bms-ab-rem-line--debt,
+.bms-dash-alert-foot-val--amber,
+.lw-tp-kpi-val--amber,
+.lw-tp-kpi-foot--amber {
+  color: var(--color-amber-600);
+}
+
+.bms-staff-act-btn--warn,
+.lw-tm-act-btn--reset,
+.lw-tp-tk-act-btn--rate {
+  color: var(--color-amber-600);
+  border-color: var(--color-amber-200);
+}
+
+.auth-alert-box--error,
+.lw-crm-flash--error {
+  background: var(--color-red-50);
+    border: 1px solid var(--color-red-200);
+    color: var(--color-red-700);
+}
+
+.sales-pipe--lost,
+.lw-tp-pri-badge--urgent {
+  background: var(--color-red-50); color: var(--color-red-700); border: 1px solid var(--color-red-200);
+}
+
+.bms-search-icon,
+.bms-ab-search-icon {
+  position: absolute;
+    left: 12px;
+    color: var(--color-slate-400);
+    font-size: 13px;
+    pointer-events: none;
+}
+
+.bms-search-wrap,
+.bms-ab-search-box,
+.lw-tp-tk-search-box {
+  position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+}
+
+.lw-cm-tenant-name,
+.lw-tp-td-sm--bld,
+.lw-tp-kv-unit-code,
+.lw-tp-hotline-title {
+  font-weight: 600;
+  color: var(--color-slate-800);
+}
+
+.lw-crm-cred-close,
+.lw-tm-reset-close {
+  background: none; border: none; color: var(--color-white); font-size: 20px; cursor: pointer;
+}
+
+.bms-ab-kpi-pill--overdue,
+.bms-kpi-pill--danger,
+.sales-badge--lost {
+  background: var(--color-red-50);
+  color: var(--color-red-700);
+}
+
+.bms-page-subtitle,
+.bms-ab-subtitle,
+.bms-staff-subtitle {
+  font-size: 13.5px;
+    color: var(--color-slate-500);
+    margin: 0;
+}
+
+.unit-create-head,
+.bms-dash-alert-top {
+  display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.bms-dash-panel-head,
+.lw-tp-page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.tenant-pwd-head,
+.lw-tm-pwd-head {
+  display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.bms-filter-count,
+.bms-ab-total-label {
+  font-size: 13px;
+    color: var(--color-slate-500);
+    margin-left: 4px;
+    white-space: nowrap;
+}
+
+.mo-drawer-icon--emerald,
+.mo-drawer-subicon--emerald,
+.bms-staff-subtab-icon--emerald,
+.lw-bsf-icon--emerald,
+.lw-tp-stat-sub--emerald,
+.lw-tp-hotline-icon {
+  color: var(--color-emerald);
+}
+
+.mo-form-grid-2,
+.lw-crm-form-grid-2 {
+  display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.mo-form-grid-2 .form-field,
+.lw-crm-form-grid-2 .form-field {
+  min-width: 0;
+}
+
+.mo-form-grid-2 .filament-input-sm,
+.lw-crm-form-grid-2 .filament-input-sm {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.bms-ab-th-nowrap,
+.bms-staff-actions-td,
+.lw-tp-td-sm--actions,
+.lw-tp-tk-actions-td {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.staff-grid-2,
+.lw-cm-term-grid {
+  display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.ticket-status-label--purple,
+.csat-code,
+.lw-tp-stat-value--purple,
+.lw-tp-kpi-val--purple,
+.lw-tp-kpi-foot--purple {
+  color: var(--color-purple-700);
+}
+
+.tenant-pwd-label,
+.contract-units-label {
+  font-size: 12px;
+    font-weight: 600;
+    color: var(--color-slate-700);
+    margin: 0;
+}
+
+.bms-dash-legend-key,
+.bms-dash-perf-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-slate-600);
+}
+
+.bms-ab-rem-line,
+.bms-staff-adjust-no,
+.billing-unc-none {
+  color: var(--color-slate-400);
+  font-size: 11.5px;
+}
+
+.bms-ab-ct-period,
+.lw-tp-td-sm--period,
+.lw-tp-tk-loc-td {
+  font-size: 12.5px;
+  color: var(--color-slate-600);
+}
+
+.bms-dash-alert-tag--blue,
+.bms-kpi-pill--blue {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+}
+
+.bms-staff-leads-val,
+.bms-staff-assign-info-name,
+.lw-tm-company {
+  font-weight: 700;
+  color: var(--color-slate-900);
+}
+
+.lw-tm-contracts-tr,
+.lw-tp-contract-row,
+.lw-tp-kv-row {
+  border-bottom: 1px solid var(--color-slate-100);
+}
+
+.lw-cm-units-hint,
+.lw-bsf-sort-label,
+.lw-tp-account-info {
+  font-size: 13px;
+  color: var(--color-slate-500);
+}
+
+.bms-ab-card-p,
+.bms-card-sub-row {
+  font-size: 12.5px;
+  color: var(--color-slate-500);
+  margin: 3px 0 0 0;
+}
+
+.dropdown-icon--danger,
+.bms-ab-overdue-val,
+.bms-req-danger,
+.lw-cm-sm-title--danger,
+.lw-tp-dn-summary-row--debt {
+  color: var(--color-danger);
+}
+
+.bms-ab-header-actions,
+.lw-crm-search-row,
+.lw-tm-search-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.mo-modal-title,
+.lw-cm-unit-title,
+.lw-fv-modal-title {
+  margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.bms-kpi-icon--emerald,
+.lw-quote-result-icon--success {
+  background: var(--color-emerald-soft); color: var(--color-emerald);
+}
+
+.bms-ab-kpi-icon--warn,
+.bms-kpi-icon--amber {
+  background: var(--color-amber-100);
+  color: var(--color-amber-600);
+}
+
+.sample-role-icon--pm,
+.lw-tm-license-pill--ok {
+  background: var(--color-green-100);
+    color: var(--color-green-700);
+}
+
+.bms-btn-primary,
+.mba-action-btn--sales,
+.bms-dash-dot--blue,
+.bms-dash-square--blue {
+  background: var(--color-primary);
+}
+
+.lw-cm-upload-hint,
+.lw-crm-timeline-author {
+  font-size: 11.5px;
+  color: var(--color-slate-500);
+  margin-top: 4px;
+}
+
+.lw-cm-scan-name,
+.lw-fv-info-cond {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-slate-800);
+}
+
+.dropdown-icon--amber,
+.auth-quick-bolt,
+.mo-icon-amber,
+.bms-staff-subtab-icon--amber,
+.lw-bsf-icon--amber {
+  color: var(--color-amber);
+}
+
+.contract-field-hint,
+.lw-cm-sub {
+  font-size: 11px;
+    color: var(--color-slate-500);
+    margin-top: 2px;
+}
+
+.bms-staff-act-btn--danger,
+.lw-tm-act-btn--lock {
+  color: var(--color-danger);
+  border-color: var(--color-red-300);
+}
+
+.bms-filter-controls,
+.bms-ab-controls-right {
+  display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.mo-modal-body--scroll,
+.lw-cm-unit-body,
+.lw-fv-modal-body {
+  padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.bms-ab-kpi-icon--overdue,
+.bms-kpi-icon--danger {
+  background: var(--color-red-50);
+  color: var(--color-red-500);
+}
+
+.ticket-status-label--green,
+.bms-dash-chart-foot-icon,
+.lw-fv-status-pill--avail,
+.lw-tm-license-icon {
+  color: var(--color-green-600);
+}
+
+.mo-icon-sky,
+.bms-kpi-vacant-val,
+.lw-cm-sky-icon,
+.lw-tp-kv-bld {
+  color: var(--color-sky-dark);
+}
+
+.mo-drawer-subicon--blue,
+.bms-staff-subtab-icon--blue,
+.lw-crm-card-sales-icon,
+.lw-bsf-icon--blue-500 {
+  color: var(--color-blue-500);
+}
+
+.contract-booking-grid,
+.bld-grid-2 {
+  display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.bms-ab-code-mono,
+.billing-dn-code {
+  font-family: monospace;
+  color: var(--color-primary-dark);
+}
+
+.mo-req,
+.bms-ab-kpi-number--overdue,
+.bms-staff-subtab-icon--red,
+.lw-required-star {
+  color: var(--color-red-500);
+}
+
+.tenant-pwd-default-btn,
+.lw-tm-pwd-default-btn {
+  padding: 2px 8px;
+    font-size: 11px;
+    border-radius: 4px;
+}
+
+.bms-th-right,
+.bms-td-right,
+.unit-table-th-right,
+.lw-tm-th--right,
+.lw-tm-td--right,
+.lw-tp-th-sm--right {
+  text-align: right;
+}
+
+.contract-footer-btn,
+.bld-footer-cancel,
+.lw-crm-act-submit {
+  padding: 7px 16px;
+    font-size: 13px;
+}
+
+.bms-ab-detail-btn,
+.bms-staff-page-btn,
+.sales-view-btn-sm {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.bms-kpi-icon--purple,
+.badge-filament--purple {
+  background: #f3e8ff; color: var(--color-purple-700);
+}
+
+.lw-cm-units-title-icon,
+.lw-tp-stat-bld-icon {
+  color: var(--mo-primary, var(--color-primary-navy));
+}
+
+.mo-modal-foot--10,
+.lw-tm-reset-foot {
+  display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.mo-form-group--xl,
+.bms-staff-card,
+.bms-mail-grid-2--compact,
+.lw-crm-field-mb20,
+.lw-tp-card--mb20 {
+  margin-bottom: 20px;
+}
+
+.ticket-confirm-actions,
+.bms-staff-assign-reload-wrap,
+.lw-cm-header-actions,
+.lw-crm-stats-row {
+  display: flex;
+    gap: 10px;
+}
+
+.mba-banner-sub--acc,
+.bms-ab-modal-sum-lbl--emerald,
+.sales-quote-deposit-text {
+  color: var(--color-emerald-text);
+}
+
+.mo-icon-emerald,
+.bms-ab-modal-sum-val--emerald,
+.bms-dash-alert-foot-val--emerald {
+  color: var(--color-emerald-dark);
+}
+
+.ticket-info-building,
+.lw-cm-deposit-val,
+.lw-tp-kv-dep {
+  color: var(--color-primary-navy);
+}
+
+.mba-banner-title--acc,
+.bms-staff-assign-h4--acc,
+.crm-kanban-col-title--won {
+  color: var(--color-emerald-800);
+}
+
+.contract-cred-company,
+.lw-cm-cred-email {
+  color: var(--color-slate-900);
+    font-weight: 600;
+}
+
+.lead-cred-actions,
+.billing-rec-radios {
+  display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.lead-cred-label--bold,
+.lw-crm-cred-lbl {
+  color: var(--color-slate-500);
+    font-weight: 600;
+}
+
+.mo-input-wrap,
+.bms-topbar-search-wrapper,
+.user-logged-box,
+.bms-notif-wrapper,
+.lw-bsf-input-wrap {
+  position: relative;
+}
+
+.mo-dropdown-icon--other,
+.sales-quote-banner-icon {
+  color: var(--color-emerald);
+    margin-right: 6px;
+}
+
+.tenant-header-brand-wrap,
+.mo-modal-head-left {
+  display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.bms-mail-actions,
+.lw-crm-header-actions {
+  display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.ticket-info-pm,
+.contract-cred-email {
+  color: var(--color-primary);
+    font-weight: 600;
+}
+
+.contract-input-rent,
+.lw-tp-td-sm--rent {
+  font-weight: 700;
+    color: var(--color-orange);
+}
+
+.lw-cm-cred-title,
+.lw-tm-reset-title {
+  margin: 0; font-size: 17px; font-weight: 700;
+}
+
+.bms-ab-modal-sum-lbl--navy,
+.bms-staff-assign-h4--sales,
+.crm-kanban-col-title--new {
+  color: var(--color-blue-900);
+}
+
+.bms-header-actions,
+.lw-tp-tk-head-actions {
+  display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.mo-drawer-icon--violet,
+.mo-drawer-subicon--violet,
+.mo-icon-violet {
+  color: var(--color-violet);
+}
+
+.pwd-rule-icon,
+.bms-staff-badge-icon,
+.lw-crm-card-status,
+.lw-bsf-chip-icon,
+.lw-tm-phone-icon {
+  font-size: 11px;
+}
+
+.bms-ab-row-clickable,
+.bms-kpi-card--clickable,
+.lw-bsf-filter-item,
+.lw-bsf-card-thumb,
+.lw-tp-stat-card--clickable {
+  cursor: pointer;
+}
+
+.mo-form-group--lg,
+.bms-dash-panel-head--sm,
+.billing-util-box--last,
+.lw-fv-album-wrap {
+  margin-bottom: 16px;
+}
+
+.bms-brand-left,
+.mo-logo--link {
+  cursor: pointer;
+    text-decoration: none;
+}
+
+.unc-submit-btn,
+.bms-btn-emerald {
+  background: var(--color-emerald-dark);
+}
+
+.bms-page-title,
+.bms-ab-title {
+  font-size: 23px;
+    margin-bottom: 4px;
+}
+
+.bms-mail-label--sm,
+.lw-cm-period-td,
+.lw-crm-td-sales,
+.lw-tm-td--contact {
+  font-size: 12.5px;
+}
+
+.staff-cred-copy-btn,
+.lw-tp-ct-btn {
+  padding: 5px 10px;
+    font-size: 12px;
+}
+
+.mo-input-mono,
+.bms-dash-alert-meta--mono,
+.lw-tm-input--mono {
+  font-family: monospace;
+}
+
+.bms-staff-act-btn,
+.lw-crm-tbl-btn {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.sales-quote-table-head-row,
+.lw-tm-input--readonly {
+  background: var(--color-slate-50);
+}
+
+.bms-ab-modal-sum-val--blue,
+.bms-dash-alert-foot-val--blue {
+  color: var(--color-primary-dark);
+}
+
+.mo-modal-close-icon,
+.lw-crm-modal-close--sm {
+  cursor: pointer;
+    font-size: 20px;
+}
+
+.bms-dash-perf-pct,
+.crm-kanban-col-title,
+.lw-crm-modal-desc--sm,
+.lw-fv-empty-sub {
+  font-size: 13px;
+}
+
+.contract-auto-hint-icon,
+.mo-breadcrumb-sep,
+.bms-dash-link-chevron,
+.lw-crm-td-phone-icon {
+  font-size: 10px;
+}
+
+.bld-ward-input-wrap,
+.bms-staff-assign-picker {
+  position: relative;
+    width: 100%;
+}
+
+.lw-crm-td-actions,
+.lw-tm-actions {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.bms-btn-white,
+.bms-ab-btn-white {
+  background: var(--color-white);
+}
+
+.mo-icon-slate,
+.bms-ab-modal-sum-lbl {
+  color: var(--color-slate-600);
+}
+
+.mo-form-group--md,
+.lw-crm-field-mb14,
+.lw-tm-form-row {
+  margin-bottom: 14px;
+}
+
+.mba-banner-title--pm,
+.bms-staff-assign-h4--pm {
+  color: var(--color-amber-800);
+}
+
+.mba-banner-sub--pm,
+.ah-agreement-strong {
+  color: var(--color-amber-700);
+}
+
+.bms-ab-cell-nowrap,
+.bms-staff-nowrap,
+.lw-fv-actions-td {
+  white-space: nowrap;
+}
+
+.lw-crm-cred-body,
+.lw-tm-reset-body,
+.lw-tp-pwd-form {
+  padding: 22px 24px;
+}
+
+.bms-th-center,
+.bms-td-center,
+.lw-tm-td--center {
+  text-align: center;
+}
+
+.lw-crm-search-box,
+.lw-tm-search-box {
+  position: relative;
+  flex: 1;
+}
+
+.bms-ab-card-head-wrap,
+.lw-tp-page-head--wrap {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.mo-modal-close--white,
+.mo-footer-logo-title {
+  color: var(--color-white);
+}
+
+.crm-kanban-wrap,
+.lw-crm-timeline-wrap,
+.lw-crm-act-note-wrap {
+  margin-top: 10px;
+}
+
+.mo-drawer-brand-title,
+.profile-modal-title,
+.ticket-csat-stars {
+  font-size: 18px;
+}
+
+.bms-kpi-foot--sm,
+.lw-page-chevron,
+.lw-tp-tk-status-badge {
+  font-size: 12px;
+}
+
+.mo-drawer-subicon--yellow,
+.bld-tab-icon--yellow,
+.lw-tp-stat-sub--amber {
+  color: #eab308;
+}
+
+.bms-admin-wrapper,
+.profile-tab-pane--active,
+.portal-detail-main {
+  display: block;
+}
+
+.mo-modal-body--24,
+.bms-ab-empty-td--sm,
+.lw-cm-cred-body {
+  padding: 24px;
+}
+
+.bld-span-2,
+.lw-tm-detail-span2 {
+  grid-column: span 2;
+}
+
+.bms-page-header,
+.bms-ab-header {
+  align-items: center;
+}
+
+.bms-dash-perf-item--last,
+.lw-crm-detail-badge {
+  margin-bottom: 4px;
+}
+
+.bld-card--media,
+.lw-tm-td {
+  padding: 14px 16px;
+}
+
+.lw-tm-th,
+.lw-tp-td-sm {
+  padding: 12px 16px;
+}
+
+.bms-card-header-padded,
+.mo-modal-head--compact {
+  padding: 14px 18px;
+}
+
+.lw-cm-sm-btn,
+.lw-tm-reset-btn-cancel {
+  padding: 8px 16px;
+}
+
+.lw-cm-unit-close-btn,
+.lw-fv-modal-btn-close {
+  padding: 6px 16px;
+}
+
+.mo-drawer-subicon,
+.lw-select-empty-icon {
+  margin-right: 6px;
+}
+
+.lw-cm-sm-btn--save,
+.lw-tm-modal-btn {
+  padding: 8px 18px;
+}
+
+.lw-cm-scan-badge,
+.lw-crm-related-badge {
+  font-size: 10.5px;
+}
+
+.mo-modal-box--520,
+.mo-modal-dialog--520 {
+  max-width: 520px;
+}
+
+.mo-modal-box--500,
+.lw-crm-modal-box--sm {
+  max-width: 500px;
+}
+
+.ticket-proof-wrap,
+.bms-ab-card-mt16 {
+  margin-top: 16px;
+}
+
+.lw-cm-modal-box--md,
+.lw-crm-modal-box--create {
+  max-width: 580px;
+}
+
+.bms-dash-pm-section,
+.bms-card-mt20 {
+  margin-top: 20px;
+}
+
+.bms-filter-select--170,
+.bms-ab-select--status {
+  min-width: 170px;
+}
+
+.mo-modal-dialog--620,
+.lw-crm-modal-box--md {
+  max-width: 620px;
+}
+
+.lw-cm-overview-row,
+.lw-crm-title {
+  margin-top: 4px;
+}
+
+.bms-staff-subtab-icon--indigo,
+.lw-bsf-icon--indigo {
+  color: #6366f1;
+}
+
+.mo-modal-overlay--padded,
+.mo-modal-body--20 {
+  padding: 20px;
+}
+
+.mo-select-full,
+.mo-input-full {
+  width: 100%;
+}
+
+.mba-table,
+.bms-ab-modal-table {
+  margin: 0;
+}
+
+.sample-role-meta--grow,
+.lw-cm-scan-upload-file {
+  flex: 1;
+}
+

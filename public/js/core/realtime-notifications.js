@@ -207,8 +207,13 @@
             nav_id: (role === 'SALES' || role === 'SALE') ? 'nav-sales-buildings' : 'nav-item-buildings'
           });
 
-          // Tự động cập nhật bảng danh sách tòa nhà nếu đang mở
-          if (typeof loadAdminBuildingsList === 'function') {
+          // Tự động cập nhật bảng danh sách tòa nhà & số liệu menu nếu đang mở
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') {
+            moNotify.refreshSidebar();
+          }
+          if (typeof window.refreshCurrentBmsView === 'function') {
+            window.refreshCurrentBmsView('building');
+          } else if (typeof loadAdminBuildingsList === 'function') {
             loadAdminBuildingsList();
           }
           if (typeof reloadBuildingAssignments === 'function') {
@@ -241,7 +246,12 @@
             nav_id: (role === 'SALES' || role === 'SALE') ? 'nav-sales-buildings' : 'nav-item-buildings'
           });
 
-          if (typeof loadAdminBuildingsList === 'function') {
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') {
+            moNotify.refreshSidebar();
+          }
+          if (typeof window.refreshCurrentBmsView === 'function') {
+            window.refreshCurrentBmsView('building');
+          } else if (typeof loadAdminBuildingsList === 'function') {
             loadAdminBuildingsList();
           }
           if (typeof reloadBuildingAssignments === 'function') {
@@ -297,8 +307,13 @@
             nav_id: 'nav-item-contracts'
           });
 
-          // Tự động tải lại bảng hợp đồng nếu đang mở tab hợp đồng
-          if (typeof loadContractsList === 'function') {
+          // Tự động tải lại bảng hợp đồng & số liệu menu nếu đang mở
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') {
+            moNotify.refreshSidebar();
+          }
+          if (typeof window.refreshCurrentBmsView === 'function') {
+            window.refreshCurrentBmsView('contract');
+          } else if (typeof loadContractsList === 'function') {
             loadContractsList();
           }
         };
@@ -342,9 +357,14 @@
               nav_id: 'nav-item-leads'
             });
 
-            // Tự động tải lại bảng Leads nếu đang mở tab CRM
-            if (typeof loadCrmLeadsList === 'function') {
-              loadCrmLeadsList();
+            // Tự động tải lại bảng Leads & số liệu menu nếu đang mở tab CRM
+            if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') {
+              moNotify.refreshSidebar();
+            }
+            if (typeof window.refreshCurrentBmsView === 'function') {
+              window.refreshCurrentBmsView('lead');
+            } else if (typeof loadCrmLeads === 'function') {
+              loadCrmLeads();
             }
           };
 
@@ -382,9 +402,14 @@
             nav_id: 'nav-item-crm'
           });
 
-          // Tự động reload danh sách lead CRM để hiển thị lead mới trong tab chờ duyệt
-          if (typeof loadCrmLeadsList === 'function') {
-            loadCrmLeadsList();
+          // Tự động reload danh sách lead CRM & số liệu menu để hiển thị lead mới trong tab chờ duyệt
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') {
+            moNotify.refreshSidebar();
+          }
+          if (typeof window.refreshCurrentBmsView === 'function') {
+            window.refreshCurrentBmsView('lead');
+          } else if (typeof loadCrmLeads === 'function') {
+            loadCrmLeads();
           }
         });
 

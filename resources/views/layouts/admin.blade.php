@@ -23,12 +23,12 @@
   <link rel="stylesheet" href="{{ asset('css/bms-roles.css') }}">
   @livewireStyles
   @stack('styles')
-  @vite('resources/js/app.js')
+  @vite(['resources/css/views-shared.css', 'resources/js/app.js'])
 
   <!-- Auth Guard Client-Side Sync -->
   <script src="{{ asset('js/guards/admin-guard.js') }}"></script>
 </head>
-<body style="margin: 0 !important; padding: 0 !important; background: #0f172a; color: #1e293b;">
+<body class="layout-body-reset layout-body-admin">
   @yield('content')
 
   <!-- Modals Quản trị BMS -->

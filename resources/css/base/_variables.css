@@ -1,0 +1,79 @@
+:root {
+    --color-primary: #2563eb;
+    --color-primary-dark: #1d4ed8;
+    --color-primary-navy: #0f3361;
+    --color-primary-soft: #eff6ff;
+    --color-primary-badge-bg: #dbeafe;
+    --color-primary-badge-text: #1e40af;
+    --color-blue-900: #1e3a8a;
+    --color-blue-500: #3b82f6;
+    --color-blue-300: #93c5fd;
+    --color-blue-200: #bfdbfe;
+
+    --color-orange: #ea580c;
+    --color-orange-light: #f97316;
+    --color-orange-700: #c2410c;
+    --color-orange-100: #ffedd5;
+    --color-amber: #f59e0b;
+    --color-amber-800: #92400e;
+    --color-amber-700: #b45309;
+    --color-amber-600: #d97706;
+    --color-amber-200: #fde68a;
+    --color-amber-100: #fef3c7;
+    --color-amber-50: #fffbeb;
+    --color-amber-text: #fbbf24;
+
+    --color-emerald: #10b981;
+    --color-emerald-dark: #059669;
+    --color-emerald-text: #047857;
+    --color-emerald-800: #065f46;
+    --color-emerald-200: #a7f3d0;
+    --color-emerald-100: #d1fae5;
+    --color-emerald-soft: #ecfdf5;
+
+    --color-green-800: #166534;
+    --color-green-700: #15803d;
+    --color-green-600: #16a34a;
+    --color-green-200: #bbf7d0;
+    --color-green-100: #dcfce7;
+    --color-green-50: #f0fdf4;
+
+    --color-danger: #dc2626;
+    --color-danger-light: #f87171;
+    --color-red-700: #b91c1c;
+    --color-red-500: #ef4444;
+    --color-red-300: #fca5a5;
+    --color-red-200: #fecaca;
+    --color-red-50: #fef2f2;
+
+    --color-sky: #38bdf8;
+    --color-sky-dark: #0284c7;
+    --color-sky-200: #bae6fd;
+    --color-violet: #8b5cf6;
+    --color-violet-700: #6d28d9;
+    --color-violet-100: #ede9fe;
+    --color-purple-700: #7e22ce;
+    --color-indigo: #6366f1;
+
+    --color-slate-900: #0f172a;
+    --color-slate-800: #1e293b;
+    --color-slate-700: #334155;
+    --color-slate-600: #475569;
+    --color-slate-500: #64748b;
+    --color-slate-400: #94a3b8;
+    --color-slate-300: #cbd5e1;
+    --color-slate-200: #e2e8f0;
+    --color-slate-100: #f1f5f9;
+    --color-slate-50: #f8fafc;
+    --color-white: #ffffff;
+
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-full: 999px;
+
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+    --shadow-dropdown: 0 12px 30px rgba(15, 23, 42, 0.14);
+    --shadow-notif: 0 14px 34px rgba(15, 23, 42, 0.15);
+    --shadow-modal: 0 20px 25px -5px rgba(15, 23, 42, 0.2);
+}

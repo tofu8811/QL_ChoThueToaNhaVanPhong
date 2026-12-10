@@ -84,7 +84,7 @@
             </td>
             <td>${bldHtml}</td>
             <td style="white-space:nowrap;">
-              <span style="font-weight:700; color:#0f172a;">${s.active_leads_count || 1}</span> / <span style="color:#64748b;">${s.max_concurrent_leads || 20} leads</span>
+              <span style="font-weight:700; color:#0f172a;">${s.active_leads_count ?? 0}</span> / <span style="color:#64748b;">${s.max_concurrent_leads ?? 10} leads</span>
             </td>
             <td style="white-space:nowrap;"><span style="color:#ea580c; font-weight:700;">${s.commission_rate ? s.commission_rate + '%' : '---'}</span></td>
             <td style="white-space:nowrap;"><span class="badge-filament ${statusClass}">${statusText}</span></td>
@@ -1929,7 +1929,7 @@
 
     // Điền mật khẩu mặc định chuẩn bảo mật vào ô input
     function generateRandomPasswordForInput(inputId, prefix = 'Bms@') {
-      const generated = '{{ \App\Helpers\PasswordHelper::DEFAULT_PASSWORD }}';
+      const generated = window.DEFAULT_PASSWORD;
 
       const input = document.getElementById(inputId);
       if (input) {

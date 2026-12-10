@@ -7,10 +7,54 @@
    1. BAN QUẢN LÝ TÒA NHÀ (BUILDING MANAGEMENT - BQL)
    ========================================================================== */
 
-function handleSaveHandover(e) {
+async function handleSaveHandover(e) {
   if (e) e.preventDefault();
-  moNotify.fromAlert('Đã cập nhật Biên bản bàn giao mặt bằng và hiện trạng kỹ thuật thành công!\nMặt bằng chính thức chuyển sang trạng thái "Đang thuê" theo hợp đồng.');
-  closeModal('modal-contract-handover');
+  const contractId = document.getElementById('handover-contract-id')?.value;
+  if (!contractId) {
+    moToast('Không xác định được hợp đồng cần bàn giao.', 'warning');
+    return;
+  }
+
+  const handoverDate = document.getElementById('handover-actual-date')?.value;
+  const handoverCondition = document.getElementById('handover-standard')?.value || 'BASIC';
+  const handoverNotes = document.getElementById('handover-notes')?.value?.trim() || '';
+  const fileInput = document.getElementById('handover-file-input');
+
+  const formData = new FormData();
+  formData.append('handover_date', handoverDate || '');
+  formData.append('handover_condition', handoverCondition);
+  formData.append('handover_notes', handoverNotes);
+  if (fileInput && fileInput.files && fileInput.files[0]) {
+    formData.append('file', fileInput.files[0]);
+  }
+
+  const headers = typeof getAuthHeaders === 'function' ? { ...getAuthHeaders() } : {};
+  delete headers['Content-Type'];
+
+  try {
+    const res = await fetch(`/api/v1/admin/contracts/${contractId}/handover`, {
+      method: 'POST',
+      headers,
+      body: formData,
+    });
+    const json = await res.json();
+    if (res.ok) {
+      if (typeof moToast === 'function') {
+        moToast('Đã lưu Biên bản bàn giao mặt bằng thành công!', 'success');
+      }
+      closeModal('modal-contract-handover');
+      if (typeof loadContractsList === 'function') loadContractsList();
+      if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
+    } else {
+      if (typeof moToast === 'function') {
+        moToast('Lỗi lưu bàn giao: ' + (json.message || 'Không thể lưu biên bản'), 'error');
+      }
+    }
+  } catch (err) {
+    if (typeof moToast === 'function') {
+      moToast('Lỗi kết nối khi lưu biên bản bàn giao: ' + (err.message || 'Lỗi mạng'), 'error');
+    }
+  }
 }
 
 // Nhập chỉ số điện, nước, gửi xe
@@ -128,6 +172,7 @@ async function handleCalculateUtilities(e) {
     await new Promise(r => setTimeout(r, 600));
     moToast(`Đã chốt chỉ số và xuất Thông Báo Phí kỳ ${month} cho doanh nghiệp [${tenant}] thành công!`, 'success');
     closeModal('modal-record-utilities');
+    if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
   } catch (err) {
     moToast('Có lỗi phát sinh khi xuất thông báo phí: ' + (err.message || 'Lỗi không xác định'), 'error');
   } finally {
@@ -144,12 +189,12 @@ function openReconcileUncModal(code, comp, amount, fileName, status) {
   const compEl = document.getElementById('rec-company');
   const amountEl = document.getElementById('rec-amount');
   const fileEl = document.getElementById('rec-file-name');
-  
+
   if (codeEl) codeEl.value = code;
   if (compEl) compEl.value = comp;
   if (amountEl) amountEl.value = amount;
   if (fileEl) fileEl.innerText = fileName || 'UNC_ChungTu_2026.png';
-  
+
   if (status === 'PENDING') {
     const r = document.getElementById('rad-status-pending');
     if (r) r.checked = true;
@@ -160,7 +205,7 @@ function openReconcileUncModal(code, comp, amount, fileName, status) {
     const r = document.getElementById('rad-status-paid');
     if (r) r.checked = true;
   }
-  
+
   openModal('modal-reconcile-unc');
 }
 
@@ -169,7 +214,7 @@ function handleSaveReconcileStatus(e) {
   const code = document.getElementById('rec-code')?.value || 'DN-001';
   const selectedRadio = document.querySelector('input[name="reconcile_status"]:checked');
   const statusVal = selectedRadio ? selectedRadio.value : 'PAID';
-  
+
   const badge = document.getElementById(`badge-dn-status-${code}`);
   if (badge) {
     if (statusVal === 'PENDING') {
@@ -185,7 +230,7 @@ function handleSaveReconcileStatus(e) {
       badge.innerText = 'Hoàn tất';
     }
   }
-  
+
   moNotify.fromAlert(`Đã lưu xác nhận đối soát UNC cho phiếu [${code}] thành công!\nTrạng thái thanh toán mới đã được cập nhật đồng bộ sang Cổng Khách Thuê.`);
   closeModal('modal-reconcile-unc');
 }
@@ -410,7 +455,7 @@ function handleSaveNewEmployee(e) {
   const cccd = document.getElementById('new-emp-cccd')?.value || '---';
   const role = document.getElementById('new-emp-role')?.value || 'Nhân viên';
   const vehicle = document.getElementById('new-emp-vehicle')?.value || 'Chưa đăng ký';
-  
+
   const tbody = document.getElementById('tbody-tenant-employees');
   if (tbody) {
     const tr = document.createElement('tr');
@@ -433,7 +478,7 @@ function handleSaveNewEmployee(e) {
       empCount.innerText = cur + 1;
     }
   }
-  
+
   moNotify.fromAlert(`Đã thêm nhân viên [${name}] vào danh sách làm việc tại tòa nhà và đăng ký thẻ ra vào thành công!`);
   closeModal('modal-add-tenant-employee');
 }
@@ -476,7 +521,7 @@ function updateTenantBuildingDropdowns() {
     selects.forEach(selectId => {
       const el = document.getElementById(selectId);
       if (el) {
-        el.innerHTML = window.TENANT_RENTED_BUILDINGS.map((b, i) => 
+        el.innerHTML = window.TENANT_RENTED_BUILDINGS.map((b, i) =>
           `<option value="${b.id}" ${i === 0 ? 'selected' : ''}>${b.name} (${b.ward || b.province || 'TP.HCM'})</option>`
         ).join('');
       }
@@ -670,7 +715,7 @@ async function handleSubmitAfterHours(e) {
     } else {
       moNotify.fromAlert('Không thể nộp đơn: ' + (json.message || 'Dữ liệu không hợp lệ.'));
     }
-  } catch(err) {
+  } catch (err) {
     console.error('Error submitting overtime ticket:', err);
     moNotify.fromAlert('Lỗi kết nối máy chủ khi gửi đơn đăng ký thi công.');
   } finally {
@@ -726,8 +771,3 @@ function handleSubmitCsat(e) {
   moNotify.fromAlert(`Cảm ơn quý doanh nghiệp đã đánh giá ${val} sao cho chất lượng dịch vụ của Ban Quản Lý!`);
   closeModal('modal-tenant-csat');
 }
-
-/* ==========================================================================
-   3. NHÂN VIÊN MÔI GIỚI / KINH DOANH (SALES)
-   ========================================================================== */
-

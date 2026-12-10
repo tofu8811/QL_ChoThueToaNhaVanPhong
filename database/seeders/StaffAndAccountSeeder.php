@@ -123,7 +123,18 @@ class StaffAndAccountSeeder extends Seeder
         ];
 
         foreach ($sales as $sale) {
-            DB::table('sales')->updateOrInsert(['email' => $sale['email']], $sale);
+            $existing = DB::table('sales')
+                ->where('email', $sale['email'])
+                ->orWhere('employee_code', $sale['employee_code'])
+                ->first();
+
+            if (!$existing) {
+                DB::table('sales')->insert($sale);
+            } elseif ($existing->email === $sale['email']) {
+                $updateData = $sale;
+                unset($updateData['id'], $updateData['created_at']);
+                DB::table('sales')->where('id', $existing->id)->update($updateData);
+            }
         }
 
         // 3. Ban Quản Lý Tòa Nhà & Kỹ Thuật (Property Managers - PM)
@@ -170,7 +181,18 @@ class StaffAndAccountSeeder extends Seeder
         ];
 
         foreach ($managers as $pm) {
-            DB::table('property_managers')->updateOrInsert(['email' => $pm['email']], $pm);
+            $existing = DB::table('property_managers')
+                ->where('email', $pm['email'])
+                ->orWhere('employee_code', $pm['employee_code'])
+                ->first();
+
+            if (!$existing) {
+                DB::table('property_managers')->insert($pm);
+            } elseif ($existing->email === $pm['email']) {
+                $updateData = $pm;
+                unset($updateData['id'], $updateData['created_at']);
+                DB::table('property_managers')->where('id', $existing->id)->update($updateData);
+            }
         }
 
         // 4. Kế toán công nợ tòa nhà (Accountants)
@@ -202,7 +224,18 @@ class StaffAndAccountSeeder extends Seeder
         ];
 
         foreach ($accountants as $acc) {
-            DB::table('accountants')->updateOrInsert(['email' => $acc['email']], $acc);
+            $existing = DB::table('accountants')
+                ->where('email', $acc['email'])
+                ->orWhere('employee_code', $acc['employee_code'])
+                ->first();
+
+            if (!$existing) {
+                DB::table('accountants')->insert($acc);
+            } elseif ($existing->email === $acc['email']) {
+                $updateData = $acc;
+                unset($updateData['id'], $updateData['created_at']);
+                DB::table('accountants')->where('id', $existing->id)->update($updateData);
+            }
         }
     }
 }

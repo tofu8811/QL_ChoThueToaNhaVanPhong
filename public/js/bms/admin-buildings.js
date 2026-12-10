@@ -71,7 +71,7 @@
       const countEl = document.getElementById('admin-buildings-total-count');
       if (countEl) countEl.innerText = totalCount;
 
-      const navBadge = document.getElementById('nav-badge-buildings');
+      const navBadge = document.getElementById('sidebar-badge-buildings') || document.getElementById('nav-badge-buildings');
       if (navBadge) navBadge.innerText = totalCount;
 
       const effectiveRole = window.currentUiRole || String(localStorage.getItem('auth_role') || 'admin').toLowerCase();
@@ -157,7 +157,7 @@
                 <i class="fa-solid fa-layer-group"></i> Sàn (${b.units_count ?? (b.available_units_count ?? 'QL')})
               </button>
               <button class="btn-mo-outline" style="padding:4px 8px;font-size:12px;color:#0284c7;border-color:#bae6fd;margin-left:4px;" onclick="openBuildingMediaModal('${b.id}', '${escapeHtml(b.name)}')" title="Album ảnh tòa nhà">
-                <i class="fa-solid fa-images"></i> Ảnh
+                <i class="fa-solid fa-images"></i> Ảnh (${b.images_count ?? 0})
               </button>
               ${isAdmin ? `
               <button class="btn-mo-outline" style="padding:4px 8px;font-size:12px;color:#2563eb;border-color:#93c5fd;background:#eff6ff;margin-left:4px;font-weight:600;" onclick="openBuildingAssignmentsFromBuilding('${b.id}', '${escapeHtml(b.name)}', '${escapeHtml(b.building_code || b.code || '')}')" title="Phân công nhân sự phụ trách tòa nhà (Sales, BQL, Kế toán)">
@@ -1003,7 +1003,7 @@
         label: 'Đơn giá điện',
         validate: (val) => {
           if (val === '' || val === null || val === undefined) {
-            return { valid: false, message: 'Vui lòng nhập Đơn giá điện (nhập 0 nếu tính theo giá nhà nước).' };
+            return { valid: false, message: 'Vui lòng nhập Đơn giá điện.' };
           }
           return moValidateMinMax(val, 0, null, 'Đơn giá điện');
         }
@@ -1014,7 +1014,7 @@
         label: 'Đơn giá nước',
         validate: (val) => {
           if (val === '' || val === null || val === undefined) {
-            return { valid: false, message: 'Vui lòng nhập Đơn giá nước (nhập 0 nếu miễn phí).' };
+            return { valid: false, message: 'Vui lòng nhập Đơn giá nước.' };
           }
           return moValidateMinMax(val, 0, null, 'Đơn giá nước');
         }
@@ -1290,6 +1290,7 @@
           moToast('Tạo tòa nhà văn phòng mới và tải lên hình ảnh thành công!', 'success', 'Thành công');
           closeCreateBuildingModal();
           loadAdminBuildingsList();
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
         } else {
           if (typeof moHideLoading === 'function') moHideLoading();
           // Ánh xạ lỗi 422 từ Laravel Server: hiển thị dòng đỏ dưới input, không popup toast
@@ -1624,7 +1625,8 @@
           if (typeof moHideLoading === 'function') moHideLoading();
           moToast('Cập nhật thông tin tòa nhà thành công!', 'success', 'Thành công');
           closeEditBuildingModal();
-          loadAdminBuildingsList();
+          loadAdminBuildingsList(currentAdminBuildingPage);
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
         } else {
           if (typeof moHideLoading === 'function') moHideLoading();
           // Xử lý lỗi trả về từ Laravel Backend (422): hiển thị dòng đỏ dưới input, không popup toast
@@ -1678,7 +1680,8 @@
           return json.message || `Đã xóa tòa nhà [${bldName}] thành công.`;
         },
         onSuccess: () => {
-          loadAdminBuildingsList();
+          loadAdminBuildingsList(currentAdminBuildingPage);
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
         }
       });
     }
@@ -1905,6 +1908,7 @@
         const json = await res.json();
         if (res.ok) {
           loadBuildingMedia(buildingId);
+          loadAdminBuildingsList(currentAdminBuildingPage);
         } else {
           moToast('Lỗi đặt ảnh chính: ' + (json.message || ''), 'error', 'Thao tác thất bại');
         }
@@ -2282,6 +2286,7 @@
           document.getElementById('form-create-unit')?.reset();
           loadBuildingUnits(currentActiveUnitBuildingId, 1);
           loadAdminBuildingsList(currentAdminBuildingPage);
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
 
           // Cập nhật lại tầng mặc định và tự sinh mã mới cho lần thêm tiếp theo
           const floorInp = document.getElementById('new-unit-floor');
@@ -2316,6 +2321,8 @@
         if (res.ok) {
           moToast('Cập nhật trạng thái mặt bằng thành công!', 'success', 'Thành công');
           if (currentActiveUnitBuildingId) loadBuildingUnits(currentActiveUnitBuildingId, currentUnitPage);
+          loadAdminBuildingsList(currentAdminBuildingPage);
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
         } else {
           moToast('Lỗi cập nhật trạng thái: ' + (json.message || ''), 'error', 'Cập nhật thất bại');
         }
@@ -2351,6 +2358,7 @@
             loadBuildingUnits(currentActiveUnitBuildingId, currentUnitPage);
           }
           loadAdminBuildingsList(currentAdminBuildingPage);
+          if (typeof moNotify !== 'undefined' && typeof moNotify.refreshSidebar === 'function') moNotify.refreshSidebar();
         }
       });
     }
@@ -2497,7 +2505,7 @@
           moToast(`Đã tải lên và lưu thành công ${files.length} ảnh sơ đồ mặt bằng!`, 'success', 'Thành công');
           await loadUnitMedia(currentActiveUnitId);
           if (currentActiveUnitBuildingId) {
-            loadBuildingUnits(currentActiveUnitBuildingId);
+            loadBuildingUnits(currentActiveUnitBuildingId, currentUnitPage);
           }
         } else {
           moToast('Lỗi tải ảnh: ' + (json.message || ''), 'error', 'Tải ảnh thất bại');
@@ -2529,7 +2537,7 @@
         if (res.ok) {
           moToast('Xóa ảnh mặt bằng thành công.', 'success', 'Thành công');
           loadUnitMedia(unitId);
-          if (currentActiveUnitBuildingId) loadBuildingUnits(currentActiveUnitBuildingId);
+          if (currentActiveUnitBuildingId) loadBuildingUnits(currentActiveUnitBuildingId, currentUnitPage);
         } else {
           moToast('Lỗi xóa ảnh: ' + (json.message || ''), 'error', 'Xóa ảnh thất bại');
         }

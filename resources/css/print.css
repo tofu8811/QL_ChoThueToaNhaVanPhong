@@ -1,0 +1,61 @@
+/* ==========================================================================
+   Contract Print Template Styles (A4)
+   ========================================================================== */
+.contract-status-tag {
+    font-size: 10pt;
+    font-weight: normal;
+    margin-left: 8px;
+}
+
+.contract-status-tag--booking {
+    color: #b45309;
+}
+
+.contract-status-tag--draft {
+    color: #0284c7;
+}
+
+.clause-p-no-indent--spaced {
+    margin-bottom: 14px;
+}
+
+.contract-col-stt {
+    width: 8%;
+}
+
+.contract-col-code {
+    width: 20%;
+}
+
+.contract-col-floor {
+    width: 14%;
+}
+
+.contract-col-area {
+    width: 18%;
+}
+
+.contract-col-price {
+    width: 20%;
+}
+
+.contract-col-service {
+    width: 20%;
+}
+
+.contract-table-total-row {
+    background: #f8fafc;
+}
+
+.contract-table-total-note {
+    font-size: 11pt;
+    color: #334155;
+}
+
+.contract-booking-callout {
+    background: #fffbeb;
+    border: 1px solid #fef3c7;
+    padding: 10px 14px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+}

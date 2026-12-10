@@ -1,0 +1,99 @@
+﻿/* ==========================================================================
+   Shared Form Grids, Labels, Inputs & Error Slots
+   ========================================================================== */
+
+.mo-form-group {
+    margin-bottom: 12px;
+}
+
+.mo-form-group--sm {
+    margin-bottom: 10px;
+}
+
+.mo-form-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-slate-700);
+    display: block;
+    margin-bottom: 4px;
+}
+
+.mo-form-label--plain {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-slate-700);
+}
+
+.mo-form-label--md {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--color-slate-700);
+    margin-bottom: 6px;
+}
+
+.mo-form-label--pwd {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--color-slate-700);
+    margin-bottom: 5px;
+}
+
+.mo-input-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-slate-400);
+    font-size: 14px;
+    pointer-events: none;
+}
+
+.mo-input-icon-field {
+    width: 100%;
+    padding: 10px 42px 10px 38px;
+    border: 1px solid var(--color-slate-300);
+    border-radius: var(--radius-md);
+    font-size: 13.5px;
+    box-sizing: border-box;
+    transition: all 0.2s;
+}
+
+.mo-toggle-pwd-btn {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--color-slate-400);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 4px;
+}
+
+.mo-field-error {
+    color: var(--color-red-500);
+    font-size: 11.5px;
+    margin-top: 4px;
+    gap: 4px;
+    align-items: center;
+}
+
+.mo-field-error--pwd {
+    min-height: 18px;
+    font-size: 11.5px;
+    line-height: 18px;
+    color: var(--color-red-500);
+    margin-top: 3px;
+}
+
+.mo-select-control {
+    width: 100%;
+    height: 42px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-slate-300);
+    padding: 0 12px;
+    font-size: 13.5px;
+}

@@ -516,8 +516,10 @@ class RealWorldBusinessLogicAndEdgeCasesTest extends TestCase
         ], null, $this->superAdmin);
         $this->assertEquals(ContractStatus::DRAFT, $sequentialContract->status);
 
-        // 5. Thanh lý vượt tiền cọc (refund + penalty > deposit) bị chặn 422
-        $badTermResp = $this->withHeader('Authorization', "Bearer {$adminToken}")
+        // 5. Thanh lý vượt tiền cọc (refund + penalty > deposit) bị chặn 422 (chỉ PM phụ trách tòa nhà mới có quyền thanh lý)
+        \Illuminate\Support\Facades\Auth::forgetGuards();
+        $pmATermToken = $this->pmBuildingA->createToken('pma-term-token', ['pm'])->plainTextToken;
+        $badTermResp = $this->withHeader('Authorization', "Bearer {$pmATermToken}")
             ->postJson("/api/v1/admin/contracts/{$activeContract->id}/terminate", [
                 'termination_note' => 'Thanh lý test vượt cọc',
                 'refund_deposit_amount' => 250000000,
@@ -526,7 +528,7 @@ class RealWorldBusinessLogicAndEdgeCasesTest extends TestCase
         $badTermResp->assertStatus(422);
 
         // 6. Thanh lý hợp lệ -> Giải phóng Sàn A.101 về AVAILABLE và cho phép thuê lại khoảng 2026-06-01 -> 2026-12-01
-        $goodTermResp = $this->withHeader('Authorization', "Bearer {$adminToken}")
+        $goodTermResp = $this->withHeader('Authorization', "Bearer {$pmATermToken}")
             ->postJson("/api/v1/admin/contracts/{$activeContract->id}/terminate", [
                 'termination_note' => 'Khách trả mặt bằng đúng hạn thỏa thuận',
                 'refund_deposit_amount' => 280000000,

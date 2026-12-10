@@ -8,7 +8,7 @@
         <div class="container">
           <div class="mo-breadcrumbs">
             <a href="{{ route('home') }}">Trang chủ</a>
-            <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
+            <i class="fa-solid fa-chevron-right mo-breadcrumb-sep"></i>
             <span>Cho thuê văn phòng toàn quốc</span>
           </div>
           <h1 class="mo-hero-title">Cho Thuê Văn Phòng Toàn Quốc</h1>

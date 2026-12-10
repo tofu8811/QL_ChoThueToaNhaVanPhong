@@ -24,7 +24,7 @@ Route::post('logout', [AuthWebController::class, 'logout'])->name('web.logout');
 // ==========================================================================
 // 2. PHÂN HỆ QUẢN TRỊ HỆ THỐNG (/admin - Chỉ dành cho Admin)
 // ==========================================================================
-// Các route hợp đồng & ticket không thuộc thẩm quyền giao diện Admin (đã ẩn khỏi Admin)
+// Các route hợp đồng & ticket không thuộc thẩm quyền giao diện Admin 
 Route::get('admin/contracts', [AdminWebController::class, 'contracts'])
     ->middleware(['role.web:pm,property_manager,sales,sale,accountant'])
     ->name('admin.contracts');

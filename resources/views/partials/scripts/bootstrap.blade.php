@@ -1,6 +1,7 @@
 <script>
   window.SERVER_BUILDINGS = @json($serverBuildings ?? []);
   window.SERVER_STAFF = @json($serverStaff ?? []);
+  window.DEFAULT_PASSWORD = @json(\App\Helpers\PasswordHelper::DEFAULT_PASSWORD);
   window.LEASING_CONFIG = {
     vatRate: {{ (float) config('leasing.vat_rate', 0.10) }},
     vatPercent: {{ (float) (config('leasing.vat_rate', 0.10) * 100) }},

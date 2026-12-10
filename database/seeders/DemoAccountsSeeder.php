@@ -147,6 +147,18 @@ class DemoAccountsSeeder extends Seeder
 
         // Gán 1 hợp đồng đang thuê cho Tenant Demo để kiểm tra workspace thực tế
         $contractId = '0192e220-9999-7000-8000-000000000006';
+        $demoUnit = DB::table('units')
+            ->where('building_id', $bldId)
+            ->where('unit_code', 'NEX-1202')
+            ->first();
+
+        $leasedArea = $demoUnit ? (float) $demoUnit->area_sqm : 300.00;
+        $rentPricePerSqm = $demoUnit ? (float) $demoUnit->base_rental_price : 1500000.00;
+        $serviceFeePerSqm = 200000.00;
+        $monthlyRent = $leasedArea * $rentPricePerSqm;
+        $monthlyServiceFee = $leasedArea * $serviceFeePerSqm;
+        $depositAmount = ($monthlyRent + $monthlyServiceFee) * 3;
+
         DB::table('contracts')->updateOrInsert(
             ['contract_number' => 'HD-2026/DEMO-NEXUS'],
             [
@@ -155,20 +167,46 @@ class DemoAccountsSeeder extends Seeder
                 'tenant_id' => $tenantId,
                 'building_id' => $bldId,
                 'status' => 'ACTIVE',
+                'signed_date' => '2025-12-20',
                 'start_date' => '2026-01-01',
                 'end_date' => '2028-12-31',
-                'total_leased_area_sqm' => 250.00,
-                'deposit_amount' => 525000000,
+                'total_leased_area_sqm' => $leasedArea,
+                'deposit_amount' => $depositAmount,
                 'payment_cycle_months' => 3,
                 'annual_price_escalation_percent' => 5.0,
                 'created_by_sales_id' => $salesId,
+                'approved_by_pm_id' => $pmId,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]
         );
 
-        // Gán 1 phiếu báo cước cho Tenant Demo
+        if ($demoUnit) {
+            DB::table('contract_units')->updateOrInsert(
+                [
+                    'contract_id' => $contractId,
+                    'unit_id' => $demoUnit->id,
+                ],
+                [
+                    'building_id' => $bldId,
+                    'leased_area_sqm' => $leasedArea,
+                    'agreed_rental_price_per_sqm' => $rentPricePerSqm,
+                    'agreed_service_fee_per_sqm' => $serviceFeePerSqm,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]
+            );
+
+            DB::table('units')
+                ->where('id', $demoUnit->id)
+                ->update(['status' => 'LEASED', 'updated_at' => now()]);
+        }
+
+        // Gán 1 phiếu báo cước cho Tenant Demo (khớp với hợp đồng HD-2026/DEMO-NEXUS)
         $debitNoteId = '0192e220-9999-7000-8000-000000000007';
+        $subTotal = $monthlyRent + $monthlyServiceFee;
+        $totalAmount = $subTotal * 1.10;
+
         DB::table('debitnotes')->updateOrInsert(
             ['debit_note_code' => 'DN-202611-DEMO'],
             [
@@ -182,16 +220,57 @@ class DemoAccountsSeeder extends Seeder
                 'note_type' => 'REGULAR',
                 'issue_date' => '2026-11-01',
                 'due_date' => '2026-11-15',
-                'sub_total_amount' => 210000000,
+                'sub_total_amount' => $subTotal,
                 'vat_percent' => 10,
-                'total_amount' => 231000000,
+                'total_amount' => $totalAmount,
                 'paid_amount' => 0,
+                'is_immutable' => true,
                 'status' => 'ISSUED',
                 'created_by_accountant_id' => $accId,
+                'issued_by_accountant_id' => $accId,
+                'issued_at' => '2026-11-01 09:00:00',
                 'created_at' => now(),
                 'updated_at' => now(),
             ]
         );
+
+        $demoDnItems = [
+            [
+                'cat' => 'RENT',
+                'desc' => 'Tiền thuê mặt bằng văn phòng Tháng 11/2026 (NEX-1202)',
+                'qty' => $leasedArea,
+                'unit' => 'm2',
+                'price' => $rentPricePerSqm,
+                'amount' => $monthlyRent,
+            ],
+            [
+                'cat' => 'SERVICE_FEE',
+                'desc' => 'Phí dịch vụ quản lý tòa nhà Tháng 11/2026 (NEX-1202)',
+                'qty' => $leasedArea,
+                'unit' => 'm2',
+                'price' => $serviceFeePerSqm,
+                'amount' => $monthlyServiceFee,
+            ],
+        ];
+
+        foreach ($demoDnItems as $item) {
+            DB::table('debitnote_detail')->updateOrInsert(
+                [
+                    'debit_note_id' => $debitNoteId,
+                    'item_category' => $item['cat'],
+                ],
+                [
+                    'unit_id' => $demoUnit?->id,
+                    'description' => $item['desc'],
+                    'quantity' => $item['qty'],
+                    'unit_name' => $item['unit'],
+                    'unit_price' => $item['price'],
+                    'line_amount' => $item['amount'],
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]
+            );
+        }
 
         // Gán 1 phiếu sự cố bảo trì do Tenant Demo tạo
         $ticketId = '0192e220-9999-7000-8000-000000000008';
@@ -202,6 +281,8 @@ class DemoAccountsSeeder extends Seeder
                 'ticket_code' => 'TK-202611-DEMO',
                 'tenant_id' => $tenantId,
                 'building_id' => $bldId,
+                'contract_id' => $contractId,
+                'unit_id' => $demoUnit?->id,
                 'category' => 'OVERTIME_CONSTRUCTION',
                 'creator_role' => 'TENANT',
                 'creator_tenant_id' => $tenantId,
@@ -212,6 +293,34 @@ class DemoAccountsSeeder extends Seeder
                 'assigned_pm_id' => $pmId,
                 'created_at' => now(),
                 'updated_at' => now(),
+            ]
+        );
+
+        DB::table('ticket_history')->updateOrInsert(
+            [
+                'ticket_id' => $ticketId,
+                'to_status' => 'NEW',
+            ],
+            [
+                'actor_type' => 'TENANT',
+                'tenant_actor_id' => $tenantId,
+                'from_status' => null,
+                'message' => 'Khách thuê Demo Tech gửi yêu cầu đăng ký thi công ngoài giờ.',
+                'created_at' => now()->subHours(2),
+            ]
+        );
+
+        DB::table('ticket_history')->updateOrInsert(
+            [
+                'ticket_id' => $ticketId,
+                'to_status' => 'IN_PROGRESS',
+            ],
+            [
+                'actor_type' => 'PM',
+                'pm_actor_id' => $pmId,
+                'from_status' => 'NEW',
+                'message' => 'Ban Quản Lý đã tiếp nhận và đang kiểm tra phương án thi công.',
+                'created_at' => now()->subHour(),
             ]
         );
     }

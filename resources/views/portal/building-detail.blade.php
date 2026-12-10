@@ -88,8 +88,8 @@
     <!-- Header -->
     @include('components.header')
 
-    <main id="page-detail" class="page-section active" style="display:block;">
-      <div class="container" style="padding-top: 28px; padding-bottom: 50px;">
+    <main id="page-detail" class="page-section active portal-detail-main">
+      <div class="container portal-detail-container">
 
         <!-- Detail Hero Grid (Hiển thị trọn vẹn trong 1 màn hình) -->
         <div class="detail-hero-grid">
@@ -222,7 +222,7 @@
                   <div class="spec-value">
                     {{ $building->ceiling_height_meters ? $building->ceiling_height_meters . ' m' : 'Đang cập nhật' }}
                     @if($building->elevators_count > 0)
-                      <span style="font-weight: 500; color: #64748b; margin-left: 10px;"><i class="fa-solid fa-elevator"></i> {{ $building->elevators_count }} thang máy</span>
+                      <span class="detail-elevators-note"><i class="fa-solid fa-elevator"></i> {{ $building->elevators_count }} thang máy</span>
                     @endif
                   </div>
                 </div>
@@ -326,8 +326,8 @@
 
         <!-- Bản đồ vị trí tòa nhà -->
         <div class="detail-floors-card">
-          <h2 style="font-size: 20px; font-weight: 800; color: var(--mo-primary); margin-bottom: 14px;">BẢN ĐỒ</h2>
-          <div class="detail-map-mock" style="margin-top: 0;">
+          <h2 class="detail-map-heading">BẢN ĐỒ</h2>
+          <div class="detail-map-mock detail-map-mock--flush">
             <iframe src="https://maps.google.com/maps?q={{ urlencode($building->address ?? 'Quận 1 TP.HCM') }}&t=&z=15&ie=UTF8&iwloc=&output=embed" loading="lazy"></iframe>
           </div>
         </div>

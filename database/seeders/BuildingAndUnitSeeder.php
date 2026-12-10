@@ -58,7 +58,7 @@ class BuildingAndUnitSeeder extends Seeder
                     ['code' => 'NEX-0801', 'name' => 'Sàn Văn Phòng Lầu 8 - Căn 801 (View Sông Sài Gòn)', 'floor' => 8, 'area' => 200.00, 'price' => 1500000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Nam', 'status' => 'LEASED'],
                     ['code' => 'NEX-1202', 'name' => 'Sàn Góc Lầu 12 - Căn 1202', 'floor' => 12, 'area' => 300.00, 'price' => 1500000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây Bắc', 'status' => 'LEASED'],
                     ['code' => 'NEX-2001', 'name' => 'Sàn Văn Phòng Cao Cấp Lầu 20', 'floor' => 20, 'area' => 500.00, 'price' => 1500000.00, 'handover' => 'BASIC', 'dir' => 'Đông Nam', 'status' => 'AVAILABLE'],
-                    ['code' => 'NEX-3001', 'name' => 'Nguyên Sàn Văn Phòng VIP Tầng 30', 'floor' => 30, 'area' => 1000.00, 'price' => 1500000.00, 'handover' => 'RAW', 'dir' => 'Tây Bắc', 'status' => 'EXPIRING_SOON'],
+                    ['code' => 'NEX-3001', 'name' => 'Nguyên Sàn Văn Phòng VIP Tầng 30', 'floor' => 30, 'area' => 1000.00, 'price' => 1500000.00, 'handover' => 'RAW', 'dir' => 'Tây Bắc', 'status' => 'AVAILABLE'],
                 ]
             ],
             [
@@ -98,7 +98,7 @@ class BuildingAndUnitSeeder extends Seeder
                     ['code' => 'SGC2-1502', 'name' => 'Sàn Văn Phòng Lầu 15 - Căn 1502', 'floor' => 15, 'area' => 200.00, 'price' => 1500000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông', 'status' => 'LEASED'],
                     ['code' => 'SGC2-2201', 'name' => 'Sàn Văn Phòng Lầu 22 - Căn 2201', 'floor' => 22, 'area' => 300.00, 'price' => 1500000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Nam', 'status' => 'AVAILABLE'],
                     ['code' => 'SGC2-3201', 'name' => 'Sàn Lầu 32 Panorama Toàn Cảnh Trung Tâm', 'floor' => 32, 'area' => 500.00, 'price' => 1500000.00, 'handover' => 'RAW', 'dir' => 'Tây', 'status' => 'AVAILABLE'],
-                    ['code' => 'SGC2-3801', 'name' => 'Nguyên Sàn Penthouse Office Tầng 38', 'floor' => 38, 'area' => 1000.00, 'price' => 1500000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Bắc', 'status' => 'LEASED'],
+                    ['code' => 'SGC2-3801', 'name' => 'Nguyên Sàn Penthouse Office Tầng 38', 'floor' => 38, 'area' => 1000.00, 'price' => 1500000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Bắc', 'status' => 'AVAILABLE'],
                 ]
             ],
             [
@@ -212,7 +212,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'RFC-0701', 'name' => 'Văn Phòng Tài Chính Lầu 7', 'floor' => 7, 'area' => 200.00, 'price' => 1300000.00, 'handover' => 'BASIC', 'dir' => 'Đông Nam', 'status' => 'AVAILABLE'],
-                    ['code' => 'RFC-1501', 'name' => 'Sàn Văn Phòng Lầu 15 View Bến Bạch Đằng', 'floor' => 15, 'area' => 330.00, 'price' => 1300000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Nam', 'status' => 'LEASED'],
+                    ['code' => 'RFC-1501', 'name' => 'Sàn Văn Phòng Lầu 15 View Bến Bạch Đằng', 'floor' => 15, 'area' => 330.00, 'price' => 1300000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Nam', 'status' => 'AVAILABLE'],
                     ['code' => 'RFC-2001', 'name' => 'Sàn Văn Phòng Lầu 20', 'floor' => 20, 'area' => 500.00, 'price' => 1300000.00, 'handover' => 'RAW', 'dir' => 'Tây Bắc', 'status' => 'AVAILABLE'],
                 ]
             ],
@@ -250,7 +250,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'OPV-0301', 'name' => 'Văn Phòng Cao Cấp Nhìn Nhà Hát Thành Phố Lầu 3', 'floor' => 3, 'area' => 120.00, 'price' => 1000000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông', 'status' => 'AVAILABLE'],
-                    ['code' => 'OPV-0501', 'name' => 'Sàn Văn Phòng Lầu 5', 'floor' => 5, 'area' => 250.00, 'price' => 1000000.00, 'handover' => 'BASIC', 'dir' => 'Đông', 'status' => 'LEASED'],
+                    ['code' => 'OPV-0501', 'name' => 'Sàn Văn Phòng Lầu 5', 'floor' => 5, 'area' => 250.00, 'price' => 1000000.00, 'handover' => 'BASIC', 'dir' => 'Đông', 'status' => 'AVAILABLE'],
                 ]
             ],
             [
@@ -287,7 +287,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'HD-0401', 'name' => 'Văn Phòng Tiêu Chuẩn Lầu 4', 'floor' => 4, 'area' => 100.00, 'price' => 980000.00, 'handover' => 'BASIC', 'dir' => 'Tây Bắc', 'status' => 'AVAILABLE'],
-                    ['code' => 'HD-0701', 'name' => 'Văn Phòng Lầu 7 - Căn 701', 'floor' => 7, 'area' => 200.00, 'price' => 980000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Nam', 'status' => 'LEASED'],
+                    ['code' => 'HD-0701', 'name' => 'Văn Phòng Lầu 7 - Căn 701', 'floor' => 7, 'area' => 200.00, 'price' => 980000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Nam', 'status' => 'AVAILABLE'],
                     ['code' => 'HD-1101', 'name' => 'Sàn Văn Phòng Lầu 11', 'floor' => 11, 'area' => 400.00, 'price' => 980000.00, 'handover' => 'BASIC', 'dir' => 'Tây Bắc', 'status' => 'AVAILABLE'],
                 ]
             ],
@@ -326,7 +326,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'direction' => 'Nam',
                 'is_published' => true,
                 'units' => [
-                    ['code' => 'DKT-0301', 'name' => 'Sàn Văn Phòng Lầu 3 Trực Diện Hồ Con Rùa', 'floor' => 3, 'area' => 150.00, 'price' => 1000000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Nam', 'status' => 'LEASED'],
+                    ['code' => 'DKT-0301', 'name' => 'Sàn Văn Phòng Lầu 3 Trực Diện Hồ Con Rùa', 'floor' => 3, 'area' => 150.00, 'price' => 1000000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Nam', 'status' => 'AVAILABLE'],
                     ['code' => 'DKT-0601', 'name' => 'Mặt Bằng Văn Phòng Lầu 6', 'floor' => 6, 'area' => 400.00, 'price' => 1000000.00, 'handover' => 'BASIC', 'dir' => 'Nam', 'status' => 'AVAILABLE'],
                     ['code' => 'DKT-0901', 'name' => 'Nguyên Sàn Văn Phòng Lầu 9', 'floor' => 9, 'area' => 800.00, 'price' => 1000000.00, 'handover' => 'RAW', 'dir' => 'Bắc', 'status' => 'AVAILABLE'],
                 ]
@@ -365,7 +365,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'CNT-0501', 'name' => 'Mặt Bằng Văn Phòng Lầu 5', 'floor' => 5, 'area' => 120.00, 'price' => 950000.00, 'handover' => 'BASIC', 'dir' => 'Đông Bắc', 'status' => 'AVAILABLE'],
-                    ['code' => 'CNT-1002', 'name' => 'Sàn Văn Phòng Lầu 10 - Căn 1002', 'floor' => 10, 'area' => 250.00, 'price' => 950000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây Nam', 'status' => 'LEASED'],
+                    ['code' => 'CNT-1002', 'name' => 'Sàn Văn Phòng Lầu 10 - Căn 1002', 'floor' => 10, 'area' => 250.00, 'price' => 950000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây Nam', 'status' => 'AVAILABLE'],
                     ['code' => 'CNT-1601', 'name' => 'Sàn Văn Phòng Lầu 16 Nhìn Công Viên Tao Đàn', 'floor' => 16, 'area' => 450.00, 'price' => 950000.00, 'handover' => 'BASIC', 'dir' => 'Đông Bắc', 'status' => 'AVAILABLE'],
                 ]
             ],
@@ -403,7 +403,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'LMN-0401', 'name' => 'Sàn Văn Phòng Lầu 4 - Căn 401', 'floor' => 4, 'area' => 160.00, 'price' => 900000.00, 'handover' => 'BASIC', 'dir' => 'Tây Bắc', 'status' => 'AVAILABLE'],
-                    ['code' => 'LMN-0801', 'name' => 'Văn Phòng Thiết Kế Cao Cấp Lầu 8', 'floor' => 8, 'area' => 300.00, 'price' => 920000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Nam', 'status' => 'LEASED'],
+                    ['code' => 'LMN-0801', 'name' => 'Văn Phòng Thiết Kế Cao Cấp Lầu 8', 'floor' => 8, 'area' => 300.00, 'price' => 920000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Nam', 'status' => 'AVAILABLE'],
                     ['code' => 'LMN-1501', 'name' => 'Sàn Văn Phòng Lầu 15', 'floor' => 15, 'area' => 500.00, 'price' => 900000.00, 'handover' => 'RAW', 'dir' => 'Tây Bắc', 'status' => 'AVAILABLE'],
                 ]
             ],
@@ -519,7 +519,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'TC-0201', 'name' => 'Văn Phòng Khởi Nghiệp Lầu 2', 'floor' => 2, 'area' => 80.00, 'price' => 350000.00, 'handover' => 'BASIC', 'dir' => 'Đông', 'status' => 'AVAILABLE'],
-                    ['code' => 'TC-0401', 'name' => 'Sàn Văn Phòng Lầu 4', 'floor' => 4, 'area' => 150.00, 'price' => 350000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông', 'status' => 'LEASED'],
+                    ['code' => 'TC-0401', 'name' => 'Sàn Văn Phòng Lầu 4', 'floor' => 4, 'area' => 150.00, 'price' => 350000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông', 'status' => 'AVAILABLE'],
                     ['code' => 'TC-0601', 'name' => 'Nguyên Sàn Lầu 6', 'floor' => 6, 'area' => 220.00, 'price' => 340000.00, 'handover' => 'BASIC', 'dir' => 'Tây', 'status' => 'AVAILABLE'],
                 ]
             ],
@@ -597,8 +597,8 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'SR-0501', 'name' => 'Mặt Bằng Văn Phòng Lầu 5', 'floor' => 5, 'area' => 120.00, 'price' => 480000.00, 'handover' => 'BASIC', 'dir' => 'Tây Nam', 'status' => 'AVAILABLE'],
-                    ['code' => 'SR-1101', 'name' => 'Sàn Văn Phòng Lầu 11', 'floor' => 11, 'area' => 250.00, 'price' => 480000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Bắc', 'status' => 'LEASED'],
-                    ['code' => 'SR-1801', 'name' => 'Sàn Văn Phòng Lầu 18', 'floor' => 18, 'area' => 450.00, 'price' => 460000.00, 'handover' => 'RAW', 'dir' => 'Tây Nam', 'status' => 'EXPIRING_SOON'],
+                    ['code' => 'SR-1101', 'name' => 'Sàn Văn Phòng Lầu 11', 'floor' => 11, 'area' => 250.00, 'price' => 480000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Bắc', 'status' => 'AVAILABLE'],
+                    ['code' => 'SR-1801', 'name' => 'Sàn Văn Phòng Lầu 18', 'floor' => 18, 'area' => 450.00, 'price' => 460000.00, 'handover' => 'RAW', 'dir' => 'Tây Nam', 'status' => 'AVAILABLE'],
                 ]
             ],
 
@@ -675,7 +675,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'SBY-0201', 'name' => 'Văn Phòng Lầu 2', 'floor' => 2, 'area' => 90.00, 'price' => 340000.00, 'handover' => 'BASIC', 'dir' => 'Tây Nam', 'status' => 'AVAILABLE'],
-                    ['code' => 'SBY-0501', 'name' => 'Sàn Văn Phòng Lầu 5', 'floor' => 5, 'area' => 180.00, 'price' => 340000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây Nam', 'status' => 'LEASED'],
+                    ['code' => 'SBY-0501', 'name' => 'Sàn Văn Phòng Lầu 5', 'floor' => 5, 'area' => 180.00, 'price' => 340000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây Nam', 'status' => 'AVAILABLE'],
                 ]
             ],
             [
@@ -712,7 +712,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'CTP-0301', 'name' => 'Văn Phòng Đối Diện Ga Sân Bay Lầu 3', 'floor' => 3, 'area' => 140.00, 'price' => 500000.00, 'handover' => 'BASIC', 'dir' => 'Đông Bắc', 'status' => 'AVAILABLE'],
-                    ['code' => 'CTP-0601', 'name' => 'Sàn Văn Phòng Lầu 6', 'floor' => 6, 'area' => 260.00, 'price' => 500000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây Nam', 'status' => 'LEASED'],
+                    ['code' => 'CTP-0601', 'name' => 'Sàn Văn Phòng Lầu 6', 'floor' => 6, 'area' => 260.00, 'price' => 500000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây Nam', 'status' => 'AVAILABLE'],
                     ['code' => 'CTP-0801', 'name' => 'Sàn Văn Phòng Lầu 8', 'floor' => 8, 'area' => 400.00, 'price' => 490000.00, 'handover' => 'RAW', 'dir' => 'Đông Bắc', 'status' => 'AVAILABLE'],
                 ]
             ],
@@ -750,7 +750,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'HA-0401', 'name' => 'Văn Phòng Lầu 4', 'floor' => 4, 'area' => 110.00, 'price' => 400000.00, 'handover' => 'BASIC', 'dir' => 'Đông Bắc', 'status' => 'AVAILABLE'],
-                    ['code' => 'HA-0801', 'name' => 'Sàn Văn Phòng Lầu 8', 'floor' => 8, 'area' => 220.00, 'price' => 400000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Bắc', 'status' => 'LEASED'],
+                    ['code' => 'HA-0801', 'name' => 'Sàn Văn Phòng Lầu 8', 'floor' => 8, 'area' => 220.00, 'price' => 400000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Bắc', 'status' => 'AVAILABLE'],
                 ]
             ],
 
@@ -789,7 +789,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'KRS-0301', 'name' => 'Văn Phòng Gần Bến Vân Đồn Lầu 3', 'floor' => 3, 'area' => 100.00, 'price' => 470000.00, 'handover' => 'BASIC', 'dir' => 'Bắc', 'status' => 'AVAILABLE'],
-                    ['code' => 'KRS-0701', 'name' => 'Sàn Văn Phòng Lầu 7', 'floor' => 7, 'area' => 220.00, 'price' => 470000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Nam', 'status' => 'LEASED'],
+                    ['code' => 'KRS-0701', 'name' => 'Sàn Văn Phòng Lầu 7', 'floor' => 7, 'area' => 220.00, 'price' => 470000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Nam', 'status' => 'AVAILABLE'],
                 ]
             ],
             [
@@ -826,7 +826,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'TTD-0401', 'name' => 'Sàn Văn Phòng Thủ Thiêm Lầu 4', 'floor' => 4, 'area' => 150.00, 'price' => 450000.00, 'handover' => 'BASIC', 'dir' => 'Đông', 'status' => 'AVAILABLE'],
-                    ['code' => 'TTD-0901', 'name' => 'Sàn Văn Phòng Lầu 9', 'floor' => 9, 'area' => 300.00, 'price' => 450000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây', 'status' => 'LEASED'],
+                    ['code' => 'TTD-0901', 'name' => 'Sàn Văn Phòng Lầu 9', 'floor' => 9, 'area' => 300.00, 'price' => 450000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây', 'status' => 'AVAILABLE'],
                 ]
             ],
             [
@@ -903,9 +903,9 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'CAP-0601', 'name' => 'Văn Phòng Hiện Đại Lầu 6', 'floor' => 6, 'area' => 180.00, 'price' => 950000.00, 'handover' => 'BASIC', 'dir' => 'Đông Bắc', 'status' => 'AVAILABLE'],
-                    ['code' => 'CAP-1202', 'name' => 'Sàn Văn Phòng Lầu 12 - Căn 1202', 'floor' => 12, 'area' => 320.00, 'price' => 1100000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Nam', 'status' => 'LEASED'],
+                    ['code' => 'CAP-1202', 'name' => 'Sàn Văn Phòng Lầu 12 - Căn 1202', 'floor' => 12, 'area' => 320.00, 'price' => 1100000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Nam', 'status' => 'AVAILABLE'],
                     ['code' => 'CAP-1801', 'name' => 'Sàn Văn Phòng Góc Lầu 18', 'floor' => 18, 'area' => 500.00, 'price' => 1150000.00, 'handover' => 'BASIC', 'dir' => 'Tây Bắc', 'status' => 'AVAILABLE'],
-                    ['code' => 'CAP-2501', 'name' => 'Sàn Văn Phòng Tiêu Chuẩn Xanh Lầu 25', 'floor' => 25, 'area' => 850.00, 'price' => 1200000.00, 'handover' => 'RAW', 'dir' => 'Đông Bắc', 'status' => 'EXPIRING_SOON'],
+                    ['code' => 'CAP-2501', 'name' => 'Sàn Văn Phòng Tiêu Chuẩn Xanh Lầu 25', 'floor' => 25, 'area' => 850.00, 'price' => 1200000.00, 'handover' => 'RAW', 'dir' => 'Đông Bắc', 'status' => 'AVAILABLE'],
                     ['code' => 'CAP-3501', 'name' => 'Nguyên Sàn Sky Office Tầng 35', 'floor' => 35, 'area' => 1200.00, 'price' => 1200000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Nam', 'status' => 'AVAILABLE'],
                 ]
             ],
@@ -944,9 +944,9 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'KLM-0901', 'name' => 'Văn Phòng Hạng A Lầu 9', 'floor' => 9, 'area' => 250.00, 'price' => 680000.00, 'handover' => 'BASIC', 'dir' => 'Đông Nam', 'status' => 'AVAILABLE'],
-                    ['code' => 'KLM-1802', 'name' => 'Sàn Văn Phòng Lầu 18 - Căn 1802', 'floor' => 18, 'area' => 400.00, 'price' => 750000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây Bắc', 'status' => 'LEASED'],
+                    ['code' => 'KLM-1802', 'name' => 'Sàn Văn Phòng Lầu 18 - Căn 1802', 'floor' => 18, 'area' => 400.00, 'price' => 750000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây Bắc', 'status' => 'AVAILABLE'],
                     ['code' => 'KLM-3001', 'name' => 'Sàn Văn Phòng Tầm Nhìn Panorama Lầu 30', 'floor' => 30, 'area' => 600.00, 'price' => 800000.00, 'handover' => 'BASIC', 'dir' => 'Đông Nam', 'status' => 'AVAILABLE'],
-                    ['code' => 'KLM-4801', 'name' => 'Sàn Văn Phòng Cao Cấp Tầng 48', 'floor' => 48, 'area' => 800.00, 'price' => 850000.00, 'handover' => 'RAW', 'dir' => 'Đông Bắc', 'status' => 'EXPIRING_SOON'],
+                    ['code' => 'KLM-4801', 'name' => 'Sàn Văn Phòng Cao Cấp Tầng 48', 'floor' => 48, 'area' => 800.00, 'price' => 850000.00, 'handover' => 'RAW', 'dir' => 'Đông Bắc', 'status' => 'AVAILABLE'],
                     ['code' => 'KLM-6201', 'name' => 'Nguyên Sàn Đỉnh Tháp Landmark Tầng 62', 'floor' => 62, 'area' => 1500.00, 'price' => 850000.00, 'handover' => 'BASIC', 'dir' => 'Đông Nam', 'status' => 'AVAILABLE'],
                 ]
             ],
@@ -985,7 +985,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'LTT-1001', 'name' => 'Văn Phòng Chuẩn 5 Sao Lầu 10', 'floor' => 10, 'area' => 180.00, 'price' => 920000.00, 'handover' => 'BASIC', 'dir' => 'Nam', 'status' => 'AVAILABLE'],
-                    ['code' => 'LTT-2002', 'name' => 'Sàn Văn Phòng Lầu 20 - Căn 2002', 'floor' => 20, 'area' => 350.00, 'price' => 1050000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông', 'status' => 'LEASED'],
+                    ['code' => 'LTT-2002', 'name' => 'Sàn Văn Phòng Lầu 20 - Căn 2002', 'floor' => 20, 'area' => 350.00, 'price' => 1050000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông', 'status' => 'AVAILABLE'],
                     ['code' => 'LTT-3301', 'name' => 'Sàn Văn Phòng Cao Tầng Lầu 33', 'floor' => 33, 'area' => 550.00, 'price' => 1100000.00, 'handover' => 'BASIC', 'dir' => 'Nam', 'status' => 'AVAILABLE'],
                     ['code' => 'LTT-4501', 'name' => 'Nguyên Sàn Penthouse Office Tầng 45', 'floor' => 45, 'area' => 1000.00, 'price' => 1150000.00, 'handover' => 'RAW', 'dir' => 'Tây Nam', 'status' => 'AVAILABLE'],
                 ]
@@ -1025,7 +1025,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'CNS-0301', 'name' => 'Văn Phòng Trung Tâm Hoàn Kiếm Lầu 3', 'floor' => 3, 'area' => 120.00, 'price' => 880000.00, 'handover' => 'BASIC', 'dir' => 'Đông Bắc', 'status' => 'AVAILABLE'],
-                    ['code' => 'CNS-0602', 'name' => 'Sàn Văn Phòng Lầu 6 - Căn 602', 'floor' => 6, 'area' => 240.00, 'price' => 950000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Nam', 'status' => 'LEASED'],
+                    ['code' => 'CNS-0602', 'name' => 'Sàn Văn Phòng Lầu 6 - Căn 602', 'floor' => 6, 'area' => 240.00, 'price' => 950000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Nam', 'status' => 'AVAILABLE'],
                     ['code' => 'CNS-0901', 'name' => 'Sàn Góc Lầu 9 View Phố Cổ', 'floor' => 9, 'area' => 450.00, 'price' => 1000000.00, 'handover' => 'BASIC', 'dir' => 'Đông Bắc', 'status' => 'AVAILABLE'],
                     ['code' => 'CNS-1201', 'name' => 'Nguyên Sàn Văn Phòng Hạng A Lầu 12', 'floor' => 12, 'area' => 800.00, 'price' => 1050000.00, 'handover' => 'RAW', 'dir' => 'Tây Bắc', 'status' => 'AVAILABLE'],
                 ]
@@ -1065,7 +1065,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'PVI-0501', 'name' => 'Văn Phòng Công Nghệ Cầu Giấy Lầu 5', 'floor' => 5, 'area' => 150.00, 'price' => 580000.00, 'handover' => 'BASIC', 'dir' => 'Tây Bắc', 'status' => 'AVAILABLE'],
-                    ['code' => 'PVI-1002', 'name' => 'Sàn Văn Phòng Lầu 10 - Căn 1002', 'floor' => 10, 'area' => 300.00, 'price' => 640000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Nam', 'status' => 'LEASED'],
+                    ['code' => 'PVI-1002', 'name' => 'Sàn Văn Phòng Lầu 10 - Căn 1002', 'floor' => 10, 'area' => 300.00, 'price' => 640000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Nam', 'status' => 'AVAILABLE'],
                     ['code' => 'PVI-1601', 'name' => 'Sàn Văn Phòng Rộng Lầu 16', 'floor' => 16, 'area' => 650.00, 'price' => 680000.00, 'handover' => 'BASIC', 'dir' => 'Tây Bắc', 'status' => 'AVAILABLE'],
                     ['code' => 'PVI-2201', 'name' => 'Nguyên Sàn Văn Phòng VIP Tầng 22', 'floor' => 22, 'area' => 1100.00, 'price' => 700000.00, 'handover' => 'RAW', 'dir' => 'Đông Bắc', 'status' => 'AVAILABLE'],
                 ]
@@ -1105,7 +1105,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'CMC-0301', 'name' => 'Văn Phòng CNTT Duy Tân Lầu 3', 'floor' => 3, 'area' => 100.00, 'price' => 400000.00, 'handover' => 'BASIC', 'dir' => 'Tây Nam', 'status' => 'AVAILABLE'],
-                    ['code' => 'CMC-0701', 'name' => 'Sàn Văn Phòng Lầu 7 - Căn 701', 'floor' => 7, 'area' => 220.00, 'price' => 450000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Bắc', 'status' => 'LEASED'],
+                    ['code' => 'CMC-0701', 'name' => 'Sàn Văn Phòng Lầu 7 - Căn 701', 'floor' => 7, 'area' => 220.00, 'price' => 450000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Bắc', 'status' => 'AVAILABLE'],
                     ['code' => 'CMC-1102', 'name' => 'Sàn Văn Phòng Lầu 11 - Căn 1102', 'floor' => 11, 'area' => 350.00, 'price' => 460000.00, 'handover' => 'BASIC', 'dir' => 'Tây Nam', 'status' => 'AVAILABLE'],
                     ['code' => 'CMC-1401', 'name' => 'Nguyên Sàn Văn Phòng Tầng 14', 'floor' => 14, 'area' => 750.00, 'price' => 480000.00, 'handover' => 'RAW', 'dir' => 'Đông Nam', 'status' => 'AVAILABLE'],
                 ]
@@ -1145,7 +1145,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'DOJ-0401', 'name' => 'Văn Phòng Trung Tâm Lê Duẩn Lầu 4', 'floor' => 4, 'area' => 140.00, 'price' => 700000.00, 'handover' => 'BASIC', 'dir' => 'Đông', 'status' => 'AVAILABLE'],
-                    ['code' => 'DOJ-0801', 'name' => 'Sàn Văn Phòng Lầu 8 - Căn 801', 'floor' => 8, 'area' => 280.00, 'price' => 760000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây', 'status' => 'LEASED'],
+                    ['code' => 'DOJ-0801', 'name' => 'Sàn Văn Phòng Lầu 8 - Căn 801', 'floor' => 8, 'area' => 280.00, 'price' => 760000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây', 'status' => 'AVAILABLE'],
                     ['code' => 'DOJ-1201', 'name' => 'Nguyên Sàn Văn Phòng Cao Cấp Lầu 12', 'floor' => 12, 'area' => 550.00, 'price' => 820000.00, 'handover' => 'RAW', 'dir' => 'Đông', 'status' => 'AVAILABLE'],
                 ]
             ],
@@ -1184,7 +1184,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'GLX-0501', 'name' => 'Văn Phòng Lê Đại Hành Lầu 5', 'floor' => 5, 'area' => 130.00, 'price' => 640000.00, 'handover' => 'BASIC', 'dir' => 'Nam', 'status' => 'AVAILABLE'],
-                    ['code' => 'GLX-1101', 'name' => 'Sàn Văn Phòng Lầu 11 - Căn 1101', 'floor' => 11, 'area' => 320.00, 'price' => 700000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Bắc', 'status' => 'LEASED'],
+                    ['code' => 'GLX-1101', 'name' => 'Sàn Văn Phòng Lầu 11 - Căn 1101', 'floor' => 11, 'area' => 320.00, 'price' => 700000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Bắc', 'status' => 'AVAILABLE'],
                     ['code' => 'GLX-1701', 'name' => 'Nguyên Sàn Văn Phòng View Công Viên Lầu 17', 'floor' => 17, 'area' => 680.00, 'price' => 750000.00, 'handover' => 'RAW', 'dir' => 'Nam', 'status' => 'AVAILABLE'],
                 ]
             ],
@@ -1223,7 +1223,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'BRG-0601', 'name' => 'Văn Phòng View Sông Hồng Lầu 6', 'floor' => 6, 'area' => 160.00, 'price' => 820000.00, 'handover' => 'BASIC', 'dir' => 'Đông Nam', 'status' => 'AVAILABLE'],
-                    ['code' => 'BRG-1201', 'name' => 'Sàn Văn Phòng Lầu 12 - Căn 1201', 'floor' => 12, 'area' => 380.00, 'price' => 900000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây Bắc', 'status' => 'LEASED'],
+                    ['code' => 'BRG-1201', 'name' => 'Sàn Văn Phòng Lầu 12 - Căn 1201', 'floor' => 12, 'area' => 380.00, 'price' => 900000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây Bắc', 'status' => 'AVAILABLE'],
                     ['code' => 'BRG-1901', 'name' => 'Nguyên Sàn Văn Phòng Đẳng Cấp Lầu 19', 'floor' => 19, 'area' => 720.00, 'price' => 980000.00, 'handover' => 'RAW', 'dir' => 'Đông Nam', 'status' => 'AVAILABLE'],
                 ]
             ],
@@ -1262,7 +1262,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'TPK-0801', 'name' => 'Văn Phòng Công Nghệ Smart Building Lầu 8', 'floor' => 8, 'area' => 200.00, 'price' => 480000.00, 'handover' => 'BASIC', 'dir' => 'Đông Bắc', 'status' => 'AVAILABLE'],
-                    ['code' => 'TPK-1801', 'name' => 'Sàn Văn Phòng Lầu 18 - Căn 1801', 'floor' => 18, 'area' => 450.00, 'price' => 540000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây Nam', 'status' => 'LEASED'],
+                    ['code' => 'TPK-1801', 'name' => 'Sàn Văn Phòng Lầu 18 - Căn 1801', 'floor' => 18, 'area' => 450.00, 'price' => 540000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây Nam', 'status' => 'AVAILABLE'],
                     ['code' => 'TPK-2801', 'name' => 'Sàn Văn Phòng View Hồ Ngọc Trai Lầu 28', 'floor' => 28, 'area' => 800.00, 'price' => 580000.00, 'handover' => 'BASIC', 'dir' => 'Đông Bắc', 'status' => 'AVAILABLE'],
                     ['code' => 'TPK-3801', 'name' => 'Nguyên Sàn Văn Phòng Sinh Thái Lầu 38', 'floor' => 38, 'area' => 1500.00, 'price' => 600000.00, 'handover' => 'RAW', 'dir' => 'Đông Nam', 'status' => 'AVAILABLE'],
                 ]
@@ -1304,7 +1304,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'PGS-0401', 'name' => 'Văn Phòng Mặt Tiền Võ Thị Sáu Lầu 4', 'floor' => 4, 'area' => 90.00, 'price' => 250000.00, 'handover' => 'BASIC', 'dir' => 'Tây Nam', 'status' => 'AVAILABLE'],
-                    ['code' => 'PGS-0801', 'name' => 'Sàn Văn Phòng Lầu 8 - Căn 801', 'floor' => 8, 'area' => 180.00, 'price' => 270000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Bắc', 'status' => 'LEASED'],
+                    ['code' => 'PGS-0801', 'name' => 'Sàn Văn Phòng Lầu 8 - Căn 801', 'floor' => 8, 'area' => 180.00, 'price' => 270000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Bắc', 'status' => 'AVAILABLE'],
                     ['code' => 'PGS-1201', 'name' => 'Sàn Văn Phòng Lầu 12', 'floor' => 12, 'area' => 280.00, 'price' => 285000.00, 'handover' => 'BASIC', 'dir' => 'Tây Nam', 'status' => 'AVAILABLE'],
                     ['code' => 'PGS-1601', 'name' => 'Nguyên Sàn Văn Phòng Tầng 16', 'floor' => 16, 'area' => 380.00, 'price' => 300000.00, 'handover' => 'RAW', 'dir' => 'Đông Nam', 'status' => 'AVAILABLE'],
                 ]
@@ -1344,7 +1344,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'SND-0301', 'name' => 'Văn Phòng Cửa Ngõ KCN Biên Hòa Lầu 3', 'floor' => 3, 'area' => 100.00, 'price' => 290000.00, 'handover' => 'BASIC', 'dir' => 'Đông Nam', 'status' => 'AVAILABLE'],
-                    ['code' => 'SND-0701', 'name' => 'Sàn Văn Phòng Lầu 7 - Căn 701', 'floor' => 7, 'area' => 250.00, 'price' => 330000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây Bắc', 'status' => 'LEASED'],
+                    ['code' => 'SND-0701', 'name' => 'Sàn Văn Phòng Lầu 7 - Căn 701', 'floor' => 7, 'area' => 250.00, 'price' => 330000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây Bắc', 'status' => 'AVAILABLE'],
                     ['code' => 'SND-1201', 'name' => 'Sàn Văn Phòng Doanh Nghiệp FDI Lầu 12', 'floor' => 12, 'area' => 450.00, 'price' => 360000.00, 'handover' => 'BASIC', 'dir' => 'Đông Nam', 'status' => 'AVAILABLE'],
                     ['code' => 'SND-1801', 'name' => 'Nguyên Sàn Văn Phòng Cao Tầng Lầu 18', 'floor' => 18, 'area' => 850.00, 'price' => 380000.00, 'handover' => 'RAW', 'dir' => 'Đông Bắc', 'status' => 'AVAILABLE'],
                 ]
@@ -1384,7 +1384,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'AUR-0301', 'name' => 'Văn Phòng Thương Mại Phạm Văn Thuận Lầu 3', 'floor' => 3, 'area' => 80.00, 'price' => 230000.00, 'handover' => 'BASIC', 'dir' => 'Đông', 'status' => 'AVAILABLE'],
-                    ['code' => 'AUR-0601', 'name' => 'Sàn Văn Phòng Lầu 6 - Căn 601', 'floor' => 6, 'area' => 160.00, 'price' => 260000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây', 'status' => 'LEASED'],
+                    ['code' => 'AUR-0601', 'name' => 'Sàn Văn Phòng Lầu 6 - Căn 601', 'floor' => 6, 'area' => 160.00, 'price' => 260000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây', 'status' => 'AVAILABLE'],
                     ['code' => 'AUR-1001', 'name' => 'Sàn Văn Phòng Lầu 10', 'floor' => 10, 'area' => 320.00, 'price' => 280000.00, 'handover' => 'BASIC', 'dir' => 'Đông', 'status' => 'AVAILABLE'],
                 ]
             ],
@@ -1423,7 +1423,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'DNC-0201', 'name' => 'Văn Phòng Khởi Nghiệp Lầu 2', 'floor' => 2, 'area' => 70.00, 'price' => 190000.00, 'handover' => 'BASIC', 'dir' => 'Bắc', 'status' => 'AVAILABLE'],
-                    ['code' => 'DNC-0501', 'name' => 'Sàn Văn Phòng Lầu 5', 'floor' => 5, 'area' => 150.00, 'price' => 220000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Nam', 'status' => 'LEASED'],
+                    ['code' => 'DNC-0501', 'name' => 'Sàn Văn Phòng Lầu 5', 'floor' => 5, 'area' => 150.00, 'price' => 220000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Nam', 'status' => 'AVAILABLE'],
                     ['code' => 'DNC-0801', 'name' => 'Sàn Văn Phòng Tiết Kiệm Chi Phí Lầu 8', 'floor' => 8, 'area' => 260.00, 'price' => 240000.00, 'handover' => 'BASIC', 'dir' => 'Bắc', 'status' => 'AVAILABLE'],
                 ]
             ],
@@ -1464,7 +1464,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'IRT-0401', 'name' => 'Văn Phòng View Sông Hàn Lầu 4', 'floor' => 4, 'area' => 120.00, 'price' => 500000.00, 'handover' => 'BASIC', 'dir' => 'Đông', 'status' => 'AVAILABLE'],
-                    ['code' => 'IRT-0801', 'name' => 'Sàn Văn Phòng Lầu 8 - Căn 801', 'floor' => 8, 'area' => 240.00, 'price' => 560000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây', 'status' => 'LEASED'],
+                    ['code' => 'IRT-0801', 'name' => 'Sàn Văn Phòng Lầu 8 - Căn 801', 'floor' => 8, 'area' => 240.00, 'price' => 560000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây', 'status' => 'AVAILABLE'],
                     ['code' => 'IRT-1501', 'name' => 'Sàn Văn Phòng Cao Cấp Lầu 15 View Cầu Rồng', 'floor' => 15, 'area' => 450.00, 'price' => 600000.00, 'handover' => 'BASIC', 'dir' => 'Đông', 'status' => 'AVAILABLE'],
                     ['code' => 'IRT-2001', 'name' => 'Nguyên Sàn Văn Phòng Đỉnh Tháp Lầu 20', 'floor' => 20, 'area' => 800.00, 'price' => 620000.00, 'handover' => 'RAW', 'dir' => 'Đông Nam', 'status' => 'AVAILABLE'],
                 ]
@@ -1504,7 +1504,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'BDC-0501', 'name' => 'Văn Phòng Hạng A Mặt Tiền Bạch Đằng Lầu 5', 'floor' => 5, 'area' => 140.00, 'price' => 520000.00, 'handover' => 'BASIC', 'dir' => 'Đông', 'status' => 'AVAILABLE'],
-                    ['code' => 'BDC-1001', 'name' => 'Sàn Văn Phòng Lầu 10 - Căn 1001', 'floor' => 10, 'area' => 280.00, 'price' => 580000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây', 'status' => 'LEASED'],
+                    ['code' => 'BDC-1001', 'name' => 'Sàn Văn Phòng Lầu 10 - Căn 1001', 'floor' => 10, 'area' => 280.00, 'price' => 580000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Tây', 'status' => 'AVAILABLE'],
                     ['code' => 'BDC-1601', 'name' => 'Sàn Văn Phòng Lầu 16 Trực Diện Sông Hàn', 'floor' => 16, 'area' => 500.00, 'price' => 620000.00, 'handover' => 'BASIC', 'dir' => 'Đông', 'status' => 'AVAILABLE'],
                     ['code' => 'BDC-2201', 'name' => 'Nguyên Sàn Văn Phòng Tầng Cao Lầu 22', 'floor' => 22, 'area' => 950.00, 'price' => 650000.00, 'handover' => 'RAW', 'dir' => 'Đông Bắc', 'status' => 'AVAILABLE'],
                 ]
@@ -1544,7 +1544,7 @@ class BuildingAndUnitSeeder extends Seeder
                 'is_published' => true,
                 'units' => [
                     ['code' => 'LXB-0301', 'name' => 'Văn Phòng Trần Phú Lầu 3', 'floor' => 3, 'area' => 85.00, 'price' => 280000.00, 'handover' => 'BASIC', 'dir' => 'Tây Bắc', 'status' => 'AVAILABLE'],
-                    ['code' => 'LXB-0601', 'name' => 'Sàn Văn Phòng Lầu 6', 'floor' => 6, 'area' => 180.00, 'price' => 320000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Nam', 'status' => 'LEASED'],
+                    ['code' => 'LXB-0601', 'name' => 'Sàn Văn Phòng Lầu 6', 'floor' => 6, 'area' => 180.00, 'price' => 320000.00, 'handover' => 'FULL_FURNISHED', 'dir' => 'Đông Nam', 'status' => 'AVAILABLE'],
                     ['code' => 'LXB-0801', 'name' => 'Sàn Văn Phòng Lầu 8 View Thành Phố', 'floor' => 8, 'area' => 320.00, 'price' => 350000.00, 'handover' => 'BASIC', 'dir' => 'Tây Bắc', 'status' => 'AVAILABLE'],
                 ]
             ],

@@ -1,0 +1,116 @@
+﻿/* ==========================================================================
+   Shared Cards, Page Headers & Filter Bars (BMS & Livewire)
+   ========================================================================== */
+
+.bms-page-header--wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.bms-btn-amber-outline {
+    background: var(--color-white);
+    color: var(--color-amber-600);
+    border-color: var(--color-amber-200);
+}
+
+.bms-btn-blue-outline {
+    background: var(--color-white);
+    color: var(--color-primary);
+    border-color: var(--color-blue-300);
+    font-weight: 600;
+}
+
+.bms-filter-card {
+    margin-bottom: 16px;
+    padding: 14px 18px;
+}
+
+.bms-filter-card--sm {
+    margin-bottom: 14px;
+    padding: 14px 18px;
+}
+
+.bms-filter-row--grow {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    flex: 1;
+}
+
+.bms-filter-row--simple {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+.bms-search-group {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex: 1;
+    min-width: 320px;
+}
+
+.bms-search-group--240 {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex: 1;
+    min-width: 240px;
+    width: 100%;
+}
+
+.bms-search-wrap--300 {
+    flex: 1;
+    min-width: 300px;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.bms-filter-select-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.bms-filter-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--color-slate-500);
+    white-space: nowrap;
+    margin: 0;
+}
+
+.bms-filter-select {
+    height: 38px;
+    font-size: 13px;
+    border-radius: var(--radius-sm);
+    min-width: 180px;
+    cursor: pointer;
+}
+
+.bms-filter-select--160 {
+    min-width: 160px;
+}
+
+.bms-filter-count--12 {
+    margin-left: 12px;
+}
+
+.bms-pagination-bar {
+    padding: 14px 18px;
+    border-top: 1px solid var(--color-slate-100);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: var(--color-white);
+    border-radius: 0 0 8px 8px;
+}

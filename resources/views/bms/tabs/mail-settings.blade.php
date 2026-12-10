@@ -1,29 +1,29 @@
 <!-- TAB: CẤU HÌNH TÀI KHOẢN EMAIL GỬI THÔNG BÁO -->
 <div id="tab-admin-mail-settings" class="filament-tab-pane" style="display:none;">
   <!-- 1. Header Trang Chuẩn Đồng Bộ Với Các Tab BMS (Buildings, Contracts, Billing...) -->
-  <div class="filament-page-header" style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 22px;">
+  <div class="filament-page-header bms-page-header--end">
     <div>
-      <h1 class="filament-page-title" style="font-size: 23px; font-weight: 800; color: #0f172a; margin-bottom: 4px; display: flex; align-items: center; gap: 10px;">
-        <i class="fa-solid fa-envelope-open-text" style="color: #2563eb;"></i> Thiết Lập Email
+      <h1 class="filament-page-title bms-page-title--icon">
+        <i class="fa-solid fa-envelope-open-text mo-icon-primary"></i> Thiết Lập Email
       </h1>
     </div>
-    <div style="display: flex; gap: 10px; align-items: center;">
+    <div class="bms-mail-actions">
       <!-- Công tắc BẬT / TẮT gửi email độc lập -->
-      <div id="box-mail-toggle-wrapper" style="display: flex; align-items: center; gap: 9px; background: #ffffff; border: 1px solid #e2e8f0; padding: 6px 14px; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
-        <span style="font-size: 13px; font-weight: 600; color: #334155;">Gửi email:</span>
+      <div id="box-mail-toggle-wrapper" class="bms-mail-toggle-box">
+        <span class="bms-mail-toggle-label">Gửi email:</span>
         <label class="mail-toggle-switch">
           <input type="checkbox" id="toggle-mail-status-input" onchange="toggleMailStatus(this.checked)">
           <span class="mail-toggle-slider"></span>
         </label>
-        <span id="badge-mail-toggle-status" class="badge-pill" style="font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 6px; background: #fef3c7; color: #b45309;">
+        <span id="badge-mail-toggle-status" class="badge-pill bms-mail-status-badge">
           Đang tắt
         </span>
       </div>
 
-      <button type="button" class="btn-mo-outline" style="background: #ffffff; padding: 8px 16px; font-size: 13px; border-radius: 8px; display: inline-flex; align-items: center; gap: 7px;" onclick="loadMailSettings()">
+      <button type="button" class="btn-mo-outline bms-mail-btn" onclick="loadMailSettings()">
         <i class="fa-solid fa-arrows-rotate"></i> Làm mới
       </button>
-      <button type="button" id="btn-clear-mail-settings" class="btn-mo-outline text-danger" style="background: #ffffff; padding: 8px 16px; font-size: 13px; border-radius: 8px; border-color: #fca5a5; color: #dc2626; display: none; align-items: center; gap: 7px;" onclick="clearMailSettings()">
+      <button type="button" id="btn-clear-mail-settings" class="btn-mo-outline text-danger bms-mail-btn bms-mail-btn--danger" style="display: none;" onclick="clearMailSettings()">
         <i class="fa-solid fa-trash-can"></i> Xóa cấu hình
       </button>
     </div>
@@ -32,7 +32,7 @@
   <!-- 3. Khu Vực Nội Dung Chính: 2 Cột Bố Trí Cân Đối & Padding Đầy Đủ -->
   <div class="bms-mail-grid">
     <!-- CỘT TRÁI: FORM CẤU HÌNH SMTP & SENDER (Padding 24px) -->
-    <div class="filament-card" style="padding: 24px; background: #ffffff;">
+    <div class="filament-card bms-mail-card">
 
       <form id="form-mail-settings" onsubmit="event.preventDefault(); saveMailSettings();">
         <!-- Ẩn các thông số kỹ thuật xuống Backend, mặc định kết nối Gmail SMTP -->
@@ -41,51 +41,51 @@
         <input type="hidden" id="mail_port" value="587">
         <input type="hidden" id="mail_encryption" value="tls">
 
-        <h4 style="font-size: 15.5px; font-weight: 700; color: #0f172a; margin-top: 0; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; gap: 8px;">
-          <i class="fa-brands fa-google" style="color: #ea4335;"></i> 1. Tài Khoản Gmail Gửi Thông Báo (SMTP)
+        <h4 class="bms-mail-section-title">
+          <i class="fa-brands fa-google bms-mail-google-icon"></i> 1. Tài Khoản Gmail Gửi Thông Báo (SMTP)
         </h4>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 26px;">
+        <div class="bms-mail-grid-2">
           <div>
-            <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px;">
-              Tài khoản Gmail gửi <span style="color: #dc2626;">*</span>
+            <label class="bms-mail-label">
+              Tài khoản Gmail gửi <span class="bms-req-danger">*</span>
             </label>
-            <input type="email" id="mail_username" class="form-control" placeholder="Ví dụ: bql.office@gmail.com" style="width: 100%; height: 40px; font-size: 13px; border-radius: 7px;" oninput="handleGmailUsernameInput(this.value)" required>
+            <input type="email" id="mail_username" class="form-control bms-mail-input" placeholder="Ví dụ: bql.office@gmail.com" oninput="handleGmailUsernameInput(this.value)" required>
           </div>
 
           <div>
-            <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px;">
-              Mật khẩu ứng dụng (App Password) <span style="color: #dc2626;">*</span>
+            <label class="bms-mail-label">
+              Mật khẩu ứng dụng (App Password) <span class="bms-req-danger">*</span>
             </label>
-            <div style="position: relative;">
-              <input type="password" id="mail_password" class="form-control" placeholder="Nhập mật khẩu ứng dụng 16 ký tự" style="width: 100%; height: 40px; font-size: 13px; border-radius: 7px; padding-right: 38px;">
-              <button type="button" onclick="toggleMailPasswordVisibility()" style="position: absolute; right: 10px; top: 10px; background: transparent; border: none; color: #94a3b8; cursor: pointer; padding: 0;" title="Hiện / Ẩn mật khẩu">
+            <div class="mo-input-wrap">
+              <input type="password" id="mail_password" class="form-control bms-mail-input bms-mail-input--pwd" placeholder="Nhập mật khẩu ứng dụng 16 ký tự">
+              <button type="button" class="bms-mail-pwd-toggle" onclick="toggleMailPasswordVisibility()" title="Hiện / Ẩn mật khẩu">
                 <i class="fa-solid fa-eye" id="icon-toggle-mail-pwd"></i>
               </button>
             </div>
-            <small style="color: #94a3b8; font-size: 11.5px; margin-top: 5px; display: block;" id="help-mail-password">
+            <small class="bms-mail-help" id="help-mail-password">
               Khi đã lưu: để trống nếu muốn giữ nguyên mật khẩu cũ.
             </small>
           </div>
         </div>
 
-        <h4 style="font-size: 15.5px; font-weight: 700; color: #0f172a; margin-top: 0; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; gap: 8px;">
-          <i class="fa-solid fa-id-badge" style="color: #059669;"></i> 2. Thông Tin Người Gửi Hiển Thị & Phản Hồi (No-Reply)
+        <h4 class="bms-mail-section-title">
+          <i class="fa-solid fa-id-badge mo-icon-emerald"></i> 2. Thông Tin Người Gửi Hiển Thị & Phản Hồi (No-Reply)
         </h4>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px;">
+        <div class="bms-mail-grid-2 bms-mail-grid-2--compact">
           <div>
-            <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px;">
-              Tên người gửi hiển thị (From Name) <span style="color: #dc2626;">*</span>
+            <label class="bms-mail-label">
+              Tên người gửi hiển thị (From Name) <span class="bms-req-danger">*</span>
             </label>
-            <input type="text" id="mail_from_name" class="form-control" placeholder="Ví dụ: Ban Quản Lý Tòa Nhà (No-Reply)" style="width: 100%; height: 40px; font-size: 13px; border-radius: 7px;" required>
+            <input type="text" id="mail_from_name" class="form-control bms-mail-input" placeholder="Ví dụ: Ban Quản Lý Tòa Nhà (No-Reply)" required>
           </div>
 
           <div>
-            <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px;">
-              Địa chỉ email người gửi (From Address) <span style="color: #dc2626;">*</span>
+            <label class="bms-mail-label">
+              Địa chỉ email người gửi (From Address) <span class="bms-req-danger">*</span>
             </label>
-            <input type="email" id="mail_from_address" class="form-control" placeholder="Ví dụ: bql.office@gmail.com" style="width: 100%; height: 40px; font-size: 13px; border-radius: 7px;" required>
+            <input type="email" id="mail_from_address" class="form-control bms-mail-input" placeholder="Ví dụ: bql.office@gmail.com" required>
           </div>
         </div>
 
@@ -93,8 +93,8 @@
         <input type="hidden" id="mail_reply_to_address" value="noreply@officeleasing.vn">
         <input type="hidden" id="mail_reply_to_name" value="No-Reply (Do Not Reply)">
 
-        <div style="display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid #f1f5f9; padding-top: 20px;">
-          <button type="submit" id="btn-save-mail-settings" class="btn-mo-primary" style="font-size: 13.5px; padding: 10px 26px; border-radius: 7px;">
+        <div class="bms-mail-submit-bar">
+          <button type="submit" id="btn-save-mail-settings" class="btn-mo-primary bms-mail-submit-btn">
             <i class="fa-solid fa-floppy-disk"></i> Lưu & Kích Hoạt Gửi Email
           </button>
         </div>
@@ -102,41 +102,41 @@
     </div>
 
     <!-- CỘT PHẢI: TEST KẾT NỐI & HƯỚNG DẪN CẤU HÌNH (Padding 22px) -->
-    <div style="display: flex; flex-direction: column; gap: 22px;">
+    <div class="bms-mail-side-col">
       <!-- Khối Kiểm Tra Kết Nối SMTP -->
-      <div class="filament-card" style="padding: 22px; border-top: 3px solid #2563eb; background: #ffffff;">
-        <h4 style="font-size: 15px; font-weight: 700; color: #0f172a; margin-top: 0; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-          <i class="fa-solid fa-paper-plane" style="color: #2563eb;"></i> Kiểm Tra & Gửi Email Thử Nghiệm
+      <div class="filament-card bms-mail-test-card">
+        <h4 class="bms-mail-test-title">
+          <i class="fa-solid fa-paper-plane mo-icon-primary"></i> Kiểm Tra & Gửi Email Thử Nghiệm
         </h4>
-        <p style="font-size: 12.5px; color: #64748b; margin-top: 0; margin-bottom: 16px; line-height: 1.55;">
+        <p class="bms-mail-test-desc">
           Gửi thử 1 bức thư kiểm tra kết nối SMTP thực tế đến hộp thư của bạn trước khi đưa vào vận hành.
         </p>
 
-        <div style="margin-bottom: 14px;">
-          <label style="display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin-bottom: 6px;">
-            Địa chỉ email nhận thử nghiệm <span style="color: #dc2626;">*</span>
+        <div class="mo-form-group--md">
+          <label class="bms-mail-label bms-mail-label--sm">
+            Địa chỉ email nhận thử nghiệm <span class="bms-req-danger">*</span>
           </label>
-          <input type="email" id="test_recipient_email" class="form-control" placeholder="Nhập email của bạn để nhận test" style="width: 100%; height: 40px; font-size: 13px; border-radius: 7px;">
+          <input type="email" id="test_recipient_email" class="form-control bms-mail-input" placeholder="Nhập email của bạn để nhận test">
         </div>
 
-        <button type="button" id="btn-test-mail-connection" class="btn-mo-orange" style="width: 100%; justify-content: center; height: 40px; font-size: 13px; border-radius: 7px;" onclick="testMailConnection()">
+        <button type="button" id="btn-test-mail-connection" class="btn-mo-orange bms-mail-test-btn" onclick="testMailConnection()">
           <i class="fa-solid fa-bolt"></i> Gửi Thử Nghiệm Ngay
         </button>
 
         <!-- Khối hiển thị thông báo kết quả test -->
-        <div id="test-mail-result-box" style="display: none; margin-top: 14px; padding: 12px 14px; border-radius: 6px; font-size: 12.5px; line-height: 1.55;"></div>
+        <div id="test-mail-result-box" class="bms-mail-result-box" style="display: none;"></div>
       </div>
 
       <!-- Khối Hướng dẫn cấu hình Google App Password -->
-      <div class="filament-card" style="padding: 18px 20px; background: #fafafa; border: 1px dashed #cbd5e1;">
-        <h5 style="font-size: 13.5px; font-weight: 700; color: #334155; margin-top: 0; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
-          <i class="fa-brands fa-google" style="color: #ea4335;"></i> Hướng dẫn tạo Mật khẩu ứng dụng (Gmail)
+      <div class="filament-card bms-mail-guide-card">
+        <h5 class="bms-mail-guide-title">
+          <i class="fa-brands fa-google bms-mail-google-icon"></i> Hướng dẫn tạo Mật khẩu ứng dụng (Gmail)
         </h5>
-        <ol style="margin: 0; padding-left: 18px; font-size: 12px; color: #64748b; line-height: 1.65;">
+        <ol class="bms-mail-guide-list">
           <li>Bật <strong>Xác thực 2 bước (2FA)</strong> trong tài khoản Google.</li>
           <li>Truy cập mục <em>Bảo mật &rarr; Mật khẩu ứng dụng (App Passwords)</em>.</li>
           <li>Tạo mật khẩu mới cho ứng dụng (ví dụ đặt tên: <em>OfficeBMS</em>).</li>
-          <li>Copy chuỗi 16 ký tự (ví dụ: <code style="background:#e2e8f0;padding:1px 5px;border-radius:4px;">xxxx yyyy zzzz wwww</code>) dán vào ô <strong>Mật khẩu ứng dụng</strong> ở trên.</li>
+          <li>Copy chuỗi 16 ký tự (ví dụ: <code class="bms-mail-guide-code">xxxx yyyy zzzz wwww</code>) dán vào ô <strong>Mật khẩu ứng dụng</strong> ở trên.</li>
         </ol>
       </div>
     </div>

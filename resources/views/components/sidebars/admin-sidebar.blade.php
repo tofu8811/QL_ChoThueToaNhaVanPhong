@@ -50,13 +50,6 @@
       </div>
       <span id="sidebar-badge-tenants" class="filament-nav-badge filament-nav-badge--sky">{{ $stats['total_tenants'] ?? 10 }}</span>
     </a>
-
-    <a href="{{ route('admin.billing') }}" class="filament-link {{ request()->routeIs('admin.billing') ? 'active' : '' }}">
-      <div class="filament-link-content">
-        <i class="fa-solid fa-file-invoice-dollar"></i>
-        <span>Doanh thu & Công nợ</span>
-      </div>
-    </a>
   </div>
 
   <!-- Section 2: HỆ THỐNG & CÀI ĐẶT -->

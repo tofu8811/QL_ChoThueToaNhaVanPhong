@@ -44,7 +44,7 @@
         @elseif($isPmView)
           Bức tranh toàn cảnh về quy mô tài sản, tỷ lệ lấp đầy diện tích sàn, phiếu sự cố kỹ thuật và vận hành tại các cao ốc được phân quyền phụ trách.
         @else
-          Bức tranh toàn cảnh về quy mô tài sản, hợp đồng thuê, doanh thu công nợ và trạng thái vận hành toàn hệ thống.
+          Bức tranh toàn cảnh về quy mô tài sản, hợp đồng thuê, Leads CRM và trạng thái vận hành toàn hệ thống.
         @endif
       </p>
     </div>
@@ -77,7 +77,7 @@
   @include('bms.tabs.dashboard.kpi-cards')
   @include('bms.tabs.dashboard.pm-operations')
 
-  <!-- PHÂN HỆ TÀI CHÍNH & TÀI SẢN DÀNH CHO QUẢN TRỊ VIÊN HỆ THỐNG (ADMIN SECTION) -->
+  <!-- PHÂN HỆ VẬN HÀNH & TÀI SẢN DÀNH CHO QUẢN TRỊ VIÊN HỆ THỐNG (ADMIN SECTION) -->
   <div id="dashboard-section-admin">
     @include('bms.tabs.dashboard.admin-analytics')
     @include('bms.tabs.dashboard.focus-lists')

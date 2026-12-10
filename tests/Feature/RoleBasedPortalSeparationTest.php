@@ -54,9 +54,12 @@ class RoleBasedPortalSeparationTest extends TestCase
         $token = $superAdmin->createToken('test-token')->plainTextToken;
 
         // Các route hợp lệ của Admin
-        foreach (['/admin/dashboard', '/admin/buildings', '/admin/leads', '/admin/tenants', '/admin/billing', '/admin/staff', '/admin/mail-settings'] as $allowedUrl) {
+        foreach (['/admin/dashboard', '/admin/buildings', '/admin/leads', '/admin/tenants', '/admin/staff', '/admin/mail-settings'] as $allowedUrl) {
             $this->withCookie('auth_token', $token)->get($allowedUrl)->assertStatus(200);
         }
+
+        // Route Doanh thu & Công nợ Admin đã bị xóa hẳn
+        $this->withCookie('auth_token', $token)->get('/admin/billing')->assertStatus(404);
 
         // Các route bị chặn đối với Admin (kể cả 2 route đã ẩn & phân hệ của role khác)
         foreach (['/admin/contracts', '/admin/tickets', '/pm/dashboard', '/sales/dashboard', '/accountant/dashboard', '/tenant/portal'] as $blockedUrl) {

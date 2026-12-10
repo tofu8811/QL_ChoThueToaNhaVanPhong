@@ -701,9 +701,6 @@ class PortalDashboardService
 
             $totalContracts = Contract::count();
             $totalTenants = Tenant::count();
-            $totalBilling = (float) DebitNote::sum('total_amount');
-            $paidBilling = (float) DebitNote::where('status', DebitNoteStatus::PAID)->sum('total_amount');
-            $paidPct = $totalBilling > 0 ? round(($paidBilling / $totalBilling) * 100, 1) : 0.0;
             $openTickets = Ticket::whereIn('status', [
                 TicketStatus::NEW,
                 TicketStatus::IN_PROGRESS,
@@ -731,7 +728,6 @@ class PortalDashboardService
                 ['Mặt bằng trống sẵn sàng', "{$availUnits} căn ({$availPct}%)", number_format($availArea, 0, ',', '.') . ' m²'],
                 ['Mặt bằng sắp hết hạn / bảo trì', "{$expUnits} căn ({$expPct}%)", number_format($expArea, 0, ',', '.') . ' m²'],
                 ['Hợp đồng đang quản lý', "{$totalContracts} hợp đồng", "{$totalTenants} doanh nghiệp thuê"],
-                ['Tổng doanh thu kỳ hiện tại', number_format($totalBilling, 0, ',', '.') . ' VNĐ', 'Đã thu: ' . number_format($paidBilling, 0, ',', '.') . " VNĐ ({$paidPct}%)"],
                 ['Ticket bảo trì đang mở', "{$openTickets} ticket", "Leads CRM: {$totalLeads} leads"],
                 [],
                 ['2. HIỆU SUẤT LẤP ĐẦY THEO TÒA NHÀ', 'Khu vực', 'Số sàn đã thuê / Tổng sàn', 'Tỷ lệ lấp đầy (%)'],

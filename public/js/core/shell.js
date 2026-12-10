@@ -341,7 +341,7 @@
     const ALLOWED_TABS_BY_ROLE = {
       admin: [
         'tab-admin-dashboard', 'tab-admin-buildings', 'tab-admin-tenants',
-        'tab-admin-contracts', 'tab-admin-billing', 'tab-admin-tickets',
+        'tab-admin-contracts', 'tab-admin-tickets',
         'tab-sales-performance', 'tab-sales-leads', 'tab-sales-appointments',
         'tab-sales-quotes', 'tab-sales-pipeline', 'tab-admin-staff', 'tab-admin-mail-settings',
         'tab-tenant-profile', 'tab-tenant-workspace', 'tab-tenant-tickets', 'tab-tenant-bills'
@@ -1036,10 +1036,10 @@
           <i class="fa-solid fa-file-contract" style="color:#2563eb;width:16px;text-align:center;"></i>
           <span>Tìm hợp đồng: <strong>"${escapeHtml(kw)}"</strong></span>
         </div>`}
-        <div onclick="jumpFromTopbarSearch('tab-admin-billing', '${escapeHtml(kw)}')" style="padding:7px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:9px;font-size:12.5px;color:#334155;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='transparent'">
+        ${isAdminQuickUi ? '' : `<div onclick="jumpFromTopbarSearch('tab-admin-billing', '${escapeHtml(kw)}')" style="padding:7px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:9px;font-size:12.5px;color:#334155;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='transparent'">
           <i class="fa-solid fa-file-invoice-dollar" style="color:#10b981;width:16px;text-align:center;"></i>
           <span>Tìm hóa đơn công nợ: <strong>"${escapeHtml(kw)}"</strong></span>
-        </div>
+        </div>`}
         ${isAdminQuickUi ? '' : `<div onclick="jumpFromTopbarSearch('tab-admin-tickets', '${escapeHtml(kw)}')" style="padding:7px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:9px;font-size:12.5px;color:#334155;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='transparent'">
           <i class="fa-solid fa-screwdriver-wrench" style="color:#ef4444;width:16px;text-align:center;"></i>
           <span>Tìm phiếu bảo trì: <strong>"${escapeHtml(kw)}"</strong></span>

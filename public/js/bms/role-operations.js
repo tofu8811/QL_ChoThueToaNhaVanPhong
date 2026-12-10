@@ -189,12 +189,12 @@ function openReconcileUncModal(code, comp, amount, fileName, status) {
   const compEl = document.getElementById('rec-company');
   const amountEl = document.getElementById('rec-amount');
   const fileEl = document.getElementById('rec-file-name');
-  
+
   if (codeEl) codeEl.value = code;
   if (compEl) compEl.value = comp;
   if (amountEl) amountEl.value = amount;
   if (fileEl) fileEl.innerText = fileName || 'UNC_ChungTu_2026.png';
-  
+
   if (status === 'PENDING') {
     const r = document.getElementById('rad-status-pending');
     if (r) r.checked = true;
@@ -205,7 +205,7 @@ function openReconcileUncModal(code, comp, amount, fileName, status) {
     const r = document.getElementById('rad-status-paid');
     if (r) r.checked = true;
   }
-  
+
   openModal('modal-reconcile-unc');
 }
 
@@ -214,7 +214,7 @@ function handleSaveReconcileStatus(e) {
   const code = document.getElementById('rec-code')?.value || 'DN-001';
   const selectedRadio = document.querySelector('input[name="reconcile_status"]:checked');
   const statusVal = selectedRadio ? selectedRadio.value : 'PAID';
-  
+
   const badge = document.getElementById(`badge-dn-status-${code}`);
   if (badge) {
     if (statusVal === 'PENDING') {
@@ -230,7 +230,7 @@ function handleSaveReconcileStatus(e) {
       badge.innerText = 'Hoàn tất';
     }
   }
-  
+
   moNotify.fromAlert(`Đã lưu xác nhận đối soát UNC cho phiếu [${code}] thành công!\nTrạng thái thanh toán mới đã được cập nhật đồng bộ sang Cổng Khách Thuê.`);
   closeModal('modal-reconcile-unc');
 }
@@ -455,7 +455,7 @@ function handleSaveNewEmployee(e) {
   const cccd = document.getElementById('new-emp-cccd')?.value || '---';
   const role = document.getElementById('new-emp-role')?.value || 'Nhân viên';
   const vehicle = document.getElementById('new-emp-vehicle')?.value || 'Chưa đăng ký';
-  
+
   const tbody = document.getElementById('tbody-tenant-employees');
   if (tbody) {
     const tr = document.createElement('tr');
@@ -478,7 +478,7 @@ function handleSaveNewEmployee(e) {
       empCount.innerText = cur + 1;
     }
   }
-  
+
   moNotify.fromAlert(`Đã thêm nhân viên [${name}] vào danh sách làm việc tại tòa nhà và đăng ký thẻ ra vào thành công!`);
   closeModal('modal-add-tenant-employee');
 }
@@ -521,7 +521,7 @@ function updateTenantBuildingDropdowns() {
     selects.forEach(selectId => {
       const el = document.getElementById(selectId);
       if (el) {
-        el.innerHTML = window.TENANT_RENTED_BUILDINGS.map((b, i) => 
+        el.innerHTML = window.TENANT_RENTED_BUILDINGS.map((b, i) =>
           `<option value="${b.id}" ${i === 0 ? 'selected' : ''}>${b.name} (${b.ward || b.province || 'TP.HCM'})</option>`
         ).join('');
       }
@@ -715,7 +715,7 @@ async function handleSubmitAfterHours(e) {
     } else {
       moNotify.fromAlert('Không thể nộp đơn: ' + (json.message || 'Dữ liệu không hợp lệ.'));
     }
-  } catch(err) {
+  } catch (err) {
     console.error('Error submitting overtime ticket:', err);
     moNotify.fromAlert('Lỗi kết nối máy chủ khi gửi đơn đăng ký thi công.');
   } finally {
@@ -771,8 +771,3 @@ function handleSubmitCsat(e) {
   moNotify.fromAlert(`Cảm ơn quý doanh nghiệp đã đánh giá ${val} sao cho chất lượng dịch vụ của Ban Quản Lý!`);
   closeModal('modal-tenant-csat');
 }
-
-/* ==========================================================================
-   3. NHÂN VIÊN MÔI GIỚI / KINH DOANH (SALES)
-   ========================================================================== */
-

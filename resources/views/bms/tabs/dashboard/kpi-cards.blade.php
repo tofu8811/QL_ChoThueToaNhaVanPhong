@@ -1,5 +1,8 @@
-  <!-- HÀNG 1: 4 THẺ KPI TRỤ CỘT TOÀN HỆ THỐNG (TÀI SẢN - HỢP ĐỒNG - DOANH THU - VẬN HÀNH) -->
-  <div class="bms-kpi-grid">
+  @php
+    $isPmDashboard = $isPmView ?? (request()->is('pm*') || (isset($currentUserRoleLabel) && str_contains($currentUserRoleLabel, 'BAN QUẢN LÝ')));
+  @endphp
+  <!-- HÀNG 1: THẺ KPI TRỤ CỘT TOÀN HỆ THỐNG (ADMIN: 3 THẺ | PM: 4 THẺ) -->
+  <div class="bms-kpi-grid {{ !$isPmDashboard ? 'bms-kpi-grid--3' : '' }}">
     <!-- KPI 1: Quy mô tòa nhà & mặt bằng -->
     <div class="bms-kpi-card bms-kpi-card--clickable" onclick="if(window.location.pathname.startsWith('/pm')){ window.location.href='{{ route('pm.buildings') }}'; } else { switchFilamentTab('tab-admin-buildings', document.getElementById('nav-item-buildings')); }">
       <div>
@@ -51,22 +54,9 @@
       </div>
     </div>
 
-    <!-- KPI 3: Doanh thu & Công nợ kỳ (Admin) / Tỷ lệ lấp đầy theo diện tích (PM theo chuẩn Office Leasing) -->
-    <div class="bms-kpi-card bms-kpi-card--clickable" onclick="if(window.location.pathname.startsWith('/pm')){ window.location.href='{{ route('pm.buildings') }}'; } else if(window.location.pathname.startsWith('/admin')){ window.location.href='{{ route('admin.billing') }}'; } else if(window.currentUiRole==='admin'||window.currentUiRole==='super_admin'){ switchFilamentTab('tab-admin-billing', document.getElementById('nav-item-billing')); } else { switchFilamentTab('tab-admin-buildings', document.getElementById('nav-item-buildings')); }">
-      <div class="kpi-admin-content bms-kpi-content-col">
-        <div>
-          <div class="bms-kpi-top">
-            <div class="bms-kpi-title">DOANH THU & CÔNG NỢ KỲ</div>
-            <div class="bms-kpi-icon bms-kpi-icon--blue">
-              <i class="fa-solid fa-file-invoice-dollar"></i>
-            </div>
-          </div>
-          <div class="bms-kpi-main">
-            <span class="bms-kpi-number bms-kpi-number--blue bms-kpi-number--md">{{ number_format(($stats['billing_total'] ?? 888387500) / 1000000, 1, ',', '.') }} Tr</span>
-            <span class="bms-kpi-pill bms-kpi-pill--blue">Đã thu {{ $stats['billing_paid_pct'] ?? 50.2 }}%</span>
-          </div>
-        </div>
-      </div>
+    @if($isPmDashboard)
+    <!-- KPI 3 (Chỉ hiển thị cho PM): Tỷ lệ lấp đầy theo diện tích -->
+    <div class="bms-kpi-card bms-kpi-card--clickable" onclick="window.location.href='{{ route('pm.buildings') }}';">
       <div class="kpi-pm-content bms-kpi-content-col" style="display:none;">
         <div>
           <div class="bms-kpi-top">
@@ -82,6 +72,7 @@
         </div>
       </div>
     </div>
+    @endif
 
     <!-- KPI 4: Leads CRM & Tư vấn (Admin) / Ticket bảo trì đang mở (PM) -->
     <div class="bms-kpi-card bms-kpi-card--clickable" onclick="if(window.location.pathname.startsWith('/pm')){ window.location.href='{{ route('pm.tickets') }}'; } else if(window.location.pathname.startsWith('/admin')){ window.location.href='{{ route('admin.leads') }}'; } else { switchFilamentTab('tab-sales-leads', document.getElementById('nav-item-leads')); }">

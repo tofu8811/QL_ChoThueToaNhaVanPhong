@@ -40,7 +40,6 @@ Route::prefix('admin')->middleware(['role.web:admin,super_admin'])->group(functi
     Route::get('dashboard', [AdminWebController::class, 'dashboard'])->name('admin.dashboard');
     Route::get('buildings', [AdminWebController::class, 'buildings'])->name('admin.buildings');
     Route::get('tenants', [AdminWebController::class, 'tenants'])->name('admin.tenants');
-    Route::get('billing', [AdminWebController::class, 'billing'])->name('admin.billing');
     Route::get('staff', [AdminWebController::class, 'staff'])->name('admin.staff');
     Route::get('mail-settings', [AdminWebController::class, 'mailSettings'])->name('admin.mail-settings');
     Route::get('leads', [AdminWebController::class, 'leads'])->name('admin.leads');

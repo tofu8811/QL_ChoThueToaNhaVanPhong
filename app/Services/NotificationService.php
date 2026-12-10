@@ -583,7 +583,7 @@ class NotificationService
                     badgeText: 'Công nợ • ' . $dn->status_label,
                     title: ($dn->tenant?->company_name ?? 'Khách thuê') . ' — ' . number_format((float) $dn->total_amount, 0, ',', '.') . ' đ',
                     subtitle: 'Hóa đơn ' . $dn->debit_note_code . ' • Hạn: ' . ($dn->due_date?->format('d/m/Y') ?? '---'),
-                    actionUrl: $role === UserRole::ACCOUNTANT->value ? '/accountant/billing' : '/admin/billing',
+                    actionUrl: $role === UserRole::ACCOUNTANT->value ? '/accountant/billing' : '/admin/dashboard',
                     targetTab: 'tab-admin-billing',
                     navId: 'nav-item-billing',
                     isRead: isset($readKeys[$key])
@@ -737,7 +737,7 @@ class NotificationService
             'lead'             => $role === UserRole::ADMIN->value ? '/admin/leads' : '/sales/leads',
             'tenant'           => $role === UserRole::ACCOUNTANT->value ? '/accountant/tenants' : '/admin/tenants',
             'ticket'           => $role === UserRole::PROPERTY_MANAGER->value ? '/pm/tickets' : '/admin/tickets',
-            'billing'          => $role === UserRole::ACCOUNTANT->value ? '/accountant/billing' : ($role === UserRole::PROPERTY_MANAGER->value ? '/pm/utilities' : '/admin/billing'),
+            'billing'          => $role === UserRole::ACCOUNTANT->value ? '/accountant/billing' : ($role === UserRole::PROPERTY_MANAGER->value ? '/pm/utilities' : '/admin/dashboard'),
             'staff'               => '/admin/staff',
             'assignment'          => match ($role) {
                 UserRole::PROPERTY_MANAGER->value => '/pm/buildings',

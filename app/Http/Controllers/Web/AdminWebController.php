@@ -69,15 +69,6 @@ class AdminWebController extends Controller
     }
 
     /**
-     * Quản lý Kế toán & Công nợ toàn hệ thống.
-     */
-    public function billing(Request $request): View
-    {
-        $viewData = $this->getAdminViewData($request, 'billing', 'Báo cáo Doanh thu & Công nợ');
-        return view('admin.billing', $viewData);
-    }
-
-    /**
      * Quản trị Nhân sự & Phân quyền RBAC (Chỉ dành riêng cho Super Admin).
      */
     public function staff(Request $request): View

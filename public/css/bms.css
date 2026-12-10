@@ -716,12 +716,15 @@
       border: 1.5px solid #fff;
     }
 
-    /* BMS 4 KPI Cards (Image 2 Spec) */
+    /* BMS KPI Cards */
     .bms-kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 18px;
       margin-bottom: 24px;
+    }
+    .bms-kpi-grid.bms-kpi-grid--3 {
+      grid-template-columns: repeat(3, 1fr);
     }
     .bms-kpi-card {
       background: #ffffff;

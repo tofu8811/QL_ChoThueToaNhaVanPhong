@@ -95,7 +95,6 @@ class RolePortalUiAndResponsiveWiringTest extends TestCase
                     '/admin/dashboard',
                     '/admin/buildings',
                     '/admin/tenants',
-                    '/admin/billing',
                     '/admin/staff',
                     '/admin/mail-settings',
                     '/admin/leads',
@@ -258,35 +257,22 @@ class RolePortalUiAndResponsiveWiringTest extends TestCase
     }
 
     /**
-     * 5. Trang /admin/billing hiển thị Báo Cáo Doanh Thu & Công Nợ Tổng Quan từ dữ liệu thật,
-     * không chứa form nhập chỉ số giả, không đối soát UNC giả và không có nút xuất PDF.
+     * 5. Route /admin/billing và chức năng Doanh thu & Công nợ trên sidebar/dashboard Admin đã được xóa bỏ,
+     * trong khi Dashboard Admin & PM vẫn render chuẩn.
      */
-    public function test_admin_billing_renders_real_financial_overview_without_mock_forms_or_pdf(): void
+    public function test_admin_billing_and_dashboard_revenue_are_removed_cleanly(): void
     {
         $adminToken = $this->superAdmin->createToken('ui-admin-billing', ['admin'])->plainTextToken;
-        $resp = $this->withCookie('auth_token', $adminToken)->get('/admin/billing');
+        $this->withCookie('auth_token', $adminToken)->get('/admin/billing')->assertStatus(404);
 
-        $resp->assertStatus(200);
-        $resp->assertSee('Báo cáo Doanh thu &amp; Công nợ', false);
-        $resp->assertSee('Báo Cáo Doanh Thu &amp; Công Nợ Tổng Quan', false);
-        $resp->assertSee('Tổng Hợp Doanh Thu &amp; Công Nợ Theo Tòa Nhà', false);
-        $resp->assertSee('Giám Sát Phiếu Báo Cước (Debit Notes)', false);
-        $resp->assertSee('Hợp Đồng Đang Khai Thác &amp; Chu Kỳ Thanh Toán', false);
-        $resp->assertSee('id="billing-building-summary-search"', false);
-        $resp->assertSee('doAdminBuildingSummarySearch()', false);
-        $resp->assertSee('id="admin-bld-summary-pagination"', false);
-        $resp->assertSee('id="admin-dn-pagination"', false);
-        $resp->assertSee('id="admin-ct-pagination"', false);
-        $resp->assertDontSee('nhập chỉ số', false);
-        $resp->assertDontSee('sidebar-badge-billing', false);
-        $resp->assertDontSeeText('Super Admin');
-        $resp->assertDontSee('Hợp đồng &amp; Bàn giao', false);
-        $resp->assertDontSee('Xử lý Ticket sự cố', false);
-
-        // Kiểm tra thêm Dashboard & Staff Admin cũng không hiển thị chữ Super Admin hay 2 menu đã ẩn
+        // Kiểm tra Dashboard & Staff Admin không còn hiển thị mục Doanh thu & Công nợ hay các menu đã ẩn
         $dashResp = $this->withCookie('auth_token', $adminToken)->get('/admin/dashboard');
         $dashResp->assertStatus(200);
         $dashResp->assertSee('Quản lý hệ thống', false);
+        $dashResp->assertSee('bms-kpi-grid--3', false);
+        $dashResp->assertDontSee('Doanh thu &amp; Công nợ', false);
+        $dashResp->assertDontSee('DOANH THU &amp; CÔNG NỢ KỲ', false);
+        $dashResp->assertDontSee('doanh thu công nợ', false);
         $dashResp->assertDontSeeText('Super Admin');
         $dashResp->assertDontSee('Hợp đồng &amp; Bàn giao', false);
         $dashResp->assertDontSee('Xử lý Ticket sự cố', false);
@@ -294,28 +280,16 @@ class RolePortalUiAndResponsiveWiringTest extends TestCase
 
         $pmDashResp = $this->withCookie('auth_token', $this->pm->createToken('ui-pm-header', ['pm'])->plainTextToken)->get('/pm/dashboard');
         $pmDashResp->assertStatus(200);
+        $pmDashResp->assertSee('TỶ LỆ LẤP ĐẦY THEO DIỆN TÍCH', false);
+        $pmDashResp->assertDontSee('DOANH THU &amp; CÔNG NỢ KỲ', false);
         $pmDashResp->assertDontSee('pm.demo@officeleasing.vn', false);
 
         $staffResp = $this->withCookie('auth_token', $adminToken)->get('/admin/staff');
         $staffResp->assertStatus(200);
         $staffResp->assertDontSeeText('Super Admin');
+        $staffResp->assertDontSee('Doanh thu &amp; Công nợ', false);
 
-        // Không còn các thao tác mock, nút Quản lý hợp đồng hoặc nút xuất PDF trong tab Báo cáo doanh thu & công nợ Admin
-        $html = $resp->getContent();
-        $tabStart = strpos($html, 'id="tab-admin-billing"');
-        $modalEnd = strpos($html, 'id="modal-admin-debit-detail"');
-        $this->assertNotFalse($tabStart);
-        $this->assertNotFalse($modalEnd);
-        $billingTabHtml = substr($html, $tabStart, $modalEnd - $tabStart);
-
-        $this->assertStringNotContainsString('openRecordUtilitiesModal', $billingTabHtml);
-        $this->assertStringNotContainsString('openReconcileUncModal', $billingTabHtml);
-        $this->assertStringNotContainsString('Quản lý hợp đồng', $billingTabHtml);
-        $this->assertStringNotContainsString('Xuất PDF', $billingTabHtml);
-        $this->assertStringNotContainsString('contracts/print', $billingTabHtml);
-        $this->assertStringNotContainsString('Vietcombank • Mã FT261117894562', $billingTabHtml);
-
-        // Vẫn giữ nguyên view vận hành cho Kế toán & Ban Quản Lý
+        // Vẫn giữ nguyên view vận hành cho Kế toán
         $accToken = $this->accountant->createToken('ui-acc-billing', ['accountant'])->plainTextToken;
         $this->withCookie('auth_token', $accToken)
             ->get('/accountant/billing')
